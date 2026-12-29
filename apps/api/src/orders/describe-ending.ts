@@ -54,6 +54,6 @@ export function describeEnding(
 function describeNoAnswer(from: 'site' | 'ai', isUnknown: boolean): string {
   const who = from === 'site' ? 'The public site' : 'The AI';
   return isUnknown
-    ? `${who} did not answer. So nobody knows now if there are such contracts. The person can ask again later.`
+    ? `${who} did not answer. So I do not know if there are such contracts. Ask me again later.`
     : `${who} did not answer, so this list can miss some.`;
 }

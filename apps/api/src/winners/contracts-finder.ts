@@ -4,6 +4,7 @@ import { textSchema } from '../tenders/text-schema.js';
 
 const searchUrl = 'https://www.contractsfinder.service.gov.uk/api/rest/2/search_notices/json';
 const contractsPerSearch = 300;
+const timeLimitMs = 60_000;
 const longestDescription = 700;
 
 const poundsSchema = z
@@ -58,10 +59,12 @@ export type AwardedSearch = {
 
 @Injectable()
 export class ContractsFinder {
-  async findAwarded(
-    { keyword, maximumPounds, since, until }: AwardedSearch,
-    timeLimitMs: number,
-  ): Promise<AwardedContracts> {
+  async findAwarded({
+    keyword,
+    maximumPounds,
+    since,
+    until,
+  }: AwardedSearch): Promise<AwardedContracts> {
     const response = await fetch(searchUrl, {
       method: 'POST',
       signal: AbortSignal.timeout(timeLimitMs),

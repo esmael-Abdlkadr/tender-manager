@@ -81,7 +81,7 @@ describe('the contracts of other companies that end soon', () => {
     model.willReply(words, chooseAllBut('Website licences'));
     const morning = await visitor.work();
 
-    expect(contractsFinder.searches).toEqual(['"gis"', '"website"']);
+    expect(contractsFinder.searches.toSorted()).toEqual(['"gis"', '"website"']);
     expect(morning.shift?.steps.at(-1)).toMatchObject({
       agent: 'researcher',
       words: '2 contracts for our kind of work will end soon',
@@ -210,7 +210,7 @@ describe('the contracts of other companies that end soon', () => {
     const { shift } = await visitor.order('Which map contracts end soon?');
 
     const problem =
-      'The public site did not answer. So nobody knows now if there are such contracts. The person can ask again later.';
+      'The public site did not answer. So I do not know if there are such contracts. Ask me again later.';
     expect(shift?.steps.find(({ agent }) => agent === 'researcher')?.detail).toBe(problem);
     expect(model.questions.at(-1)?.input).toContain(problem);
     expect(model.questions.at(-1)?.input).not.toContain('I found no such contract');

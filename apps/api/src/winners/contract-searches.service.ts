@@ -2,9 +2,10 @@ import { Inject, Injectable, Logger } from '@nestjs/common';
 import { Database } from '../db/database.js';
 import { findSavedSearch, type ReadContracts, saveSearch } from './contract-searches.queries.js';
 import { type AwardedSearch, ContractsFinder } from './contracts-finder.js';
+import { inTime } from './in-time.js';
 import { isOld } from './read-time.js';
 
-const timeLimitMs = { withSaved: 8_000, withoutSaved: 20_000 };
+const longestWaitMs = { withSaved: 8_000, withoutSaved: 20_000 };
 
 @Injectable()
 export class ContractSearchesService {
@@ -21,15 +22,19 @@ export class ContractSearchesService {
     if (saved && !isOld(saved.readAt)) {
       return saved;
     }
+    const limitMs = saved ? longestWaitMs.withSaved : longestWaitMs.withoutSaved;
+    return (await inTime(this.readAndSave(search), limitMs)) ?? saved;
+  }
+
+  private async readAndSave(search: AwardedSearch): Promise<ReadContracts | null> {
     try {
-      const limit = saved ? timeLimitMs.withSaved : timeLimitMs.withoutSaved;
-      const found = await this.contractsFinder.findAwarded(search, limit);
+      const found = await this.contractsFinder.findAwarded(search);
       const read = { ...found, readAt: new Date() };
       await this.database.asSystem((tx) => saveSearch(tx, search, read));
       return read;
     } catch (error) {
       this.logger.warn(`Public contracts were not read: ${String(error)}`);
-      return saved;
+      return null;
     }
   }
 }

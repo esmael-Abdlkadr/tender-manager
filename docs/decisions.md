@@ -126,7 +126,7 @@ The agent shows who won similar contracts, the middle price, and how many winner
 
 ## A slow public site must not stop the agent
 
-Contracts Finder is free and public, and some nights it does not answer at all. So every good search is saved, and the same search is asked only one time a day. If the site is down, the agent uses the last result, up to two weeks old, and says from which day it is. If there is no saved result, it says "The public site did not answer". It never says "I found nothing" when it could not look.
+Contracts Finder is free and public, and some nights it does not answer at all. So every good search is saved, and the same search is asked only one time a day. If the site is down, the agent uses the last result, up to two weeks old, and says from which day it is. If there is no saved result, it says "The public site did not answer", and goes on reading for one minute, so the next question can have the result. It never says "I found nothing" when it could not look.
 
 ## One yes covers only what code has checked
 
