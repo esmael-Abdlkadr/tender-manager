@@ -1,0 +1,25 @@
+.bids {
+  display: grid;
+  gap: var(--space-4);
+}
+
+.bids a {
+  font-weight: 500;
+}
+
+.sentences {
+  display: grid;
+  gap: var(--space-1);
+  margin-top: var(--space-2);
+}
+
+.sentences li {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: var(--space-2);
+}
+
+.sentences svg {
+  margin-top: 0.1875rem;
+  color: var(--color-safe);
+}

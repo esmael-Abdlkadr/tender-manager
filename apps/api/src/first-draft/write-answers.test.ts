@@ -36,6 +36,10 @@ describe('writeAnswers', () => {
     expect(problemsOf(team, start)).toEqual([]);
   });
 
+  it('accepts an empty sentence, because a person can give the proof later', () => {
+    expect(problemsOf({ ...team, sentence: '' }, start)).toEqual([]);
+  });
+
   it.each([
     ['a question without an answer', [team], 'The question "start" must have one answer.'],
     ['two answers for one question', [team, team, start], '"team" must have one answer'],
@@ -46,7 +50,6 @@ describe('writeAnswers', () => {
       [{ ...team, sentence: 'From {contract-start}.' }, start],
       'team: There is no fact or rule with the id "contract-start"',
     ],
-    ['an empty sentence', [{ ...team, sentence: ' ' }, start], 'Too small'],
     ['a place in the meaning', [{ ...team, meaning: 'We are {team-size}.' }, start], 'the place'],
     ['a made up number', [{ ...team, meaning: 'It is worth 9%.' }, start], '9 in the meaning'],
     ['an unknown question', [team, { ...start, questionId: 'price' }], 'Invalid option'],

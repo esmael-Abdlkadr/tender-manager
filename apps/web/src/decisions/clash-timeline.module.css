@@ -1,0 +1,64 @@
+.timeline {
+  position: relative;
+  display: grid;
+  grid-template-columns: calc(var(--share) * 100% - var(--space-1)) minmax(0, 1fr) auto;
+  gap: var(--space-2);
+  padding-top: var(--space-5);
+  font-size: var(--text-small);
+}
+
+.timeline::before {
+  position: absolute;
+  top: 0.4375rem;
+  right: 0;
+  left: 0;
+  height: 0.375rem;
+  border-radius: 99px;
+  background: linear-gradient(
+    90deg,
+    var(--color-open) calc(var(--share) * 100%),
+    var(--color-open-soft) calc(var(--share) * 100%)
+  );
+  content: '';
+}
+
+.timeline li {
+  position: relative;
+  min-width: 0;
+}
+
+.timeline li::before {
+  position: absolute;
+  top: calc(-1 * var(--space-5));
+  left: 0;
+  width: 1.25rem;
+  height: 1.25rem;
+  border: 0.3125rem solid var(--color-open);
+  border-radius: 50%;
+  background: var(--color-surface);
+  content: '';
+}
+
+.timeline .later {
+  text-align: right;
+}
+
+.timeline .later::before {
+  right: 0;
+  left: auto;
+  border-color: var(--color-safe);
+}
+
+.timeline strong,
+.timeline span {
+  display: block;
+}
+
+.timeline strong {
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+
+.timeline span {
+  color: var(--color-text-quiet);
+}

@@ -13,7 +13,8 @@ import { type AnswersInput, writeAnswers, type WrittenAnswers } from './write-an
 
 const sentenceCutter = new Intl.Segmenter('en', { granularity: 'sentence' });
 
-export type AnswersResult = { kind: 'written'; drafts: PromiseDraft[] } | AiFailure;
+export type AnswersResult =
+  { kind: 'written'; drafts: PromiseDraft[]; unanswered: SavedPromise[] } | AiFailure;
 
 type WrittenResult = { answer: WrittenAnswers; answeredAt: Date; isSaved: boolean; model: string };
 
@@ -38,6 +39,11 @@ export async function checkAnswers(
   written: WrittenResult,
 ): Promise<AnswersResult> {
   const answers = promises.flatMap((promise) => readAnswer(written.answer, saved, promise));
+  const answered = new Set(answers.map(({ promise }) => promise.id));
+  const unanswered = promises.filter(({ id }) => !answered.has(id));
+  if (answers.length === 0) {
+    return { kind: 'written', drafts: [], unanswered };
+  }
   const checked = await ask(findUnprovenAnswers, toUnprovenAnswersInput(saved, answers));
   if (checked.kind !== 'answered') {
     return checked;
@@ -46,6 +52,7 @@ export async function checkAnswers(
   const { answeredAt, isSaved, model } = written;
   return {
     kind: 'written',
+    unanswered,
     drafts: answers.map(({ promise, ...answer }) => ({
       ...answer,
       promiseId: promise.id,
@@ -74,7 +81,7 @@ export function toAnswersInput(saved: SavedBid, promises: readonly SavedPromise[
 function readAnswer({ answers }: WrittenAnswers, saved: SavedBid, promise: SavedPromise): Answer[] {
   const sources = readSources(saved);
   return answers
-    .filter(({ questionId }) => questionId === promise.key)
+    .filter(({ questionId, sentence }) => questionId === promise.key && sentence !== '')
     .map(({ meaning, sentence }) => ({
       ...reword(currentWording(promise), sentence, sources, saved.notice.publishedAt),
       meaning,

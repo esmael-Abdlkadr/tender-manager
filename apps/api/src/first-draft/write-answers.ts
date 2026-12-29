@@ -22,7 +22,7 @@ function answerSchema({ questions }: AnswersInput) {
       z.object({
         questionId: z.enum(questions.map(({ id }) => id)),
         meaning: z.string().max(300),
-        sentence: z.string().trim().min(1).max(600),
+        sentence: z.string().trim().max(600),
       }),
     ),
   });
@@ -45,7 +45,7 @@ Return one entry in "answers" for each question, with the id of the question in 
 ${sentenceRules}
 - Name each fact that proves the answer, with its place. The buyer gives marks for proof.
 - The company has no other products, services, skills or experience than the ones in "facts". Never write "we offer", "we provide", "our solution" or "we have experience" with something that no fact names, even if the buyer asks for it.
-- If no fact answers the question, write 1 short sentence with the closest fact. A person adds the missing proof later. Do not hide the gap with a promise.
+- If no fact answers the question, return an empty string. A person gives the proof later. Never fill the gap with a fact about something else: our profit does not answer a question about quality, and a finance system does not answer a question about maps.
 - Never write how many marks a question has. That is a hint for the company, not an answer.
 - meaning: tell the company in 1 short sentence what the buyer looks at here and why this answer fits. Talk about "we" and "our", not "you". Do not repeat the sentence, and do not write a place here.
 

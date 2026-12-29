@@ -1,29 +1,5 @@
 // Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
 
-exports[`the night work > sends one email when one change of the company breaks two bids 1`] = `
-[
-  {
-    "body": "Hello,
-
-This changed:
-- Team is free from: 1 March 2027 → 1 June 2027
-
-Finance system, The First Federation Trust. Closes 22 January 2027, 12:00.
-- We start on 1 April 2027. Broken: Contract start must be on or after 1 June 2027.
-Open the bid: https://tender.test/bid
-
-Corporate Geographic Information System (GIS), Oxford City Council. Closes 28 January 2027, 19:10.
-- We start on 21 April 2027. Broken: Contract start must be on or after 1 June 2027.
-Open the bid: https://tender.test/bids/a6c3fd8b-9704-4dad-9ef7-312e806ca665
-
-The buyers do not know about this.
-
-Tender Manager",
-    "subject": "One change breaks 2 bids: Team is free from",
-  },
-]
-`;
-
 exports[`the night work > starts a bid, attacks it, fixes it, and asks for one yes 1`] = `
 [
   [
@@ -69,7 +45,7 @@ exports[`the night work > works once in the night for a person who said yes 1`] 
 I did 3 things while you were away. Nothing went to a buyer.
 
 I need your yes for this:
-- Finance system: approve 2 sentences.
+- Put 2 ready sentences in 1 bid.
 
 Open the page: https://tender.test/today
 

@@ -3,6 +3,7 @@ import { usesSource } from '../bid/buyer-change';
 import { readSources } from '../bid/bid-sources';
 import { useBid } from '../bid/use-bid';
 import { Page } from '../ui/page';
+import { BrokenBids } from './broken-bids';
 import { FactRow } from './fact-row';
 import styles from './facts-page.module.css';
 
@@ -15,6 +16,7 @@ export function FactsPage() {
       intro="Every number about your company comes from this list. Change one and see which promises it breaks. All values are test data."
       title="Company facts"
     >
+      <BrokenBids />
       <table className={styles.table}>
         <thead>
           <tr>

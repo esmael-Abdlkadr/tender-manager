@@ -64,8 +64,8 @@ function findWorse(before: Bid | null, after: Bid): BidPromise[] {
     before?.promises.map(({ id, status }) => [id, severity[status.kind]]),
   );
   return after.promises.filter(
-    ({ approvalVersion, id, status }) =>
-      (approvalVersion > 0 || status.kind === 'broken') &&
+    ({ approvalVersion, draft, id, status }) =>
+      (approvalVersion > 0 || (draft !== null && status.kind === 'broken')) &&
       severity[status.kind] > (oldSeverity.get(id) ?? severity.safe),
   );
 }

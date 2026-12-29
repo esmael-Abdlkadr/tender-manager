@@ -1,4 +1,9 @@
-import type { Morning, MorningDecision } from '@tender/contract';
+import {
+  type Morning,
+  type MorningDecision,
+  type PromiseApprovalRequest,
+  startedBidSchema,
+} from '@tender/contract';
 import { instant, money } from '@tender/engine';
 import { afterEach, beforeEach, describe, expect, inject, it } from 'vitest';
 import { FakeFindTender } from '../testing/fake-find-tender.js';
@@ -109,10 +114,7 @@ describe('the night work', () => {
   it('approves everything that code can prove with one yes', async () => {
     const morning = await workOnTheNewTender(answered({ objections: [] }));
     const bidId = newBidOf(morning);
-    const decision = morning.decisions.find(
-      (item) => item.kind === 'approve' && item.bidId === bidId,
-    );
-    const approvals = decision?.kind === 'approve' ? decision.approvals : [];
+    const approvals = readApprovals(morning, bidId);
     expect(approvals.map(({ promiseId }) => promiseId)).toEqual(['price', 'start', 'deadline']);
 
     const response = await visitor.sendJson('POST', `bids/${bidId}/approvals`, approvals);
@@ -131,12 +133,9 @@ describe('the night work', () => {
   it('approves nothing when one sentence of the list is old', async () => {
     const morning = await workOnTheNewTender(answered({ objections: [] }));
     const bidId = newBidOf(morning);
-    const decision = morning.decisions.find(
-      (item) => item.kind === 'approve' && item.bidId === bidId,
-    );
+    const approvals = readApprovals(morning, bidId);
     await visitor.changeFact('team-free-from', instant('2027-03-15T00:00:00Z'));
 
-    const approvals = decision?.kind === 'approve' ? decision.approvals : [];
     const response = await visitor.sendJson('POST', `bids/${bidId}/approvals`, approvals);
     expect(response.status).toBe(409);
     const { promises } = await visitor.readBid(bidId);
@@ -183,7 +182,9 @@ describe('the night work', () => {
 
     await visitor.changeFact('team-free-from', instant('2027-06-01T00:00:00Z'));
     await expect.poll(() => mailer.emails).toHaveLength(1);
-    expect(mailer.emails).toMatchSnapshot();
+    const [email] = mailer.emails;
+    expect(email?.subject).toBe('One change breaks 2 bids: Team is free from');
+    expect(email?.body).toMatch(/Finance system.*Broken.*Geographic.*Broken/s);
 
     const { decisions } = await visitor.readMorning();
     expect(decisions.filter(({ kind }) => kind === 'rescue')).toHaveLength(2);
@@ -222,6 +223,39 @@ describe('the night work', () => {
       kind: 'text',
       text: 'A map system for Adama city',
     });
+  });
+
+  it('leaves a question empty and asks for a proof when no fact answers it', async () => {
+    model.willReply(
+      choice(true),
+      answers(''),
+      answered({ claims: [quality] }),
+      answered({ objections: [] }),
+    );
+    const morning = await visitor.work();
+    const bid = await visitor.readBid(newBidOf(morning));
+
+    expect(bid.promises.find(({ id }) => id === 'needs')?.draft).toBeNull();
+    expect(morning.decisions.find((item) => item.kind === 'proof')?.gaps).toMatchObject([
+      { reason: 'No company fact answers this question, so I left it empty.' },
+    ]);
+    expect(morning.shift?.steps.find(({ agent }) => agent === 'writer')?.detail).toBe(
+      'Every claim has a company fact behind it. I left 1 question empty, because no company fact answers it.',
+    );
+  });
+
+  it('starts one bid when a person asks for it', async () => {
+    model.willReply(answers(weakAnswer), claims(quality));
+    const path = `scout/tenders/${gisTenderId}/bid`;
+    const response = await visitor.request(path, { method: 'POST' });
+    expect(response.status).toBe(201);
+    const { bidId } = startedBidSchema.parse(await response.json());
+
+    await expect.poll(async () => (await visitor.readBid(bidId)).firstDraft?.state).toBe('done');
+    const { tenders } = await visitor.readScout();
+    expect(tenders).toMatchObject([{ id: gisTenderId, bidId }]);
+    expect((await visitor.request(path, { method: 'POST' })).status).toBe(409);
+    expect((await visitor.request('scout/tenders/no/bid', { method: 'POST' })).status).toBe(404);
   });
 
   it('leaves a tender that is not our work', async () => {
@@ -268,6 +302,14 @@ describe('the night work', () => {
     expect(mailer.emails).toMatchSnapshot();
   });
 });
+
+function readApprovals({ decisions }: Morning, bidId: string): PromiseApprovalRequest[] {
+  return decisions.flatMap((decision) =>
+    decision.kind === 'approve'
+      ? decision.bids.filter((bid) => bid.bidId === bidId).flatMap(({ approvals }) => approvals)
+      : [],
+  );
+}
 
 function isClash(decision: MorningDecision): decision is MorningDecision & { kind: 'clash' } {
   return decision.kind === 'clash';

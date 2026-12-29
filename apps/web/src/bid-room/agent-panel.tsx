@@ -11,6 +11,7 @@ import { useJob } from '../bid/use-agent';
 import glassRing from '../ui/glass-ring.webp';
 import styles from './agent-panel.module.css';
 import { type AgentStep, AgentSteps } from './agent-steps';
+import { Objections } from './objections';
 import { readFirstDraftSteps, readReviewSteps, readWritingSteps } from './read-steps';
 import { SafePromise } from './safe-promise';
 import { SentenceReview } from './sentence-review';
@@ -58,6 +59,7 @@ export function AgentPanel({ bid, change, chosenId, nextOpen, promise }: AgentPa
               <NextStep readiness={bid.readiness} />
             </section>
           )}
+          {promise && <Objections objections={bid.objections} promiseId={promise.id} />}
           {promise && !isSafe(promise) && (
             <SentenceReview
               job={job}

@@ -5,12 +5,16 @@ import styles from './goal-form.module.css';
 import { useChangeGoal } from './use-scout';
 
 export function GoalForm({ goal }: { goal: Goal }) {
+  const [about, setAbout] = useState(goal.about);
   const [words, setWords] = useState(goal.words);
   const [pounds, setPounds] = useState(formatPounds(goal.maximumPounds));
   const changeGoal = useChangeGoal();
   const maximumPounds = Number(pounds.replaceAll(',', ''));
-  const typed = goalSchema.safeParse({ words, maximumPounds });
-  const isNew = words.trim() !== goal.words || maximumPounds !== goal.maximumPounds;
+  const typed = goalSchema.safeParse({ about, words, maximumPounds });
+  const isNew =
+    about.trim() !== goal.about ||
+    words.trim() !== goal.words ||
+    maximumPounds !== goal.maximumPounds;
 
   function handleSubmit(event: SubmitEvent) {
     event.preventDefault();
@@ -44,6 +48,17 @@ export function GoalForm({ goal }: { goal: Goal }) {
         />{' '}
         GBP
       </p>
+      <label className={styles.about}>
+        Our company, in our own words. The agent uses this to choose tenders.
+        <textarea
+          maxLength={400}
+          onChange={({ currentTarget }) => {
+            setAbout(currentTarget.value);
+          }}
+          rows={2}
+          value={about}
+        />
+      </label>
       {isNew && (
         <Button disabled={!typed.success || changeGoal.isPending} kind="main" type="submit">
           {changeGoal.isPending ? 'Looking' : 'Change goal'}

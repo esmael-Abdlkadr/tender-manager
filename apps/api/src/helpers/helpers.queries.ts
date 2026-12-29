@@ -1,7 +1,7 @@
 import { and, asc, eq, isNull, sql } from 'drizzle-orm';
 import type { Transaction } from '../db/database.js';
 import { helperQuestion, objection } from '../db/schema.js';
-import type { VisitorId } from '../visitors/visitor-id.js';
+import { type VisitorId, visitorIdSchema } from '../visitors/visitor-id.js';
 
 export type HelperQuestionRow = typeof helperQuestion.$inferSelect;
 export type ObjectionRow = typeof objection.$inferSelect;
@@ -25,10 +25,25 @@ export async function insertQuestions(
   visitorId: VisitorId,
   bidId: string,
   questions: readonly NewQuestion[],
-): Promise<void> {
-  if (questions.length > 0) {
-    await tx.insert(helperQuestion).values(questions.map((row) => ({ ...row, visitorId, bidId })));
+): Promise<HelperQuestionRow[]> {
+  if (questions.length === 0) {
+    return [];
   }
+  return tx
+    .insert(helperQuestion)
+    .values(questions.map((row) => ({ ...row, visitorId, bidId })))
+    .returning();
+}
+
+export async function findQuestionOwner(
+  tx: Transaction,
+  questionId: string,
+): Promise<{ visitorId: VisitorId; bidId: string } | null> {
+  const { rows } = await tx.execute<{ visitorId: string; bidId: string }>(
+    sql`select visitor_id as "visitorId", bid_id as "bidId" from find_question_owner(${questionId})`,
+  );
+  const [owner] = rows;
+  return owner ? { visitorId: visitorIdSchema.parse(owner.visitorId), bidId: owner.bidId } : null;
 }
 
 export async function saveAnswer(

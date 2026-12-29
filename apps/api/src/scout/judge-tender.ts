@@ -28,6 +28,8 @@ const contractStart = 'contract-start';
 const teamFreeFrom = 'team-free-from';
 const bestFirst: readonly Decision[] = ['bid', 'bidIf', 'readFile', 'notRead', 'doNotBid'];
 
+export type Judgement = Omit<JudgedTender, 'bidId'>;
+
 export function fitsGoal(
   { description, title, value }: Pick<FoundTenderRow, 'title' | 'description' | 'value'>,
   { maximumPounds, words }: Goal,
@@ -44,10 +46,10 @@ export function fitsGoal(
 export function judgeTenders(
   tenders: readonly FoundTenderRow[],
   facts: readonly Fact[],
-  ourTenderId: string | null,
-): JudgedTender[] {
+  exampleId: string,
+): Judgement[] {
   return tenders
-    .map((tender) => judgeTender(tender, facts, tender.id === ourTenderId))
+    .map((tender) => judgeTender(tender, facts, tender.id === exampleId))
     .toSorted(
       (left, right) =>
         bestFirst.indexOf(left.decision) - bestFirst.indexOf(right.decision) ||
@@ -58,12 +60,12 @@ export function judgeTenders(
 export function judgeTender(
   tender: FoundTenderRow,
   facts: readonly Fact[],
-  isOurBid: boolean,
-): JudgedTender {
+  isExample: boolean,
+): Judgement {
   const { buyer, closesAt, hasVat, id, noticeId, publishedAt, title, value } = tender;
   const judge: Judge = {
     sources: new Map([...facts, ...readTenderSources(tender)].map((source) => [source.id, source])),
-    lowestPrice: isOurBid
+    lowestPrice: isExample
       ? (facts.find((fact) => fact.id === 'lowest-price')?.value ?? null)
       : null,
   };
@@ -81,7 +83,6 @@ export function judgeTender(
     closesAt: closesAt.toISOString(),
     value,
     hasVat,
-    isOurBid,
     decision: decide(tender, rules),
     rules,
   };

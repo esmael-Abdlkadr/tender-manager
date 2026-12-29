@@ -2,12 +2,19 @@ import type { Bid } from '@tender/contract';
 import { formatCount, formatDateTime } from '@tender/text';
 import { Clock, Download, Folder } from 'lucide-react';
 import { isFirstDraftOpen } from '../bid/first-draft';
-import { useBid } from '../bid/use-bid';
+import { useOtherBidId } from '../bid/bid-address';
+import { useBid, useOtherBid } from '../bid/use-bid';
 import { ButtonLink } from '../ui/button-link';
 import styles from './bid-bar.module.css';
 
 export function BidBar() {
-  const bid = useBid();
+  const otherBidId = useOtherBidId();
+  const { bid: loaded } = useOtherBid();
+  const example = useBid();
+  if (otherBidId && !loaded) {
+    return <div className={styles.bar} />;
+  }
+  const bid = loaded ?? example;
   const { buyer, id, notice, readiness, title } = bid;
 
   return (

@@ -1,9 +1,10 @@
 import { Inject, Injectable, Logger } from '@nestjs/common';
-import type { Goal, JudgedTender, Scout } from '@tender/contract';
+import type { Goal, Scout } from '@tender/contract';
 import { demoFacts, demoGoal, demoTender } from '@tender/demo';
 import { dayInLondon } from '@tender/engine';
 import { writeScoutAlert } from '@tender/text';
 import { AiService } from '../ai/ai.service.js';
+import { listBidTenders } from '../bids/bids.queries.js';
 import { listFacts } from '../company/company.queries.js';
 import { ENVIRONMENT, type Environment } from '../config/environment.js';
 import { Database } from '../db/database.js';
@@ -12,7 +13,7 @@ import { EmailsService } from '../emails/emails.service.js';
 import { FindTender } from '../tenders/find-tender.js';
 import type { VisitorId } from '../visitors/visitor-id.js';
 import { type FoundTenderRow, readScoutNews } from './found-tender.js';
-import { fitsGoal, judgeTender, judgeTenders } from './judge-tender.js';
+import { fitsGoal, type Judgement, judgeTender, judgeTenders } from './judge-tender.js';
 import { readRules, toRulesInput } from './read-rules.js';
 import {
   countReadTry,
@@ -33,7 +34,7 @@ export type ScoutReport = { foundTenders: number; readTenders: number; scoutFail
 export type ScoutWork = {
   goal: Goal;
   openCount: number;
-  tenders: { found: FoundTenderRow; judged: JudgedTender }[];
+  tenders: { found: FoundTenderRow; judged: Judgement }[];
 };
 
 const hour = 3_600_000;
@@ -72,6 +73,8 @@ export class ScoutService {
       const facts = await listFacts(tx, visitorId);
       const openTenders = await listOpenTenders(tx);
       const lastRun = await findLastRun(tx);
+      const bids = await listBidTenders(tx, visitorId);
+      const bidIds = new Map(bids.map(({ bidId, tenderId }) => [tenderId, bidId]));
       const tenders = openTenders.filter((tender) => fitsGoal(tender, goal));
 
       return {
@@ -80,7 +83,10 @@ export class ScoutService {
           at: lastRun.finishedAt.toISOString(),
           readNotices: lastRun.readNotices,
         },
-        tenders: judgeTenders(tenders, facts, demoTender.id),
+        tenders: judgeTenders(tenders, facts, demoTender.id).map((tender) => ({
+          ...tender,
+          bidId: bidIds.get(tender.id) ?? null,
+        })),
         otherTenders: openTenders.length - tenders.length,
       };
     });
@@ -157,7 +163,7 @@ export class ScoutService {
       }
       const alert = writeScoutAlert({
         tenders: judgeTenders(fitting, demoFacts, demoTender.id).map(toAlertTender),
-        todayUrl: new URL('/today', this.environment.APP_URL).href,
+        todayUrl: new URL('/tenders', this.environment.APP_URL).href,
       });
       const today = dayInLondon(new Date().toISOString());
       if (await insertGuardEmail(tx, `scout-${today}`, alert)) {
@@ -171,7 +177,7 @@ export class ScoutService {
   }
 }
 
-function toAlertTender({ rules, ...tender }: JudgedTender) {
+function toAlertTender({ rules, ...tender }: Judgement) {
   const openRules = rules.filter(({ result }) => result !== 'met');
   return {
     ...tender,

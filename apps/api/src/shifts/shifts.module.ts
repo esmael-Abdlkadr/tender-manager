@@ -5,13 +5,14 @@ import { EmailsModule } from '../emails/emails.module.js';
 import { FirstDraftModule } from '../first-draft/first-draft.module.js';
 import { ScoutModule } from '../scout/scout.module.js';
 import { WriterModule } from '../writer/writer.module.js';
+import { NewBidsController } from './new-bids.controller.js';
 import { NightWorkService } from './night-work.service.js';
 import { ShiftsController } from './shifts.controller.js';
 import { ShiftsService } from './shifts.service.js';
 
 @Module({
   imports: [AiModule, BidsModule, EmailsModule, FirstDraftModule, ScoutModule, WriterModule],
-  controllers: [ShiftsController],
+  controllers: [NewBidsController, ShiftsController],
   providers: [NightWorkService, ShiftsService],
   exports: [ShiftsService],
 })

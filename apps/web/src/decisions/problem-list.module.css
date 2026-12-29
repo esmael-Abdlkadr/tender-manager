@@ -1,0 +1,28 @@
+.problems {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.problems li {
+  display: flex;
+  gap: var(--space-2);
+}
+
+.problems svg {
+  flex: none;
+  margin-top: 0.1875rem;
+  color: var(--color-broken);
+}
+
+.problems strong {
+  display: block;
+  font-weight: 500;
+}
+
+.problems p {
+  color: var(--color-text-quiet);
+}
+
+.problems strong {
+  color: var(--color-text);
+}

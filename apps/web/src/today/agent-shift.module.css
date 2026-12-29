@@ -1,0 +1,144 @@
+.panel {
+  position: sticky;
+  top: var(--space-4);
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  align-self: start;
+  height: calc(100dvh - 2 * var(--space-4));
+  overflow: clip;
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-large);
+  container-type: inline-size;
+  background:
+    radial-gradient(ellipse 85% 15rem at 78% 0, var(--color-safe-mark), transparent),
+    var(--color-surface);
+  box-shadow: var(--shadow-panel);
+}
+
+.agent {
+  position: relative;
+  padding: var(--space-6) var(--space-5) var(--space-5);
+}
+
+.agent h2 {
+  font-size: 1.3125rem;
+}
+
+.agent p {
+  display: flex;
+  gap: var(--space-2);
+  align-items: center;
+  margin-top: var(--space-1);
+  color: var(--color-text-quiet);
+}
+
+.agent p::before {
+  width: 0.4375rem;
+  height: 0.4375rem;
+  border-radius: 50%;
+  background: var(--color-safe);
+  content: '';
+}
+
+.start {
+  position: relative;
+  margin-top: var(--space-5);
+}
+
+.picture {
+  position: absolute;
+  top: -2.25rem;
+  right: -2.75rem;
+  width: 20rem;
+  height: auto;
+  filter: drop-shadow(0 1.25rem 1.25rem rgb(1 155 98 / 0.28));
+  pointer-events: none;
+}
+
+.panel[data-is-working='true'] .agent p::before {
+  background: var(--color-open);
+}
+
+.panel[data-is-working='true'] .picture {
+  animation: work 2400ms ease-in-out infinite alternate;
+}
+
+.error {
+  padding: 0 var(--space-5) var(--space-3);
+  color: var(--color-broken);
+}
+
+.alone {
+  display: flex;
+  gap: var(--space-3);
+  align-items: center;
+  padding: var(--space-4) var(--space-5);
+  border-top: 1px solid var(--color-line);
+  cursor: pointer;
+}
+
+.alone strong {
+  display: block;
+  font-weight: 500;
+}
+
+.alone small {
+  color: var(--color-text-quiet);
+  font-size: var(--text-small);
+}
+
+.alone input {
+  position: relative;
+  flex: none;
+  width: 2.375rem;
+  height: 1.375rem;
+  margin: 0;
+  border-radius: 99px;
+  background: var(--color-line-strong);
+  appearance: none;
+  cursor: pointer;
+  transition: background 200ms var(--ease-out);
+}
+
+.alone input::before {
+  position: absolute;
+  top: 0.1875rem;
+  left: 0.1875rem;
+  width: 1rem;
+  height: 1rem;
+  border-radius: 50%;
+  background: var(--color-surface);
+  box-shadow: var(--shadow-card);
+  content: '';
+  transition: transform 200ms var(--ease-out);
+}
+
+.alone input:checked {
+  background: var(--color-safe);
+}
+
+.alone input:checked::before {
+  transform: translateX(1rem);
+}
+
+@container (max-width: 26rem) {
+  .picture {
+    top: -1.25rem;
+    right: -2rem;
+    width: 15rem;
+  }
+}
+
+@keyframes work {
+  to {
+    transform: translateY(-0.375rem) rotate(9deg);
+  }
+}
+
+@media (max-width: 72rem) {
+  .panel {
+    position: static;
+    order: -1;
+    height: auto;
+  }
+}

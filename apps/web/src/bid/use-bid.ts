@@ -16,7 +16,8 @@ import {
   type QuestionToBuyer,
 } from '@tender/contract';
 import { request, send, sendJson } from '../api/request';
-import { useVisit, visitQuery } from '../visitor/use-visit';
+import { useVisit } from '../visitor/use-visit';
+import { useBidId, useFindBidId } from './bid-address';
 import firstBidFile from './first-bid.json';
 import { isOpenJob } from './open-job';
 
@@ -28,16 +29,21 @@ const firstBid = bidSchema.parse(firstBidFile);
 export const bidKey = (bidId?: string) => (bidId ? ['bid', bidId] : ['bid']);
 
 function useBidQuery() {
-  const { data: visit } = useVisit();
+  const bidId = useBidId();
   return useQuery({
-    queryKey: bidKey(visit?.bidId),
-    queryFn: visit ? () => request(bidSchema, `bids/${visit.bidId}`) : skipToken,
+    queryKey: bidKey(bidId),
+    queryFn: bidId ? () => request(bidSchema, `bids/${bidId}`) : skipToken,
     refetchInterval: ({ state }) => (isOpenJob(state.data?.firstDraft ?? null) ? 1500 : false),
   });
 }
 
 export function useBid(): Bid {
   return useBidQuery().data ?? firstBid;
+}
+
+export function useOtherBid(): { bid: Bid | null; error: Error | null } {
+  const { data, error } = useBidQuery();
+  return { bid: data ?? null, error };
 }
 
 export function useServerStatus(): 'pending' | 'error' | 'success' {
@@ -51,10 +57,11 @@ export function useServerStatus(): 'pending' | 'error' | 'success' {
 
 export function useApprove() {
   const queryClient = useQueryClient();
+  const findBidId = useFindBidId();
 
   return useMutation({
     mutationFn: async ({ promise, ...seen }: Approval) => {
-      const { bidId } = await queryClient.query(visitQuery);
+      const bidId = await findBidId();
       const { approvalVersion, draft, id } = promise;
       const body: ApprovalRequest = {
         ...seen,
@@ -69,10 +76,11 @@ export function useApprove() {
 
 export function useWriteFirstDraft() {
   const queryClient = useQueryClient();
+  const findBidId = useFindBidId();
 
   return useMutation({
     mutationFn: async () => {
-      const { bidId } = await queryClient.query(visitQuery);
+      const bidId = await findBidId();
       await send(`bids/${bidId}/first-draft`, { method: 'POST' });
     },
     onSettled: () => refreshBid(queryClient),
@@ -81,10 +89,11 @@ export function useWriteFirstDraft() {
 
 export function useTakeNotice() {
   const queryClient = useQueryClient();
+  const findBidId = useFindBidId();
 
   return useMutation({
     mutationFn: async (noticeId: string) => {
-      const { bidId } = await queryClient.query(visitQuery);
+      const bidId = await findBidId();
       const body: NoticeChoice = { noticeId };
       await sendJson('POST', `bids/${bidId}/notice`, body);
     },
@@ -94,10 +103,11 @@ export function useTakeNotice() {
 
 export function useCheckFile() {
   const queryClient = useQueryClient();
+  const findBidId = useFindBidId();
 
   return useMutation({
     mutationFn: async (check: FileCheck) => {
-      const { bidId } = await queryClient.query(visitQuery);
+      const bidId = await findBidId();
       await sendJson('POST', `bids/${bidId}/file-check`, check);
     },
     onSettled: () => refreshBid(queryClient),
@@ -106,10 +116,11 @@ export function useCheckFile() {
 
 export function useAskBuyer() {
   const queryClient = useQueryClient();
+  const findBidId = useFindBidId();
 
   return useMutation({
     mutationFn: async (question: QuestionToBuyer) => {
-      const { bidId } = await queryClient.query(visitQuery);
+      const bidId = await findBidId();
       await sendJson('POST', `bids/${bidId}/question`, question);
     },
     onSettled: () => refreshBid(queryClient),
@@ -118,10 +129,11 @@ export function useAskBuyer() {
 
 export function useAnswerRule() {
   const queryClient = useQueryClient();
+  const findBidId = useFindBidId();
 
   return useMutation({
     mutationFn: async ({ ruleId, ...answer }: FirstAnswer & { ruleId: string }) => {
-      const { bidId } = await queryClient.query(visitQuery);
+      const bidId = await findBidId();
       await sendJson('POST', `bids/${bidId}/rules/${ruleId}/answer`, answer);
     },
     onSettled: () => refreshBid(queryClient),
@@ -130,10 +142,11 @@ export function useAnswerRule() {
 
 export function useReplay() {
   const queryClient = useQueryClient();
+  const findBidId = useFindBidId();
 
   return useMutation({
     mutationFn: async () => {
-      const { bidId } = await queryClient.query(visitQuery);
+      const bidId = await findBidId();
       await queryClient.cancelQueries({ queryKey: bidKey() });
       queryClient.setQueryData<Bid>(bidKey(bidId), (bid = firstBid) => ({
         ...firstBid,
@@ -142,6 +155,15 @@ export function useReplay() {
       }));
       await send(`bids/${bidId}/replay`, { method: 'POST' });
     },
+    onSettled: () => refreshBid(queryClient),
+  });
+}
+
+export function useStopBid() {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: (bidId: string) => send(`bids/${bidId}/stop`, { method: 'POST' }),
     onSettled: () => refreshBid(queryClient),
   });
 }

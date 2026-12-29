@@ -6,6 +6,11 @@ const instantSchema = z.iso.datetime({ offset: true });
 
 const bidNameSchema = z.object({ bidId: z.uuid(), tender: z.string(), buyer: z.string() });
 
+const readyBidSchema = bidNameSchema.extend({
+  approvals: approvalListSchema,
+  sentences: z.array(z.object({ promise: z.string(), text: z.string() })),
+});
+
 const projectSchema = bidNameSchema.extend({ startsAt: instantSchema });
 
 const problemSchema = z.object({ promise: z.string(), reason: z.string() });
@@ -13,11 +18,7 @@ const problemSchema = z.object({ promise: z.string(), reason: z.string() });
 const gapSchema = z.object({ objectionId: z.uuid(), promise: z.string(), reason: z.string() });
 
 export const decisionSchema = z.discriminatedUnion('kind', [
-  bidNameSchema.extend({
-    kind: z.literal('approve'),
-    approvals: approvalListSchema,
-    sentences: z.array(z.object({ promise: z.string(), text: z.string() })),
-  }),
+  z.object({ kind: z.literal('approve'), bids: z.array(readyBidSchema).min(1) }),
   bidNameSchema.extend({
     kind: z.literal('rescue'),
     problems: z.array(problemSchema),
@@ -64,7 +65,14 @@ export const morningSchema = z.object({
 
 export const workChoiceSchema = z.object({ worksAlone: z.boolean() });
 
+const questionKinds = new Set<MorningDecision['kind']>(['answer', 'proof']);
+
+export function isQuestion({ kind }: MorningDecision): boolean {
+  return questionKinds.has(kind);
+}
+
 export type MorningDecision = z.infer<typeof decisionSchema>;
+export type ReadyBid = z.infer<typeof readyBidSchema>;
 export type BidSummary = z.infer<typeof bidSummarySchema>;
 export type Morning = z.infer<typeof morningSchema>;
 export type WorkChoice = z.infer<typeof workChoiceSchema>;

@@ -1,4 +1,4 @@
-import type { Bid, PlanMove } from '@tender/contract';
+import { askedQuestionSchema, type Bid, type PlanMove } from '@tender/contract';
 import { instant, money } from '@tender/engine';
 import { afterAll, beforeAll, beforeEach, describe, expect, inject, it } from 'vitest';
 import { FakeMailer } from '../testing/fake-mailer.js';
@@ -95,6 +95,34 @@ describe('ways to save a broken bid', () => {
     const after = await visitor.readBid();
     expect(after.questions).toMatchObject([{ isAgreed: false }]);
     expect(listMoves(after).flat().some(isTeam)).toBe(false);
+  });
+
+  it('continues by itself when the team clicks yes in the email', async () => {
+    await visitor.changeFact('team-free-from', may);
+    await usePlan(
+      await visitor.readBid(),
+      ([move]) => move?.kind === 'change' && move.by === 'team',
+    );
+    const [question] = (await visitor.readBid()).questions;
+    const path = `answers/${question?.id}`;
+    await expect
+      .poll(() =>
+        mailer.emails.some(({ body }) =>
+          body.includes(`https://tender.test/answer/${question?.id}`),
+        ),
+      )
+      .toBe(true);
+
+    const colleague = await TestVisitor.start(testApp.url);
+    const asked = askedQuestionSchema.parse(await (await colleague.request(path)).json());
+    expect(asked).toMatchObject({ helper: 'team', title: 'Team is free from', isOpen: true });
+
+    expect((await colleague.sendJson('POST', path, { isAgreed: true })).status).toBe(204);
+    expect(statusOf(await visitor.readBid(), 'start')).toBe('safe');
+
+    expect((await colleague.sendJson('POST', path, { isAgreed: false })).status).toBe(409);
+    const unknown = await colleague.request('answers/11111111-1111-4111-8111-111111111111');
+    expect(unknown.status).toBe(404);
   });
 
   it('stops a bid, and a stopped bid gets no alert', async () => {

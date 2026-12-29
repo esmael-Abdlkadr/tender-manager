@@ -1,0 +1,12 @@
+.tenders {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.quiet {
+  color: var(--color-text-quiet);
+}
+
+.error {
+  color: var(--color-broken);
+}

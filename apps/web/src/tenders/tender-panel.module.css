@@ -2,8 +2,8 @@
   position: sticky;
   top: var(--space-4);
   align-self: start;
-  max-height: calc(100dvh - 3.25rem - 2 * var(--space-4));
-  min-height: calc(100dvh - 3.25rem - 2 * var(--space-4));
+  max-height: calc(100dvh - var(--bar-height) - 2 * var(--space-4));
+  min-height: calc(100dvh - var(--bar-height) - 2 * var(--space-4));
   overflow-y: auto;
   scroll-margin-top: var(--space-4);
   border: 1px solid var(--color-line);
@@ -51,8 +51,13 @@
   text-align: right;
 }
 
+.error {
+  color: var(--color-broken);
+}
+
 .links {
   display: flex;
+  align-items: center;
   flex-wrap: wrap;
   gap: var(--space-3) var(--space-5);
 }

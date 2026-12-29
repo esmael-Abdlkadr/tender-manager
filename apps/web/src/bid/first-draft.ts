@@ -7,6 +7,10 @@ export function isFirstDraftOpen({ promises }: Pick<Bid, 'promises'>): boolean {
   return promises.some(isUnanswered);
 }
 
+export function showsFirstDraft(bid: Pick<Bid, 'firstDraft' | 'promises'>): boolean {
+  return bid.firstDraft !== null || isFirstDraftOpen(bid);
+}
+
 export function readHeading(promise: BidPromise): string {
   return isUnanswered(promise) ? (promise.question ?? promise.title) : promise.title;
 }

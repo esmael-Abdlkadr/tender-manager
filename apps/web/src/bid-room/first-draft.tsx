@@ -40,11 +40,7 @@ export function FirstDraft({ bid, selectedId }: FirstDraftProps) {
           {day}
         </a>
       </header>
-      <p className={styles.note}>
-        {isFirstDraftOpen(bid) &&
-          `The demo is back on ${day}. The buyer’s change comes after you approve every answer. `}
-        The real notice shows only the titles of the questions, so we wrote example questions.
-      </p>
+      <p className={styles.note}>{describeQuestions(bid, day)}</p>
       {problem && !isWriting && (
         <div className={styles.problem}>
           <p role="alert">{problem}</p>
@@ -78,6 +74,17 @@ export function FirstDraft({ bid, selectedId }: FirstDraftProps) {
       </p>
     </section>
   );
+}
+
+function describeQuestions(bid: Bid, day: string): string {
+  if (!bid.isExample) {
+    return 'The agent made these questions from the notice. Code wrote the price and the dates. Read the other answers before you approve them.';
+  }
+  const examples =
+    'The real notice shows only the titles of the questions, so we wrote example questions.';
+  return isFirstDraftOpen(bid)
+    ? `The demo is back on ${day}. The buyer’s change comes after you approve every answer. ${examples}`
+    : examples;
 }
 
 type AnswerProps = { isWriting: boolean; promise: BidPromise; sources: BidSources };

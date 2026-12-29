@@ -1,4 +1,4 @@
-import type { Bid, BidPromise, BidSummary, MorningDecision } from '@tender/contract';
+import type { Bid, BidPromise, BidSummary, MorningDecision, ReadyBid } from '@tender/contract';
 import {
   findClashes,
   type ProjectStart,
@@ -26,7 +26,7 @@ export function readDecisions(bids: readonly SavedBid[], now: Date): MorningDeci
     ...open.flatMap(({ bid }) => decideQuestion(bid)),
     ...open.flatMap(({ bid }) => decideRescue(bid)),
     ...decideClashes(open),
-    ...open.flatMap(({ bid }) => decideApprovals(bid)),
+    ...decideApprovals(open),
     ...open.flatMap(({ bid }) => decideProofs(bid)),
   ];
 }
@@ -100,7 +100,12 @@ function decideClashes(open: readonly OpenBid[]): MorningDecision[] {
   });
 }
 
-function decideApprovals(bid: Bid): MorningDecision[] {
+function decideApprovals(open: readonly OpenBid[]): MorningDecision[] {
+  const bids = open.flatMap(({ bid }) => findReady(bid));
+  return bids.length > 0 ? [{ kind: 'approve', bids }] : [];
+}
+
+function findReady(bid: Bid): ReadyBid[] {
   const sources = toTitledSources(bid);
   const now = new Date(bid.notice.publishedAt);
   const doubted = new Set(bid.objections.flatMap((item) => (item.isFixed ? [] : [item.promiseId])));
@@ -133,7 +138,6 @@ function decideApprovals(bid: Bid): MorningDecision[] {
   return ready.length > 0
     ? [
         {
-          kind: 'approve',
           ...nameOf(bid),
           approvals: ready.map(({ approval }) => approval),
           sentences: ready.map(({ sentence }) => sentence),

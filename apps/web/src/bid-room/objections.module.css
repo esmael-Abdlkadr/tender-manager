@@ -1,0 +1,29 @@
+.objections {
+  display: grid;
+  gap: var(--space-2);
+  padding: var(--space-4);
+  border-radius: var(--radius);
+  background: var(--color-open-soft);
+}
+
+.objections h3 {
+  display: flex;
+  gap: var(--space-2);
+  align-items: center;
+  margin: 0;
+  color: var(--color-open-text);
+  font-size: var(--text-body);
+  font-weight: 600;
+}
+
+.objections p {
+  margin: 0;
+  color: var(--color-text);
+}
+
+.objections blockquote {
+  margin: var(--space-1) 0 0;
+  color: var(--color-text-quiet);
+  font-size: var(--text-small);
+  white-space: pre-line;
+}

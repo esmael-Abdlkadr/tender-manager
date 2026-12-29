@@ -1,15 +1,15 @@
 import { skipToken, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { type ActivityEntry, activitySchema } from '@tender/contract';
 import { request, send } from '../api/request';
+import { useBidId } from '../bid/bid-address';
 import { bidKey } from '../bid/use-bid';
-import { useVisit } from '../visitor/use-visit';
 
 export function useActivity() {
-  const { data: visit } = useVisit();
+  const bidId = useBidId();
 
   return useQuery({
-    queryKey: [...bidKey(visit?.bidId), 'activity'],
-    queryFn: visit ? () => request(activitySchema, `bids/${visit.bidId}/activity`) : skipToken,
+    queryKey: [...bidKey(bidId), 'activity'],
+    queryFn: bidId ? () => request(activitySchema, `bids/${bidId}/activity`) : skipToken,
     refetchInterval: ({ state }) => (state.data?.some(isBeingSent) ? 1000 : false),
   });
 }

@@ -1,6 +1,7 @@
 import type { Bid } from '@tender/contract';
 import { formatAgo, formatDay } from '@tender/text';
 import { useNavigate } from 'react-router';
+import { useBidPath } from '../bid/bid-address';
 import { useTakeNotice } from '../bid/use-bid';
 import { Button } from '../ui/button';
 import styles from './watch-note.module.css';
@@ -8,6 +9,7 @@ import styles from './watch-note.module.css';
 export function WatchNote({ watch }: { watch: Bid['watch'] }) {
   const takeNotice = useTakeNotice();
   const navigate = useNavigate();
+  const bidPath = useBidPath();
   const { checkedAt, newerNotice } = watch;
 
   if (!newerNotice) {
@@ -40,7 +42,7 @@ export function WatchNote({ watch }: { watch: Bid['watch'] }) {
             disabled={takeNotice.isPending}
             kind="main"
             onClick={() => {
-              void navigate('/bid');
+              void navigate(bidPath);
               takeNotice.mutate(id);
             }}
           >

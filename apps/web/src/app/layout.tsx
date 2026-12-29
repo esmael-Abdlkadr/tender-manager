@@ -1,15 +1,19 @@
-import { Building2, ChartNoAxesColumn, FileText, Layers, Radar, Zap } from 'lucide-react';
+import { Building2, ChartNoAxesColumn, FileText, Layers, Radar, Sun, Zap } from 'lucide-react';
 import { Link, NavLink, Outlet, useLocation } from 'react-router';
 import { BidBar } from './bid-bar';
 import styles from './layout.module.css';
 import { Logo } from './logo';
 import { ServerStatus } from './server-status';
 
+const pagesWithoutBid = new Set(['', 'today', 'tenders', 'results']);
+
 export function Layout() {
   const [, section] = useLocation().pathname.split('/');
 
+  const hasBid = section !== undefined && !pagesWithoutBid.has(section);
+
   return (
-    <div className={styles.app}>
+    <div className={styles.app} data-has-bid={hasBid}>
       <header className={styles.menu}>
         <Link className={styles.brand} to="/">
           <Logo />
@@ -17,12 +21,19 @@ export function Layout() {
         </Link>
         <nav aria-label="Main" className={styles.links}>
           <NavLink to="/today">
-            <Radar aria-hidden size={17} />
+            <Sun aria-hidden size={17} />
             Today
           </NavLink>
-          <NavLink to="/bid">
+          <Link
+            aria-current={section === 'bid' || section === 'bids' ? 'page' : undefined}
+            to="/bid"
+          >
             <Layers aria-hidden size={17} />
             Bid room
+          </Link>
+          <NavLink to="/tenders">
+            <Radar aria-hidden size={17} />
+            New tenders
           </NavLink>
           <NavLink to="/documents">
             <FileText aria-hidden size={17} />
@@ -45,7 +56,7 @@ export function Layout() {
           <ServerStatus />
         </div>
       </header>
-      <BidBar />
+      {hasBid && <BidBar />}
       <main className={styles.main} key={section}>
         <Outlet />
       </main>

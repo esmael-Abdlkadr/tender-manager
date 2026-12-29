@@ -229,7 +229,7 @@ describe('the scout', () => {
     expect(email?.body).toContain(
       '\nDo not bid\n- Our yearly sales must be at least 2,000,000 GBP.',
     );
-    expect(email?.body).toContain('https://tender.test/today');
+    expect(email?.body).toContain('https://tender.test/tenders');
   });
 
   it('continues where it stopped and never skips an hour', async () => {

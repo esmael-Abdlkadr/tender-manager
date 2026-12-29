@@ -1,5 +1,6 @@
 import { formatDay } from '@tender/text';
 import { ArrowLeftRight, ShieldAlert, ShieldCheck } from 'lucide-react';
+import { showsFirstDraft } from '../bid/first-draft';
 import { isSafe } from '../bid/buyer-change';
 import { FirstDraft } from './first-draft';
 import { ImpactMap } from './impact-map';
@@ -10,7 +11,7 @@ import { useBidRoom } from './use-bid-room';
 
 export function ImpactPage() {
   const { bid, change, selectedId } = useBidRoom();
-  if (bid.firstDraft) {
+  if (showsFirstDraft(bid)) {
     return (
       <>
         <FirstDraft bid={bid} selectedId={selectedId} />

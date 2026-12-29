@@ -4,10 +4,13 @@ import { formatDateTime, formatValue } from '@tender/text';
 import { ArrowLeft, ArrowRight, ExternalLink } from 'lucide-react';
 import { useEffect, useRef } from 'react';
 import { Link } from 'react-router';
+import { Button } from '../ui/button';
 import { Verdict } from '../ui/verdict';
+import { useVisit } from '../visitor/use-visit';
 import { decisionTones } from './decision-tones';
 import styles from './tender-panel.module.css';
 import { TenderRules } from './tender-rules';
+import { useStartBid } from './use-scout';
 
 const titles: Record<Decision, string> = {
   bid: 'Bid',
@@ -30,6 +33,8 @@ type TenderPanelProps = { isChosen: boolean; tender: JudgedTender | undefined };
 export function TenderPanel({ isChosen, tender }: TenderPanelProps) {
   const panel = useRef<HTMLElement>(null);
   const tenderId = tender?.id;
+  const { data: visit } = useVisit();
+  const startBid = useStartBid();
 
   useEffect(() => {
     panel.current?.scrollTo(0, 0);
@@ -41,7 +46,7 @@ export function TenderPanel({ isChosen, tender }: TenderPanelProps) {
   if (!tender) {
     return <aside aria-label="Tender" className={styles.panel} />;
   }
-  const { buyer, closesAt, decision, hasVat, isOurBid, rules, title, url, value } = tender;
+  const { bidId, buyer, closesAt, decision, hasVat, rules, title, url, value } = tender;
 
   return (
     <aside aria-label="Tender" className={styles.panel} ref={panel}>
@@ -68,12 +73,27 @@ export function TenderPanel({ isChosen, tender }: TenderPanelProps) {
           </div>
         </dl>
         <TenderRules rules={rules} />
+        {startBid.isError && (
+          <p className={styles.error} role="alert">
+            {startBid.error.message}
+          </p>
+        )}
         <footer className={styles.links}>
-          {isOurBid && (
-            <Link to="/bid">
-              Open the bid room
+          {bidId ? (
+            <Link to={visit?.bidId === bidId ? '/bid' : `/bids/${bidId}`}>
+              Open our bid
               <ArrowRight aria-hidden size={15} />
             </Link>
+          ) : (
+            <Button
+              disabled={startBid.isPending}
+              kind="main"
+              onClick={() => {
+                startBid.mutate(tender.id);
+              }}
+            >
+              {startBid.isPending ? 'Starting' : 'Start a bid'}
+            </Button>
           )}
           <a href={url} rel="noreferrer" target="_blank">
             Open the notice

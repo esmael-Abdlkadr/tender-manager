@@ -147,6 +147,10 @@ export const helperQuestionSchema = z.object({
   askedAt: instantSchema,
 });
 
+export const askedQuestionSchema = helperQuestionSchema
+  .pick({ helper: true, title: true, value: true, isAgreed: true })
+  .extend({ tender: z.string(), before: valueSchema.nullable(), isOpen: z.boolean() });
+
 export const objectionSchema = z.object({
   id: z.uuid(),
   promiseId: z.string(),
@@ -264,6 +268,7 @@ export type PromiseApprovalRequest = z.infer<typeof approvalListSchema>[number];
 export type PlanMove = z.infer<typeof planMoveSchema>;
 export type Rescue = z.infer<typeof rescueSchema>;
 export type HelperQuestion = z.infer<typeof helperQuestionSchema>;
+export type AskedQuestion = z.infer<typeof askedQuestionSchema>;
 export type Objection = z.infer<typeof objectionSchema>;
 export type PlanChoice = z.infer<typeof planChoiceSchema>;
 export type HelperAnswer = z.infer<typeof helperAnswerSchema>;

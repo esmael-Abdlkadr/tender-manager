@@ -1,52 +1,62 @@
-import { formatAgo, formatCount } from '@tender/text';
-import { useSearchParams } from 'react-router';
-import { useBid } from '../bid/use-bid';
-import { SplitPage } from '../ui/split-page';
-import { GoalForm } from './goal-form';
-import { TenderList } from './tender-list';
-import { TenderPanel } from './tender-panel';
+import { isQuestion, type Morning } from '@tender/contract';
+import { describeNeeds, formatCount } from '@tender/text';
+import { DecisionList } from '../decisions/decision-list';
+import { useMorning } from '../decisions/use-morning';
+import { useVisit } from '../visitor/use-visit';
+import { AgentShift } from './agent-shift';
+import { BidList } from './bid-list';
 import styles from './today-page.module.css';
-import { useScout } from './use-scout';
-import { WaitingList } from './waiting-list';
 
 export function TodayPage() {
-  const bid = useBid();
-  const { scout, error } = useScout();
-  const [searchParams] = useSearchParams();
-  const chosen = scout?.tenders.find(({ id }) => id === searchParams.get('tender'));
-  const selected = chosen ?? scout?.tenders[0];
+  const { data: visit } = useVisit();
+  const { morning, error } = useMorning();
+  const decisions = morning?.decisions ?? [];
+  const yeses = decisions.filter((decision) => !isQuestion(decision));
+  const questions = decisions.filter(isQuestion);
 
   return (
-    <SplitPage
-      isSideOpen={chosen !== undefined}
-      side={<TenderPanel isChosen={chosen !== undefined} tender={selected} />}
-      title="Today"
-    >
-      <WaitingList bid={bid} />
-      <section className={styles.tenders}>
+    <div className={styles.page}>
+      <div className={styles.work}>
         <header>
-          <h2>New tenders</h2>
-          <p className={styles.quiet}>
-            {scout?.lastRun
-              ? `The agent looked ${formatAgo(scout.lastRun.at, new Date())} and read ${formatCount(scout.lastRun.readNotices, 'new notice')}.`
-              : 'The agent looks at Find a Tender every 30 minutes.'}
-          </p>
+          <h1>{morning ? describeNeeds({ decisions: yeses, questions }) : 'Today'}</h1>
+          <p className={styles.quiet}>{morning ? describeWork(morning) : 'Loading your bids.'}</p>
         </header>
-        {scout && <GoalForm goal={scout.goal} key={JSON.stringify(scout.goal)} />}
-        {scout && (
-          <TenderList
-            otherTenders={scout.otherTenders}
-            selectedId={selected?.id}
-            tenders={scout.tenders}
-          />
-        )}
-        {!scout && !error && <p className={styles.quiet}>Loading the tenders.</p>}
         {error && (
           <p className={styles.error} role="alert">
-            The tenders cannot be shown. {error.message}
+            Your bids cannot be shown. {error.message}
           </p>
         )}
-      </section>
-    </SplitPage>
+        {morning && (
+          <>
+            {yeses.length > 0 && <DecisionList decisions={yeses} exampleId={visit?.bidId} />}
+            {questions.length > 0 && (
+              <section className={styles.questions}>
+                <h2>{describeQuestions(questions.length)}</h2>
+                <DecisionList decisions={questions} exampleId={visit?.bidId} />
+              </section>
+            )}
+            <BidList bids={morning.bids} />
+            <p className={styles.quiet}>
+              The tenders and the buyers’ notices are real. The company facts are test data.
+            </p>
+          </>
+        )}
+      </div>
+      <AgentShift morning={morning} />
+    </div>
   );
+}
+
+function describeQuestions(count: number): string {
+  return count === 1 ? 'One question for you' : `${count} questions for you`;
+}
+
+function describeWork({ shift }: Morning): string {
+  if (!shift) {
+    return 'Let the agent work one time. It finds tenders, writes the bids, attacks them like the buyer, and repairs them.';
+  }
+  const count = formatCount(shift.steps.length, 'thing');
+  return shift.state === 'working'
+    ? `The agent is working now. It did ${count} until now.`
+    : `The agent did ${count} by itself. Nothing went to a buyer.`;
 }

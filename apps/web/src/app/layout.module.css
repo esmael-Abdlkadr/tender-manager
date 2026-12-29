@@ -1,8 +1,14 @@
 .app {
+  --bar-height: 3.25rem;
+
   display: grid;
-  grid-template-rows: 3.25rem minmax(0, 1fr);
+  grid-template-rows: var(--bar-height) minmax(0, 1fr);
   grid-template-columns: 13.5rem minmax(0, 1fr);
   height: 100dvh;
+}
+
+.app[data-has-bid='false'] {
+  --bar-height: 0rem;
 }
 
 .menu {
@@ -58,6 +64,8 @@
 }
 
 .main {
+  grid-row: 2;
+  grid-column: 2;
   overflow-y: auto;
 }
 
@@ -65,6 +73,11 @@
   .app {
     grid-template-rows: 3.25rem auto minmax(0, 1fr) auto;
     grid-template-columns: minmax(0, 1fr);
+  }
+
+  .main {
+    grid-row: 3;
+    grid-column: 1;
   }
 
   .menu {

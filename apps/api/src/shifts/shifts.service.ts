@@ -1,5 +1,5 @@
 import { Inject, Injectable, Logger, type OnModuleDestroy } from '@nestjs/common';
-import type { Morning, MorningDecision, Shift } from '@tender/contract';
+import { isQuestion, type Morning, type MorningDecision, type Shift } from '@tender/contract';
 import { formatCount, formatMove, writeMorningReport } from '@tender/text';
 import { listBidTenders, readBid } from '../bids/bids.queries.js';
 import { ENVIRONMENT, type Environment } from '../config/environment.js';
@@ -88,7 +88,8 @@ export class ShiftsService implements OnModuleDestroy {
       });
       const report = writeMorningReport({
         steps,
-        needs: decisions.map(describeNeed),
+        decisions: decisions.filter((decision) => !isQuestion(decision)).map(describeNeed),
+        questions: decisions.filter(isQuestion).map(describeNeed),
         todayUrl: new URL('/today', this.environment.APP_URL).href,
       });
       await this.database.asVisitor(visitorId, async (tx) => {
@@ -137,6 +138,6 @@ function describeNeed(decision: MorningDecision): string {
     case 'proof':
       return `${decision.tender}: give me a proof for ${formatCount(decision.gaps.length, 'answer')}.`;
     case 'approve':
-      return `${decision.tender}: approve ${formatCount(decision.approvals.length, 'sentence')}.`;
+      return `Put ${formatCount(decision.bids.flatMap(({ approvals }) => approvals).length, 'ready sentence')} in ${formatCount(decision.bids.length, 'bid')}.`;
   }
 }

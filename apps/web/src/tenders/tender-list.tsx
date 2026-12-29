@@ -15,7 +15,7 @@ export function TenderList({ otherTenders, selectedId, tenders }: TenderListProp
     <>
       {tenders.length > 0 && (
         <ul className={styles.list}>
-          {tenders.map(({ buyer, closesAt, decision, hasVat, id, isOurBid, title, value }) => (
+          {tenders.map(({ buyer, closesAt, decision, hasVat, id, bidId, title, value }) => (
             <li key={id}>
               <Link
                 aria-current={id === selectedId ? 'true' : undefined}
@@ -29,7 +29,7 @@ export function TenderList({ otherTenders, selectedId, tenders }: TenderListProp
                   <strong>{title}</strong>
                   <small>
                     {buyer}
-                    {isOurBid && <em>Our bid</em>}
+                    {bidId && <em>Our bid</em>}
                   </small>
                 </span>
                 <span className={styles.facts}>

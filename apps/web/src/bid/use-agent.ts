@@ -6,7 +6,7 @@ import {
 } from '@tanstack/react-query';
 import { type BidPromise, type Job, type JobFailure, jobSchema } from '@tender/contract';
 import { request } from '../api/request';
-import { visitQuery } from '../visitor/use-visit';
+import { useFindBidId } from './bid-address';
 import { isOpenJob } from './open-job';
 import { refreshBid } from './use-bid';
 
@@ -20,10 +20,11 @@ export const failureMessages: Record<JobFailure, string> = {
 
 export function useAskAgent(): UseMutationResult<Job, Error, string> {
   const queryClient = useQueryClient();
+  const findBidId = useFindBidId();
 
   return useMutation({
     mutationFn: async (promiseId: string) => {
-      const { bidId } = await queryClient.query(visitQuery);
+      const bidId = await findBidId();
       return request(jobSchema, `bids/${bidId}/promises/${promiseId}/draft`, { method: 'POST' });
     },
     onSettled: () => refreshBid(queryClient),

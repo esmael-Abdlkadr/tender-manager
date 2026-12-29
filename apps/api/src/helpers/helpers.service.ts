@@ -1,10 +1,9 @@
 import { Inject, Injectable } from '@nestjs/common';
-import type { Bid, Fact, PlanMove } from '@tender/contract';
+import type { AskedQuestion, Bid, Fact, PlanMove } from '@tender/contract';
 import { runCheck, sourcesOfCheck, type Value } from '@tender/engine';
 import { toPlainText, writeBuyerRequest, writeTeamRequest } from '@tender/text';
 import { approveAgain } from '../bids/approve-again.js';
 import { decideApproval } from '../bids/approval.js';
-import { findBidUrl } from '../bids/bid-alert.js';
 import { insertOwnFact } from '../bids/bid-facts.js';
 import { canAskBuyer } from '../bids/bid-rescue.js';
 import { currentWording, readSources, readTitledSources } from '../bids/bid-sources.js';
@@ -29,6 +28,7 @@ import { JobsService } from '../jobs/jobs.service.js';
 import type { VisitorId } from '../visitors/visitor-id.js';
 import { lockVisitor } from '../visitors/visitors.queries.js';
 import {
+  findQuestionOwner,
   fixObjections,
   type HelperQuestionRow,
   insertQuestions,
@@ -137,6 +137,35 @@ export class HelpersService {
     return result;
   }
 
+  async findAsked(questionId: string): Promise<AskedQuestion | null> {
+    const found = await this.findBidOfQuestion(questionId);
+    const saved =
+      found &&
+      (await this.database.asVisitor(found.visitorId, (tx) =>
+        readBid(tx, found.visitorId, found.bidId),
+      ));
+    const question = saved?.questions.find(({ id }) => id === questionId);
+    if (!saved || !question) {
+      return null;
+    }
+    const { helper, isAgreed, title, value } = question;
+    const bid = toBid(saved);
+    return {
+      tender: bid.title,
+      helper,
+      title,
+      before: findValueNow(bid, question),
+      value,
+      isAgreed,
+      isOpen: isAgreed === null && !bid.isStopped,
+    };
+  }
+
+  async answerAsked(questionId: string, isAgreed: boolean): Promise<BidChangeResult> {
+    const found = await this.findBidOfQuestion(questionId);
+    return found ? this.answer(found.visitorId, found.bidId, questionId, isAgreed) : 'notFound';
+  }
+
   async answer(
     visitorId: VisitorId,
     bidId: string,
@@ -150,6 +179,9 @@ export class HelpersService {
       if (!saved || !isAsked) {
         return 'notFound';
       }
+      if (saved.stoppedAt) {
+        return 'tooLate';
+      }
       const question = await saveAnswer(tx, visitorId, questionId, isAgreed);
       if (!question) {
         return 'tooLate';
@@ -161,6 +193,10 @@ export class HelpersService {
     });
     this.emails.sendWaiting(visitorId);
     return result;
+  }
+
+  private findBidOfQuestion(questionId: string) {
+    return this.database.asSystem((tx) => findQuestionOwner(tx, questionId));
   }
 
   private async follow(
@@ -192,17 +228,16 @@ export class HelpersService {
     saved: SavedBid,
     questions: readonly NewQuestion[],
   ): Promise<void> {
-    await insertQuestions(tx, visitorId, saved.id, questions);
     const bid = toBid(saved);
-    for (const { helper, sourceId, title, value } of questions) {
-      const source = [...bid.rules, ...bid.facts].find(({ id }) => id === sourceId);
+    for (const question of await insertQuestions(tx, visitorId, saved.id, questions)) {
+      const { helper, id, title, value } = question;
       const request = {
         tender: bid.title,
         noticeId: bid.notice.id,
         title,
-        before: source?.value ?? null,
+        before: findValueNow(bid, question),
         value,
-        bidUrl: findBidUrl(bid, this.environment.APP_URL),
+        answerUrl: new URL(`/answer/${id}`, this.environment.APP_URL).href,
       };
       const text = helper === 'team' ? writeTeamRequest(request) : writeBuyerRequest(request);
       await insertRequestEmail(tx, visitorId, bid.id, helper, text);
@@ -282,6 +317,10 @@ async function approveOtherWay(
   ]);
   await deleteDraft(tx, visitorId, promise.id);
   return true;
+}
+
+function findValueNow({ facts, rules }: Bid, { sourceId }: NewQuestion): Value | null {
+  return [...rules, ...facts].find(({ id }) => id === sourceId)?.value ?? null;
 }
 
 function findBroken({ promises }: Bid): string[] {

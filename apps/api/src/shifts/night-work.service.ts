@@ -1,5 +1,5 @@
 import { Injectable, Logger } from '@nestjs/common';
-import type { Bid, JudgedTender, MorningDecision, ShiftAgent } from '@tender/contract';
+import type { Bid, MorningDecision, ShiftAgent } from '@tender/contract';
 import {
   formatCount,
   formatDate,
@@ -12,7 +12,13 @@ import {
 import { AiService, type AskAi, quickly } from '../ai/ai.service.js';
 import { BidStarterService, type StartResult } from '../bids/bid-starter.service.js';
 import { isFirstDraftOpen, toTitledSources } from '../bids/bid-sources.js';
-import { listBidTenders, readBid, readOpenBids, saveDrafts } from '../bids/bids.queries.js';
+import {
+  listBidTenders,
+  readBid,
+  readOpenBids,
+  saveDrafts,
+  type SavedBid,
+} from '../bids/bids.queries.js';
 import { BidsService } from '../bids/bids.service.js';
 import { toBid } from '../bids/saved-bid.js';
 import { Database } from '../db/database.js';
@@ -21,6 +27,7 @@ import { insertObjections } from '../helpers/helpers.queries.js';
 import { findDrafted, reviewBid } from '../review/review-bid.js';
 import { chooseTenders, toChoiceInput } from '../scout/choose-tenders.js';
 import type { FoundTenderRow } from '../scout/found-tender.js';
+import type { Judgement } from '../scout/judge-tender.js';
 import { ScoutService, type ScoutWork } from '../scout/scout.service.js';
 import type { VisitorId } from '../visitors/visitor-id.js';
 import { lockVisitor } from '../visitors/visitors.queries.js';
@@ -170,18 +177,13 @@ export class NightWorkService {
       return;
     }
     const written = await this.read(visitorId, bidId);
-    const drafts = written ? findDrafted(written) : [];
-    const unproven = drafts.flatMap((promise) => promise.draft.unproven);
     await addStep(
-      draft.state === 'done'
+      written && draft.state === 'done'
         ? {
             agent: 'writer',
             bidId,
-            words: `I wrote ${formatCount(drafts.length, 'answer')}: ${title}`,
-            detail:
-              unproven.length === 0
-                ? 'Every claim has a company fact behind it.'
-                : `No proof yet for: ${unproven.map((words) => `“${words}”`).join(', ')}.`,
+            words: `I wrote ${formatCount(findDrafted(written).length, 'answer')}: ${title}`,
+            detail: describeDrafts(written),
           }
         : {
             agent: 'writer',
@@ -223,7 +225,7 @@ export class NightWorkService {
 
   private async attackBid({ addStep, visitorId }: Worker, bidId: string): Promise<void> {
     const saved = await this.read(visitorId, bidId);
-    if (!saved || findDrafted(saved).length === 0 || saved.objections.length > 0) {
+    if (!saved || findDrafted(saved).length === 0 || isReviewed(saved)) {
       return;
     }
     const title = shortenTitle(saved.tender.title);
@@ -335,7 +337,25 @@ export class NightWorkService {
   }
 }
 
-function findBlocker({ decision, rules }: JudgedTender): string | null {
+function isReviewed(saved: SavedBid): boolean {
+  const drafted = new Set(findDrafted(saved).map(({ id }) => id));
+  return saved.objections.some(({ promiseId }) => drafted.has(promiseId));
+}
+
+function describeDrafts({ objections, promises }: SavedBid): string {
+  const unproven = promises.flatMap(({ draft }) => draft?.unproven ?? []);
+  const gaps = objections.filter(({ isFixed }) => !isFixed).length;
+  return [
+    unproven.length === 0
+      ? 'Every claim has a company fact behind it.'
+      : `No proof yet for: ${unproven.map((words) => `“${words}”`).join(', ')}.`,
+    ...(gaps === 0
+      ? []
+      : [`I left ${formatCount(gaps, 'question')} empty, because no company fact answers it.`]),
+  ].join(' ');
+}
+
+function findBlocker({ decision, rules }: Judgement): string | null {
   if (decision !== 'doNotBid') {
     return null;
   }

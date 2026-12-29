@@ -2,13 +2,21 @@ import { isDeepStrictEqual } from 'node:util';
 import { Injectable, Logger, type OnModuleDestroy } from '@nestjs/common';
 import type { FirstDraft } from '@tender/contract';
 import { AiService, type AskAi, quickly } from '../ai/ai.service.js';
-import { deleteBid, readBid, type SavedBid, saveDrafts } from '../bids/bids.queries.js';
+import {
+  deleteBid,
+  readBid,
+  type SavedBid,
+  saveDrafts,
+  type SavedPromise,
+} from '../bids/bids.queries.js';
 import { insertBlankBid } from '../bids/demo-bid.js';
 import { isExample, isFirstDraftOpen } from '../bids/bid-sources.js';
 import { Database, type Transaction } from '../db/database.js';
+import { insertObjections, type NewObjection } from '../helpers/helpers.queries.js';
 import { closeOpenJobs } from '../jobs/jobs.queries.js';
 import type { VisitorId } from '../visitors/visitor-id.js';
 import { lockVisitor } from '../visitors/visitors.queries.js';
+import { answeredRules } from '../writer/sentence-input.js';
 import { type AnswersResult, draftAnswers } from './draft-answers.js';
 import { findUnprovenAnswers } from './find-unproven-answers.js';
 import { startFirstDraft, updateFirstDraft } from './first-draft.queries.js';
@@ -125,7 +133,23 @@ async function saveResult(
     visitorId,
     result.drafts.filter(({ promiseId }) => openIds.has(promiseId)),
   );
+  await insertObjections(
+    tx,
+    visitorId,
+    now.id,
+    result.unanswered.filter(({ id }) => openIds.has(id)).map((promise) => toGap(now, promise)),
+  );
   return { state: 'done', failure: null };
+}
+
+function toGap(saved: SavedBid, promise: SavedPromise): NewObjection {
+  const [rule] = answeredRules(saved, promise);
+  return {
+    promiseId: promise.id,
+    reason: 'No company fact answers this question, so I left it empty.',
+    quote: rule?.quotes[0]?.text ?? rule?.title ?? promise.title,
+    isFixed: false,
+  };
 }
 
 function isBeingWritten({ firstDraft }: SavedBid): boolean {

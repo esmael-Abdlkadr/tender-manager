@@ -1,12 +1,56 @@
-.tenders {
+.page {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) clamp(22rem, 32vw, 29rem);
+  gap: var(--space-5);
+  min-height: 100%;
+  padding: var(--space-4) var(--space-4) var(--space-4) var(--space-5);
+}
+
+.work {
+  display: grid;
+  gap: var(--space-5);
+  align-content: start;
+  padding-block: var(--space-4) var(--space-5);
+}
+
+.work h1 {
+  font-size: 2rem;
+  letter-spacing: -0.025em;
+}
+
+.questions {
   display: grid;
   gap: var(--space-3);
 }
 
 .quiet {
+  max-width: 65ch;
   color: var(--color-text-quiet);
+}
+
+.work header .quiet {
+  margin-top: var(--space-2);
+  font-size: var(--text-large);
 }
 
 .error {
   color: var(--color-broken);
+}
+
+@media (max-width: 72rem) {
+  .page {
+    grid-template-columns: minmax(0, 1fr);
+    align-content: start;
+    padding: var(--space-4);
+  }
+
+  .work {
+    padding-block: 0;
+  }
+}
+
+@media (max-width: 48rem) {
+  .work h1 {
+    font-size: var(--text-title);
+  }
 }

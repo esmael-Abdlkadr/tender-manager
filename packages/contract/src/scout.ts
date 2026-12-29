@@ -36,7 +36,7 @@ const judgedTenderSchema = z.object({
   closesAt: instantSchema,
   value: valueSchema.nullable(),
   hasVat: z.boolean(),
-  isOurBid: z.boolean(),
+  bidId: z.uuid().nullable(),
   decision: decisionSchema,
   rules: z.array(judgedRuleSchema).readonly(),
 });
@@ -48,7 +48,10 @@ export const scoutSchema = z.object({
   otherTenders: z.int().nonnegative(),
 });
 
+export const startedBidSchema = z.object({ bidId: z.uuid() });
+
 export type Goal = z.infer<typeof goalSchema>;
 export type JudgedRule = z.infer<typeof judgedRuleSchema>;
 export type JudgedTender = z.infer<typeof judgedTenderSchema>;
+export type StartedBid = z.infer<typeof startedBidSchema>;
 export type Scout = z.infer<typeof scoutSchema>;

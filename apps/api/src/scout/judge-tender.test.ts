@@ -148,12 +148,9 @@ describe('judging a tender', () => {
       readTender('first federation', [salesTimesPrice]),
     ];
 
-    expect(judgeTenders(tenders, demoFacts, null).map(({ decision }) => decision)).toEqual([
-      'bidIf',
-      'readFile',
-      'readFile',
-      'doNotBid',
-    ]);
+    expect(
+      judgeTenders(tenders, demoFacts, 'another tender').map(({ decision }) => decision),
+    ).toEqual(['bidIf', 'readFile', 'readFile', 'doNotBid']);
   });
 });
 
