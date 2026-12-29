@@ -96,9 +96,57 @@ A rule says "1 April 2027, 00:00 in London" and a person writes "1 April 2027". 
 
 A fact can be private, for example our lowest price. Code still compares with it, but it is never sent to the AI, and a sentence that shows it cannot become safe.
 
+## The agent works alone, a person says yes
+
+The night work is one run: find tenders, start bids, write, attack, guard, rescue. It saves each step at once, so the page shows it live, and a stopped run still shows what was done. The report in the morning has only two parts: what needs a yes, and what the agent does not know.
+
+A timer starts it one time in a London night, and only for a person who switched it on. While it runs, the page asks for no approval, because the agent can still change these sentences.
+
+## One yes covers only what code has checked
+
+One click can approve many sentences in many bids. So a sentence is in this list only if it has at least one check by code, every check passes, every claim has a fact, and the buyer agent has no open doubt about it. All other sentences wait in the bid until a person reads them. If one sentence of the list changed after the page was loaded, nothing is approved.
+
+## A question without a fact stays empty
+
+The first version always wrote something, for example "our quality is backed by our profit". That is worse than nothing. Now the AI returns an empty answer when no fact fits, and the page asks the person for one true line. This line becomes a company fact, so the next bid can use it too.
+
+## Code writes the sentences that code knows
+
+The price, the start and the last day are in the rules. So code writes these sentences and no AI call is needed. The price is the highest one that every rule allows, because the agent cannot know what others offer. The person can change it.
+
+## The agent reads its own bid as the buyer
+
+A second question plays the buyer and looks for reasons to give few marks. Every reason must quote the buyer's words, or it is refused. If a company fact answers the reason, the agent writes the sentence again and the new sentence goes through all checks. If not, it asks the person for a proof. It never invents one. The buyer agent does not read the price, because code already proved it, and the AI made wrong complaints about VAT.
+
+## Code finds the way out, not the AI
+
+When a promise breaks, code calculates which value would make each failed check pass, and who can change it: we, the team or the buyer. It tries these changes, and also the other way that a buyer allows in the notice. It checks every promise of the bid again after each step, because a lower price can fix one rule and break another. A plan has at most three steps. The page says how many ways were tried, and shows only plans that make every promise true. A plan that contains a smaller working plan is left out. If no way works, the agent says "stop this bid".
+
+## A question is not a proof
+
+"Ask the team to start one month earlier" does not change any fact. The agent sends the question and waits. The fact changes only when somebody says yes. After a no, this value is never tried again, and code looks for another way.
+
+## One change, one question
+
+Company facts are shared, so one change can break many bids. The team gets one email with all of them. If the same answer saves more than one bid, the agent asks only one time, and after the yes it checks and approves again every sentence that was already approved before. A value that belongs to one bid, such as its price, is never shared.
+
+## An answer link is a key
+
+A colleague has no account here. The link in the email has a random id that nobody can guess, and it opens only this one question. Opening the link changes nothing, because email programs open links to check them. Only the click on the page sends the answer. A second answer is refused.
+
+## Two good bids can be bad together
+
+Every bid can be fine alone, but one team cannot start two projects in the same month. So code compares the start dates of all open bids with the weeks that the team needs between two starts. This number is a private fact.
+
+## Dates go to a calendar of their own
+
+The agent asks Google only for the permission `calendar.app.created`. It can make its own calendar and change only this one. It cannot read the other dates of the person. Each date has a fixed id, so a moved date changes and does not appear twice, and a stopped bid takes its dates away. A person without Google can download the dates as a file.
+
 ## Two models, one after the other
 
-`gemini-helium` is asked first. If it is busy or its answer is wrong, `gemini-4-hydrogen` gets the same question, with the list of what was wrong. After that the page says that it failed. Each free model has its own limit of 20 calls a day, so two models also give twice the calls.
+`gemini-helium` is asked first. If it is busy or its answer is wrong, `gemini-4-hydrogen` gets the same question, with the list of what was wrong. After that the page says that it failed. Each of these free models has its own limit of 20 calls a day.
+
+The night work has many small questions, so it asks the quick models `gemini-3.5-flash-lite` and `gemini-3.1-flash-lite`. They make more mistakes, but every answer goes through the same checks. A quick model is often busy for some seconds, so the agent waits 3 seconds and asks one more time.
 
 ## The same question is never paid twice
 
@@ -106,7 +154,7 @@ An answer is saved under a hash of the models, the instructions, the input and t
 
 ## Every AI call is counted
 
-A visitor has 10 calls a day and the app has 40. Tries that fail count too. The day starts at midnight in California, like the limits at Google.
+A visitor has 10 calls a day to the careful models and the app has 40. For the quick models it is 60 and 300. Tries that fail count too. The day starts at midnight in California, like the limits at Google.
 
 ## Writing is a job
 
@@ -150,7 +198,7 @@ Buyers leave out many fields, and one tender can have many lots. So the reader a
 
 ## A new notice never moves a bid by itself
 
-The page shows the new notice and the bid is not ready. The bid moves only when its person says so, because the move can open promises again and removes suggested sentences. After the move, the agent suggests the answers that it already knows. It asks Gemini for a new one only when a person clicks.
+The page shows the new notice and the bid is not ready. The bid moves only when its person says so, with a click in the bid or by letting the agent work, because the move can open promises again and removes suggested sentences. After the move, the agent suggests the answers that it already knows. It asks Gemini for new ones when a person clicks, or in the night work.
 
 ## A changed file blocks the bid until a person reads it
 

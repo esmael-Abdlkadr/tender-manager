@@ -8,7 +8,7 @@ The AI reads and writes, code compares and decides, and a person approves.
 
 ```
 timer ──> guard ──> new notice ──> rules with a version ──┐
-                                                          ├──> promiseStatus ──> page and email
+                                                          ├──> promiseStatus ──> rescue ──> one yes
 person ─> company facts with a version ───────────────────┘
 ```
 
@@ -25,7 +25,7 @@ The API and the page both import this package, so they cannot disagree.
 
 ## 2. What happens when the buyer changes a rule?
 
-- `apps/api/src/timer/timer.service.ts`: starts the guard and the scout every 30 minutes, by a call from GitHub or by its own clock.
+- `apps/api/src/timer/timer.service.ts`: starts the guard, the scout and the night work, by a call from GitHub or by its own clock.
 - `apps/api/src/guard/watch.service.ts`: asks Find a Tender for new notices of our tender and saves a notice together with its rules and the email.
 - `packages/engine/src/compare-sections.ts`: finds the sections that are different.
 - `apps/api/src/guard/read-change.ts`: the question to Gemini and the checks of its answer.
@@ -33,13 +33,24 @@ The API and the page both import this package, so they cannot disagree.
 
 Nothing marks a promise as broken. The new version of the rule is enough, because the status is calculated for every request.
 
-## 3. How is the AI kept under control?
+## 3. What does the agent do at night?
+
+- `apps/api/src/shifts/night-work.service.ts`: the whole run, one step after the other. Start here to see what the agent does alone.
+- `apps/api/src/scout/choose-tenders.ts` and `apps/api/src/bids/new-bid.ts`: choose a tender, then turn its notice into rules, a price and questions.
+- `apps/api/src/review/review-bid.ts`: the agent plays the buyer, and repairs weak answers.
+- `packages/engine/src/rescue.ts`: tries ways to save a broken bid. `solve-check.ts` calculates the value that makes one check pass.
+- `packages/engine/src/clashes.ts` and `apps/api/src/bids/shared-rescue.ts`: look at all bids together.
+- `apps/api/src/shifts/decisions.ts`: turns the state of all bids into the few things that need a yes. Nothing here is saved, it is calculated for every request.
+- `apps/api/src/helpers/helpers.service.ts`: sends a question, waits, and uses the answer.
+- `apps/api/src/calendar/`: the dates of all bids, as a file or in Google Calendar.
+
+## 4. How is the AI kept under control?
 
 - `apps/api/src/ai/ai-task.ts`: every task has instructions, a schema and `findProblems`. A wrong answer goes to the second model with the list of problems.
 - `apps/api/src/ai/ai.service.ts`: saved answers, the limit for each visitor and the limit for the app.
 - `apps/api/src/ai/gemini.ts`: the only file that knows Gemini.
 
-## 4. How does the agent write a sentence?
+## 5. How does the agent write a sentence?
 
 - `apps/api/src/jobs/jobs.service.ts`: a job, so the page can show the progress. A job that stopped in the middle is taken again.
 - `apps/api/src/writer/writer.service.ts`: reads the bid, asks the AI outside of a transaction, then compares everything the AI saw. If something changed, the answer is thrown away.
@@ -47,36 +58,38 @@ Nothing marks a promise as broken. The new version of the rule is enough, becaus
 - `apps/api/src/first-draft/draft-answers.ts`: the first draft asks the same two questions for all answers at once.
 - `apps/api/src/first-draft/first-draft.service.ts`: starts the bid again at the first notice and saves the answers, if no fact changed while the AI was writing.
 
-## 5. What does an approval do?
+## 6. What does an approval do?
 
 - `apps/api/src/bids/approval.ts`: refuses an approval if the person saw an older version, or if the sentence is not safe.
 - `apps/api/src/bids/bids.service.ts`: locks the visitor, decides and saves, in one transaction.
 
-## 6. How does the agent read a file of the buyer?
+## 7. How does the agent read a file of the buyer?
 
 - `packages/pdf/src/index.ts`: opens the PDF in its own thread, with limits for time and memory.
 - `apps/api/src/file-rules/file-reader.service.ts`: asks the same task as for a notice, with pages as sections.
 - `apps/api/src/file-rules/with-file-rules.ts`: puts the rules of a file and the rules of the notices into one list, and no version is used twice.
 
-## 7. How are visitors kept apart?
+## 8. How are visitors kept apart?
 
 - `apps/api/src/db/schema.ts`: every private table has a visitor and a row security policy.
 - `apps/api/src/db/database.ts`: `asVisitor` and `asSystem` are the only two ways to the data.
 - `apps/api/src/visitors/visitor.guard.ts`: reads the visitor from a signed cookie.
 
-## 8. How does the page work?
+## 9. How does the page work?
 
 - `apps/web/src/app/app.tsx`: the pages.
+- `apps/web/src/today/today-page.tsx`: the morning page. `apps/web/src/decisions/` has one card for each kind of decision.
+- `apps/web/src/answer/answer-page.tsx`: the page for a colleague, with one question.
 - `apps/web/src/bid/use-bid.ts`: reads the bid and sends every change. After each change the page asks for the bid again.
 - `apps/web/src/bid-room/first-draft.tsx`: the questions and the first answers.
 - `apps/web/src/bid-room/impact-map.tsx`: the map from the changed rule to the promise.
 - `apps/web/src/bid-room/sentence-review.tsx`: read, edit and approve. While a person types, the page calls `promiseStatus` itself.
 - `apps/web/src/try-to-break/`: the sliders. They use only `packages/engine`, so they also work when the server does not answer.
 
-## 9. How is it tested?
+## 10. How is it tested?
 
 - `packages/engine/src/*.test.ts`: the rules of the product, some with random values.
-- `apps/api/src/**/*.test.ts`: the real API with a real PostgreSQL. Only Gemini, Gmail and Find a Tender are replaced.
+- `apps/api/src/**/*.test.ts`: the real API with a real PostgreSQL. Only Gemini, Gmail, Google Calendar and Find a Tender are replaced. `apps/api/src/shifts/night-work.test.ts` plays a whole night.
 - `tests/e2e`: a person in Chrome, desktop and phone.
 
 The five bad cases from the plan:

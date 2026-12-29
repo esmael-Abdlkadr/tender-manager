@@ -2,22 +2,30 @@
 
 Live app, no login: https://esmael-tender-manager.onrender.com
 
-Every bid is a list of promises. When the buyer changes a rule, or a fact about the company changes, the tool finds the promises that depend on it and opens only those again.
+You sleep, the agent works. In the morning you only say yes.
 
-## What the agent does by itself
+The agent finds public tenders, writes the bids, attacks them like the buyer, and repairs them. Then it guards every promise until the last day. When the buyer changes a rule, or a fact about the company changes, it finds the promises that are not true anymore, in every bid.
 
-A [GitHub workflow](.github/workflows/agent-timer.yml) calls the live API every 30 minutes. On your computer the server starts the agent by itself, every `AGENT_EVERY_MINUTES` minutes. Then the agent:
+## What the agent does alone
 
-1. reads every new notice on Find a Tender, the UK site for public contracts, and keeps the software tenders
-2. reads their strict rules and says "bid", "bid if", "read the file first" or "do not bid", with the line from the notice
-3. reads the tender of our bid again, and finds which promises a change breaks
-4. writes an email to the team when there is something to do
+Click "Let the agent work" on the page Today, or switch on "Work every night by itself". Then the agent:
 
-When a person asks for it, the agent writes the first draft of the bid from the company facts. When a person adds a PDF from the buyer, the agent also reads the file and shows which rules are different, with the page.
+1. **finds** the open tenders that fit the company, and says no to the others with a reason
+2. **starts a bid** for each good one, and sets the highest price that the rules allow
+3. **writes the answers** from the company facts, and leaves a question empty when no fact answers it
+4. **plays the buyer**: it reads its own bid, looks for reasons to say no, and makes weak answers better
+5. **guards** every promise, and compares all bids together: can one team start two projects in the same month?
+6. **rescues** broken bids: code tries many ways to make every promise true again, and keeps the ones that work
 
-A person approves every sentence and every question to the buyer. The AI finds and writes, plain code compares and decides. The reasons are in [docs/decisions.md](docs/decisions.md). To read the code in a good order, start with [docs/code-tour.md](docs/code-tour.md). [docs/plan-and-result.md](docs/plan-and-result.md) compares the approved plan with what is built.
+In the morning there is one page and one email with what needs a yes. One yes can approve all sentences that code has checked, or save two bids that the same change broke. When the agent needs a colleague, it sends a question, and the colleague answers with one click. If the answer is no, it looks for another way.
 
-Outside services: the Find a Tender API, the Gemini API and the Gmail API, all on free plans.
+Nothing goes to a buyer without a yes, and the agent never submits a bid.
+
+A timer also looks at Find a Tender, the UK site for public contracts, every 30 minutes. A [GitHub workflow](.github/workflows/agent-timer.yml) calls the live API. On your computer the server does it by itself, every `AGENT_EVERY_MINUTES` minutes.
+
+The AI finds and writes, plain code compares and decides, and a person approves. The reasons are in [docs/decisions.md](docs/decisions.md). To read the code in a good order, start with [docs/code-tour.md](docs/code-tour.md). [docs/plan-and-result.md](docs/plan-and-result.md) compares the approved plan with what is built.
+
+Outside services: the Find a Tender API, the Gemini API, the Gmail API and the Google Calendar API, all on free plans.
 
 ## Run it
 
@@ -31,7 +39,7 @@ pnpm db:migrate
 pnpm dev
 ```
 
-The app also works without `GEMINI_API_KEY`. Then it shows the saved AI answers, but it does not write new ones and does not read new files. Without the four `GMAIL_` values it writes the emails and shows them, but does not send them. `AGENT_EVERY_MINUTES=0` stops the agent from starting by itself.
+The app also works without `GEMINI_API_KEY`. Then it shows the saved AI answers, but it does not write new ones and does not read new files. Without the four `GMAIL_` values it writes the emails and shows them, but does not send them. Without the two `CALENDAR_` values, the page has a button that downloads the dates for any calendar. `AGENT_EVERY_MINUTES=0` stops the agent from starting by itself.
 
 The page is on http://localhost:5480 and the API is on http://localhost:3000/api.
 
