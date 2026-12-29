@@ -6,13 +6,20 @@ export type Comparison = {
   operator: 'above' | 'atLeast' | 'atMost';
   right: SourceId | Value;
   times: number;
+  isExcused: boolean;
 };
 
 export type Deadline = { kind: 'deadline'; deadline: SourceId };
 
 export type Check = Comparison | Deadline;
 
-export type CheckResult = 'passed' | 'failed' | 'cannotCompare';
+export type Limit = {
+  subject: string;
+  operator: Comparison['operator'];
+  amount: number;
+};
+
+export type CheckResult = 'passed' | 'excused' | 'failed' | 'cannotCompare';
 
 export function compare(
   left: SourceId,
@@ -20,7 +27,7 @@ export function compare(
   right: SourceId | Value,
   times = 1,
 ): Comparison {
-  return { kind: 'comparison', left, operator, right, times };
+  return { kind: 'comparison', left, operator, right, times, isExcused: false };
 }
 
 export function sentBefore(deadline: SourceId): Deadline {
@@ -38,8 +45,10 @@ export function sourcesOfCheck(check: Check): SourceId[] {
 
 export function runCheck(check: Check, sources: Sources, now: Date): CheckResult {
   switch (check.kind) {
-    case 'comparison':
-      return runComparison(check, sources);
+    case 'comparison': {
+      const result = runComparison(check, sources);
+      return result === 'failed' && check.isExcused ? 'excused' : result;
+    }
     case 'deadline': {
       const deadline = sources.get(check.deadline)?.value;
       return deadline?.kind === 'instant'

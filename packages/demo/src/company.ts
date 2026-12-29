@@ -6,7 +6,7 @@ export const demoFacts: readonly Fact[] = [
   fact('team-size', 'Team size', number(6)),
   fact('team-free-from', 'Team is free from', instant('2027-03-01T00:00:00Z')),
   fact('price', 'Our price', money(230_000)),
-  fact('lowest-price', 'Our lowest price', money(210_000)),
+  { ...fact('lowest-price', 'Our lowest price', money(210_000)), isPrivate: true },
   fact('yearly-sales', 'Our yearly sales', money(1_200_000)),
   fact('function-list', 'Product function list', text('Version 3')),
   fact('credit-score', 'Credit score', number(62)),
@@ -18,5 +18,5 @@ export const demoFacts: readonly Fact[] = [
 ];
 
 function fact(id: string, title: string, value: Value): Fact {
-  return { id, title, version: 1, value };
+  return { id, title, version: 1, value, isPrivate: false };
 }

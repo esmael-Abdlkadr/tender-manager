@@ -32,9 +32,18 @@
   place-items: center;
 }
 
-.step[data-is-done='true'] .mark {
+.step[data-state='done'] .mark {
   background: var(--color-safe-mark);
   color: var(--color-safe-text);
+}
+
+.step[data-state='waiting'] {
+  color: var(--color-text-quiet);
+}
+
+.step[data-state='waiting'] .mark {
+  background: var(--color-raised);
+  color: var(--color-text-quiet);
 }
 
 @keyframes reveal {

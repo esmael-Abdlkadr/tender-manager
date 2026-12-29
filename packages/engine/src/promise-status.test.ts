@@ -73,6 +73,20 @@ describe('promiseStatus', () => {
     });
   });
 
+  it('is never safe when the sentence shows a private fact', () => {
+    const lowestPrice = { id: 'lowest-price', version: 1, value: money(210_000), isPrivate: true };
+    const sources = new Map([...priceSources(), [lowestPrice.id, lowestPrice]]);
+    const checked = { checks: [compare('price', 'atLeast', 'lowest-price')] };
+    const withCurrent = (change: Partial<Wording>) =>
+      statusOf(sources, withCurrentVersions({ ...priceWording, ...change }, sources));
+
+    expect(withCurrent(checked).kind).toBe('safe');
+    expect(withCurrent({ sentence: 'We could ask {lowest-price}.' })).toEqual({
+      kind: 'checkAgain',
+      reasons: [{ kind: 'privateSource', sourceId: 'lowest-price' }],
+    });
+  });
+
   it('waits for approval when nobody approved it', () => {
     expect(statusOf(priceSources(), {}, false).kind).toBe('waitingForApproval');
   });

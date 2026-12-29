@@ -30,9 +30,11 @@
       "quotes": [
         {
           "sectionId": "contract-period",
-          "text": "2027-04-01T00:00:00+01:00"
+          "text": "2027-04-01T00:00:00+01:00",
+          "limit": null
         }
       ],
+      "otherWay": null,
       "before": null
     },
     {
@@ -46,25 +48,54 @@
       "quotes": [
         {
           "sectionId": "message",
-          "text": "Tenderers must hold a credit score above 50."
+          "text": "Tenderers must hold a credit score above 50.",
+          "limit": {
+            "subject": "Credit score",
+            "operator": "above",
+            "amount": 50
+          }
         },
         {
           "sectionId": "message",
-          "text": "Current ratio of 1.0 or greater."
+          "text": "Current ratio of 1.0 or greater.",
+          "limit": {
+            "subject": "Current ratio",
+            "operator": "atLeast",
+            "amount": 1
+          }
         },
         {
           "sectionId": "message",
-          "text": "Gearing ratio of 2.0 or lower."
+          "text": "Gearing ratio of 2.0 or lower.",
+          "limit": {
+            "subject": "Gearing ratio",
+            "operator": "atMost",
+            "amount": 2
+          }
         },
         {
           "sectionId": "message",
-          "text": "Profitable, with no minimum profit percentage."
+          "text": "Profitable, with no minimum profit percentage.",
+          "limit": {
+            "subject": "Profit",
+            "operator": "above",
+            "amount": 0
+          }
         },
         {
           "sectionId": "message",
-          "text": "Positive overall net assets."
+          "text": "Positive overall net assets.",
+          "limit": {
+            "subject": "Net assets",
+            "operator": "above",
+            "amount": 0
+          }
         }
       ],
+      "otherWay": {
+        "sectionId": "message",
+        "text": "Stage 2 - Assessment of financial statements: If a Tenderer does not meet the Stage 1b credit check and/or accounting ratio requirements, the financial assessment continues to Stage 2. A financial expert will examine the Tenderer's accounts against the items listed in Appendix B."
+      },
       "before": {
         "kind": "text",
         "text": "No limits"
@@ -81,9 +112,14 @@
       "quotes": [
         {
           "sectionId": "selection-economic",
-          "text": "Cyber and Data Protection Insurance = £1m"
+          "text": "Cyber and Data Protection Insurance = £1m",
+          "limit": null
         }
       ],
+      "otherWay": {
+        "sectionId": "selection-economic",
+        "text": "can commit to obtain, prior to the award of the contract, the levels of insurance cover indicated below"
+      },
       "before": null
     },
     {
@@ -97,9 +133,11 @@
       "quotes": [
         {
           "sectionId": "last-day",
-          "text": "2027-01-22T12:00:00Z"
+          "text": "2027-01-22T12:00:00Z",
+          "limit": null
         }
       ],
+      "otherWay": null,
       "before": null
     },
     {
@@ -113,9 +151,11 @@
       "quotes": [
         {
           "sectionId": "selection-technical",
-          "text": "provide up to three relevant contract examples from the past three years from the education sector"
+          "text": "provide up to three relevant contract examples from the past three years from the education sector",
+          "limit": null
         }
       ],
+      "otherWay": null,
       "before": null
     },
     {
@@ -129,17 +169,16 @@
       "quotes": [
         {
           "sectionId": "award-quality",
-          "text": "Quality 60%"
+          "text": "Quality 60%",
+          "limit": null
         },
         {
           "sectionId": "award-price",
-          "text": "Price 40%"
-        },
-        {
-          "sectionId": "message",
-          "text": "The overall split is now 60% quality and 40% price."
+          "text": "Price 40%",
+          "limit": null
         }
       ],
+      "otherWay": null,
       "before": {
         "kind": "text",
         "text": "55/45"
@@ -156,9 +195,11 @@
       "quotes": [
         {
           "sectionId": "selection-economic",
-          "text": "a minimum annual turnover of 5 x the Overall contract price submitted"
+          "text": "a minimum annual turnover of 5 x the Overall contract price submitted",
+          "limit": null
         }
       ],
+      "otherWay": null,
       "before": null
     },
     {
@@ -172,9 +213,11 @@
       "quotes": [
         {
           "sectionId": "award-quality",
-          "text": "(Software Functionality) 45%"
+          "text": "(Software Functionality) 45%",
+          "limit": null
         }
       ],
+      "otherWay": null,
       "before": {
         "kind": "text",
         "text": "40%"
@@ -191,9 +234,11 @@
       "quotes": [
         {
           "sectionId": "award-quality",
-          "text": "Quality of People & Support Team 3.0%"
+          "text": "Quality of People & Support Team 3.0%",
+          "limit": null
         }
       ],
+      "otherWay": null,
       "before": null
     }
   ],
@@ -205,7 +250,8 @@
       "value": {
         "kind": "number",
         "amount": 62
-      }
+      },
+      "isPrivate": false
     },
     {
       "id": "current-ratio",
@@ -214,7 +260,8 @@
       "value": {
         "kind": "number",
         "amount": 1.6
-      }
+      },
+      "isPrivate": false
     },
     {
       "id": "cyber-insurance",
@@ -223,7 +270,8 @@
       "value": {
         "kind": "money",
         "pence": 100000000
-      }
+      },
+      "isPrivate": false
     },
     {
       "id": "function-list",
@@ -232,7 +280,8 @@
       "value": {
         "kind": "text",
         "text": "Version 3"
-      }
+      },
+      "isPrivate": false
     },
     {
       "id": "gearing-ratio",
@@ -241,7 +290,8 @@
       "value": {
         "kind": "number",
         "amount": 0.8
-      }
+      },
+      "isPrivate": false
     },
     {
       "id": "lowest-price",
@@ -250,7 +300,8 @@
       "value": {
         "kind": "money",
         "pence": 21000000
-      }
+      },
+      "isPrivate": true
     },
     {
       "id": "net-assets",
@@ -259,7 +310,8 @@
       "value": {
         "kind": "money",
         "pence": 31000000
-      }
+      },
+      "isPrivate": false
     },
     {
       "id": "past-project",
@@ -268,7 +320,8 @@
       "value": {
         "kind": "text",
         "text": "Finance system for a school group"
-      }
+      },
+      "isPrivate": false
     },
     {
       "id": "price",
@@ -277,7 +330,8 @@
       "value": {
         "kind": "money",
         "pence": 23000000
-      }
+      },
+      "isPrivate": false
     },
     {
       "id": "profit",
@@ -286,7 +340,8 @@
       "value": {
         "kind": "money",
         "pence": 8400000
-      }
+      },
+      "isPrivate": false
     },
     {
       "id": "team-free-from",
@@ -295,7 +350,8 @@
       "value": {
         "kind": "instant",
         "time": "2027-03-01T00:00:00Z"
-      }
+      },
+      "isPrivate": false
     },
     {
       "id": "team-size",
@@ -304,7 +360,8 @@
       "value": {
         "kind": "number",
         "amount": 6
-      }
+      },
+      "isPrivate": false
     },
     {
       "id": "yearly-sales",
@@ -313,7 +370,8 @@
       "value": {
         "kind": "money",
         "pence": 120000000
-      }
+      },
+      "isPrivate": false
     }
   ],
   "promises": [
@@ -338,14 +396,16 @@
             "left": "yearly-sales",
             "operator": "atLeast",
             "right": "price",
-            "times": 5
+            "times": 5,
+            "isExcused": false
           },
           {
             "kind": "comparison",
             "left": "price",
             "operator": "atLeast",
             "right": "lowest-price",
-            "times": 1
+            "times": 1,
+            "isExcused": false
           }
         ],
         "sourceVersions": {
@@ -356,6 +416,7 @@
           "quality-and-price": 1
         }
       },
+      "job": null,
       "draft": {
         "sentence": "Our price is {price}.",
         "checks": [
@@ -364,14 +425,16 @@
             "left": "yearly-sales",
             "operator": "atLeast",
             "right": "price",
-            "times": 5
+            "times": 5,
+            "isExcused": false
           },
           {
             "kind": "comparison",
             "left": "price",
             "operator": "atLeast",
             "right": "lowest-price",
-            "times": 1
+            "times": 1,
+            "isExcused": false
           }
         ],
         "sourceVersions": {
@@ -381,7 +444,11 @@
           "yearly-sales": 1,
           "quality-and-price": 2
         },
-        "meaning": "Price is worth less now. A lower price wins fewer marks than before, so we can keep ours."
+        "meaning": "Our price is worth less now, and quality is worth more.",
+        "unproven": [],
+        "model": "gemini-4-hydrogen",
+        "answeredAt": "2026-12-29T10:21:55.757Z",
+        "isSavedAnswer": true
       }
     },
     {
@@ -405,14 +472,21 @@
           "software-functions": 1
         }
       },
+      "job": null,
       "draft": {
-        "sentence": "Our software has all needed functions. The full list is attached: {function-list}.",
+        "sentence": "Our software has all needed functions, as shown in our product function list ({function-list}).",
         "checks": [],
         "sourceVersions": {
           "function-list": 1,
           "software-functions": 2
         },
-        "meaning": "This answer is worth more now, so it needs clear proof."
+        "meaning": "Software functionality is worth more of the score now, so we should back up our promise with our product function list.",
+        "unproven": [
+          "Our software has all needed functions"
+        ],
+        "model": "gemini-4-hydrogen",
+        "answeredAt": "2026-12-29T10:21:50.361Z",
+        "isSavedAnswer": true
       }
     },
     {
@@ -435,8 +509,9 @@
           "finance-check": 1
         }
       },
+      "job": null,
       "draft": {
-        "sentence": "We pass all five finance limits. Our credit score is {credit-score}, our current ratio is {current-ratio} and our gearing ratio is {gearing-ratio}. We made a profit of {profit} and our net assets are {net-assets}.",
+        "sentence": "We pass the finance check and meet all five limits. Our credit score is {credit-score}, our current ratio is {current-ratio}, and our gearing ratio is {gearing-ratio}. Last year our profit was {profit}, and our net assets are {net-assets}.",
         "checks": [
           {
             "kind": "comparison",
@@ -446,7 +521,8 @@
               "kind": "number",
               "amount": 50
             },
-            "times": 1
+            "times": 1,
+            "isExcused": false
           },
           {
             "kind": "comparison",
@@ -456,7 +532,8 @@
               "kind": "number",
               "amount": 1
             },
-            "times": 1
+            "times": 1,
+            "isExcused": false
           },
           {
             "kind": "comparison",
@@ -466,7 +543,8 @@
               "kind": "number",
               "amount": 2
             },
-            "times": 1
+            "times": 1,
+            "isExcused": false
           },
           {
             "kind": "comparison",
@@ -476,7 +554,8 @@
               "kind": "money",
               "pence": 0
             },
-            "times": 1
+            "times": 1,
+            "isExcused": false
           },
           {
             "kind": "comparison",
@@ -486,7 +565,8 @@
               "kind": "money",
               "pence": 0
             },
-            "times": 1
+            "times": 1,
+            "isExcused": false
           }
         ],
         "sourceVersions": {
@@ -497,7 +577,11 @@
           "finance-check": 2,
           "gearing-ratio": 1
         },
-        "meaning": "The buyer now gives five exact limits. They are only in the message, not in the notice."
+        "meaning": "The buyer added five financial limits to this check. We meet all of them with our current financial figures, so we must state these figures as proof.",
+        "unproven": [],
+        "model": "gemini-4-hydrogen",
+        "answeredAt": "2026-12-29T10:21:54.272Z",
+        "isSavedAnswer": true
       }
     },
     {
@@ -525,6 +609,7 @@
           "past-project": 1
         }
       },
+      "job": null,
       "draft": null
     },
     {
@@ -552,6 +637,7 @@
           "support-team": 1
         }
       },
+      "job": null,
       "draft": null
     },
     {
@@ -579,7 +665,8 @@
             "left": "contract-start",
             "operator": "atLeast",
             "right": "team-free-from",
-            "times": 1
+            "times": 1,
+            "isExcused": false
           }
         ],
         "sourceVersions": {
@@ -587,6 +674,7 @@
           "team-free-from": 1
         }
       },
+      "job": null,
       "draft": null
     },
     {
@@ -614,7 +702,8 @@
             "left": "cyber-insurance",
             "operator": "atLeast",
             "right": "insurance-limit",
-            "times": 1
+            "times": 1,
+            "isExcused": false
           }
         ],
         "sourceVersions": {
@@ -622,6 +711,7 @@
           "insurance-limit": 1
         }
       },
+      "job": null,
       "draft": null
     },
     {
@@ -649,6 +739,7 @@
           "last-day": 1
         }
       },
+      "job": null,
       "draft": null
     }
   ]

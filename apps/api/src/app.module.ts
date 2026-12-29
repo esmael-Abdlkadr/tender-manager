@@ -4,6 +4,7 @@ import { CompanyModule } from './company/company.module.js';
 import { ConfigModule } from './config/config.module.js';
 import { DatabaseModule } from './db/database.module.js';
 import { HealthController } from './health/health.controller.js';
+import { JobsModule } from './jobs/jobs.module.js';
 import { TimerModule } from './timer/timer.module.js';
 import { UploadsModule } from './uploads/uploads.module.js';
 import { VisitorsModule } from './visitors/visitors.module.js';
@@ -14,6 +15,7 @@ import { VisitorsModule } from './visitors/visitors.module.js';
     CompanyModule,
     ConfigModule,
     DatabaseModule,
+    JobsModule,
     TimerModule,
     UploadsModule,
     VisitorsModule,

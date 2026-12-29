@@ -1,9 +1,97 @@
 {
-  "id": "e71b140c-007f-4fcc-8c62-151449ca7907",
-  "prevId": "6713842e-1fe4-4221-9398-a5814ac05b09",
+  "id": "ae4696af-66f3-4df1-8ba2-a4d22888167a",
+  "prevId": "e9ff3df6-eb4e-468e-a2dc-2d0428d6b113",
   "version": "7",
   "dialect": "postgresql",
   "tables": {
+    "public.ai_answer": {
+      "name": "ai_answer",
+      "schema": "",
+      "columns": {
+        "key": {
+          "name": "key",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "task": {
+          "name": "task",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "task_version": {
+          "name": "task_version",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "model": {
+          "name": "model",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "answer": {
+          "name": "answer",
+          "type": "jsonb",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "answered_at": {
+          "name": "answered_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.ai_usage": {
+      "name": "ai_usage",
+      "schema": "",
+      "columns": {
+        "day": {
+          "name": "day",
+          "type": "date",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "spender": {
+          "name": "spender",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "calls": {
+          "name": "calls",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {},
+      "compositePrimaryKeys": {
+        "ai_usage_day_spender_pk": {
+          "name": "ai_usage_day_spender_pk",
+          "columns": [
+            "day",
+            "spender"
+          ]
+        }
+      },
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
     "public.approval": {
       "name": "approval",
       "schema": "",
@@ -343,12 +431,29 @@
           "primaryKey": false,
           "notNull": true
         },
-        "written_at": {
-          "name": "written_at",
+        "unproven": {
+          "name": "unproven",
+          "type": "jsonb",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "model": {
+          "name": "model",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "answered_at": {
+          "name": "answered_at",
           "type": "timestamp with time zone",
           "primaryKey": false,
-          "notNull": true,
-          "default": "now()"
+          "notNull": true
+        },
+        "is_saved_answer": {
+          "name": "is_saved_answer",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": true
         }
       },
       "indexes": {},
@@ -431,6 +536,12 @@
           "primaryKey": false,
           "notNull": true
         },
+        "is_private": {
+          "name": "is_private",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": true
+        },
         "created_at": {
           "name": "created_at",
           "type": "timestamp with time zone",
@@ -476,6 +587,142 @@
           ],
           "using": "\"fact_version\".\"visitor_id\" = nullif(current_setting('app.visitor_id', true), '')::uuid",
           "withCheck": "\"fact_version\".\"visitor_id\" = nullif(current_setting('app.visitor_id', true), '')::uuid"
+        }
+      },
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.job": {
+      "name": "job",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "gen_random_uuid()"
+        },
+        "visitor_id": {
+          "name": "visitor_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "promise_id": {
+          "name": "promise_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "state": {
+          "name": "state",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'waiting'"
+        },
+        "failure": {
+          "name": "failure",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "tries": {
+          "name": "tries",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "default": 1
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "touched_at": {
+          "name": "touched_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {
+        "job_visitor_id_index": {
+          "name": "job_visitor_id_index",
+          "columns": [
+            {
+              "expression": "visitor_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "with": {},
+          "method": "btree",
+          "concurrently": false
+        },
+        "one_open_job": {
+          "name": "one_open_job",
+          "columns": [
+            {
+              "expression": "promise_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": true,
+          "with": {},
+          "method": "btree",
+          "where": "\"job\".\"state\" not in ('done', 'failed')",
+          "concurrently": false
+        }
+      },
+      "foreignKeys": {
+        "job_visitor_id_visitor_id_fk": {
+          "name": "job_visitor_id_visitor_id_fk",
+          "tableFrom": "job",
+          "columnsFrom": [
+            "visitor_id"
+          ],
+          "tableTo": "visitor",
+          "columnsTo": [
+            "id"
+          ],
+          "onUpdate": "no action",
+          "onDelete": "cascade"
+        },
+        "job_promise_id_bid_promise_id_fk": {
+          "name": "job_promise_id_bid_promise_id_fk",
+          "tableFrom": "job",
+          "columnsFrom": [
+            "promise_id"
+          ],
+          "tableTo": "bid_promise",
+          "columnsTo": [
+            "id"
+          ],
+          "onUpdate": "no action",
+          "onDelete": "cascade"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {
+        "visible_to_owner": {
+          "name": "visible_to_owner",
+          "as": "PERMISSIVE",
+          "for": "ALL",
+          "to": [
+            "tender_app"
+          ],
+          "using": "\"job\".\"visitor_id\" = nullif(current_setting('app.visitor_id', true), '')::uuid",
+          "withCheck": "\"job\".\"visitor_id\" = nullif(current_setting('app.visitor_id', true), '')::uuid"
         }
       },
       "checkConstraints": {},
@@ -611,6 +858,12 @@
           "type": "jsonb",
           "primaryKey": false,
           "notNull": true
+        },
+        "other_way": {
+          "name": "other_way",
+          "type": "jsonb",
+          "primaryKey": false,
+          "notNull": false
         }
       },
       "indexes": {},

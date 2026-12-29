@@ -95,6 +95,7 @@ describe('bids', () => {
 
   it.each([
     ['a number that no fact gives', 'Our price is 199,000 GBP.', 'numberWithoutSource'],
+    ['our private lowest price', 'We could ask {lowest-price}.', 'privateSource'],
     ['a fact that does not exist', 'Our price is {secret-price}.', 'sourceMissing'],
   ])('refuses %s', async (_, sentence, reason) => {
     const visitor = await TestVisitor.start(testApp.url);
@@ -129,6 +130,7 @@ describe('bids', () => {
       title: 'Credit score',
       version: 2,
       value: { kind: 'number', amount: 55 },
+      isPrivate: false,
     };
 
     const { approval } = await testApp.app.get(Database).asVisitor(visitor.id, async (tx) => {

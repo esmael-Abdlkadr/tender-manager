@@ -6,6 +6,7 @@
     "build": "tsc -b",
     "dev": "tsc -b --watch --preserveWatchOutput & node --watch --env-file-if-exists=../../.env dist/main.js",
     "start": "node dist/main.js",
+    "ai:record": "tsc -b && node --env-file=../../.env dist/ai/record-answers.js",
     "db:generate": "drizzle-kit generate",
     "db:migrate": "tsc -b && node --env-file-if-exists=../../.env dist/db/migrate.js"
   },

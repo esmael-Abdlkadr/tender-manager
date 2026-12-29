@@ -61,7 +61,7 @@ export function currentWording({
 }
 
 function checkPromise(promise: SavedPromise, sources: Sources, now: Date): BidPromise {
-  const { key, title, approval, draft } = promise;
+  const { key, title, approval, draft, job } = promise;
   const wording = onlyWording(currentWording(promise));
 
   return {
@@ -70,7 +70,15 @@ function checkPromise(promise: SavedPromise, sources: Sources, now: Date): BidPr
     status: promiseStatus({ wording, isApproved: approval !== null }, sources, now),
     approvalVersion: approval?.version ?? 0,
     wording,
-    draft: draft && { ...onlyWording(draft), meaning: draft.meaning },
+    job: job && { id: job.id, state: job.state, failure: job.failure },
+    draft: draft && {
+      ...onlyWording(draft),
+      meaning: draft.meaning,
+      unproven: draft.unproven,
+      model: draft.model,
+      answeredAt: draft.answeredAt.toISOString(),
+      isSavedAnswer: draft.isSavedAnswer,
+    },
   };
 }
 
@@ -78,7 +86,7 @@ function onlyWording({ sentence, checks, sourceVersions }: Wording): Wording {
   return { sentence, checks, sourceVersions };
 }
 
-function readRules({ notice, ruleVersions }: TenderAtNotice): Rule[] {
+export function readRules({ notice, ruleVersions }: TenderAtNotice): Rule[] {
   const versionsByRule = Map.groupBy(ruleVersions, ({ ruleId }) => ruleId);
 
   return [...versionsByRule.entries()].flatMap(([id, versions]) => {
@@ -86,9 +94,9 @@ function readRules({ notice, ruleVersions }: TenderAtNotice): Rule[] {
     if (!current) {
       return [];
     }
-    const { title, version, value, quotes, noticeId } = current;
+    const { title, version, value, quotes, otherWay, noticeId } = current;
     const before = noticeId === notice.id ? (previous?.value ?? null) : null;
-    return [{ id, title, version, value, quotes, before }];
+    return [{ id, title, version, value, quotes, otherWay, before }];
   });
 }
 

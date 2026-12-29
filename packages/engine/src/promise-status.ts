@@ -1,5 +1,5 @@
 import { type Check, runCheck } from './check.js';
-import { typedNumbers } from './sentence.js';
+import { sourcesOfSentence, typedNumbers } from './sentence.js';
 import type { SourceId, Sources } from './sources.js';
 import { sourcesOf, type Wording } from './wording.js';
 
@@ -14,6 +14,7 @@ export type Reason =
   | { kind: 'sourceMissing'; sourceId: SourceId }
   | { kind: 'sourceChanged'; sourceId: SourceId }
   | { kind: 'numberWithoutSource'; number: string }
+  | { kind: 'privateSource'; sourceId: SourceId }
   | { kind: 'notApproved' }
   | { kind: 'sourceUnchanged'; sourceId: SourceId };
 
@@ -43,6 +44,9 @@ export function promiseStatus(
       kind: 'numberWithoutSource',
       number,
     })),
+    ...sourcesOfSentence(wording.sentence)
+      .filter((sourceId) => sources.get(sourceId)?.isPrivate)
+      .map((sourceId): Reason => ({ kind: 'privateSource', sourceId })),
   ];
   if (unclear.length > 0) {
     return { kind: 'checkAgain', reasons: unclear };

@@ -38,6 +38,8 @@ export function formatReason(reason: Reason, sources: BidSources): string {
       return `${sources.get(reason.sourceId)?.title ?? reason.sourceId} changed.`;
     case 'numberWithoutSource':
       return `${reason.number} is not in your company facts.`;
+    case 'privateSource':
+      return `${sources.get(reason.sourceId)?.title ?? reason.sourceId} is private. The buyer must not see it.`;
     case 'notApproved':
       return 'Nobody approved this sentence yet.';
     case 'sourceUnchanged':

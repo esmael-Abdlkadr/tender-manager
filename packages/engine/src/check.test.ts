@@ -23,6 +23,17 @@ describe('runCheck', () => {
     expect(runCheck(compare('credit-score', operator, number(amount)), sources, now)).toBe(result);
   });
 
+  it('is excused when the buyer accepts another way, but only if it fails', () => {
+    const excused = (amount: number) => ({
+      ...compare('credit-score', 'atLeast', number(amount)),
+      isExcused: true,
+    });
+
+    expect(runCheck(excused(63), sources, now)).toBe('excused');
+    expect(runCheck(excused(62), sources, now)).toBe('passed');
+    expect(runCheck({ ...excused(62), left: 'net-assets' }, sources, now)).toBe('cannotCompare');
+  });
+
   it.each([
     ['money with a number', compare('profit', 'atLeast', 'credit-score')],
     ['one text with another', compare('certificate', 'atLeast', text('ISO 9001'))],

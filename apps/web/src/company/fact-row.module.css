@@ -1,3 +1,12 @@
+.private {
+  display: flex;
+  gap: var(--space-1);
+  align-items: center;
+  color: var(--color-text-quiet);
+  font-size: var(--text-tiny);
+  font-weight: 400;
+}
+
 .value {
   display: inline-flex;
   gap: var(--space-1);

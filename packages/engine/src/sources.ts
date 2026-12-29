@@ -10,6 +10,7 @@ export type Source = {
   id: SourceId;
   version: number;
   value: Value;
+  isPrivate?: boolean;
 };
 
 export type Sources = ReadonlyMap<SourceId, Source>;

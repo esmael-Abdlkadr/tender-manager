@@ -69,12 +69,18 @@
   color: var(--color-broken);
 }
 
+.writer {
+  color: var(--color-text-quiet);
+  font-size: var(--text-tiny);
+}
+
 .uses {
   font-size: var(--text-small);
 }
 
 .actions {
   display: flex;
+  flex-wrap: wrap;
   position: sticky;
   bottom: -1px;
   gap: var(--space-2);

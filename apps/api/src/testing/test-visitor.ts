@@ -3,6 +3,8 @@ import {
   type Bid,
   type BidPromise,
   bidSchema,
+  type Job,
+  jobSchema,
   type Upload,
   uploadListSchema,
   visitorSchema,
@@ -61,6 +63,14 @@ export class TestVisitor {
       sourceVersions: Object.fromEntries(versions),
       ...change,
     });
+  }
+
+  askAgent(promiseId: string): Promise<Response> {
+    return this.request(`bids/${this.bidId}/promises/${promiseId}/draft`, { method: 'POST' });
+  }
+
+  async readJob(jobId: string): Promise<Job> {
+    return jobSchema.parse(await (await this.request(`jobs/${jobId}`)).json());
   }
 
   upload(file: File): Promise<Response> {

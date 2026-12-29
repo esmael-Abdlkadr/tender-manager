@@ -5,9 +5,11 @@ import { Link } from 'react-router';
 import { readSources } from '../bid/bid-sources';
 import { type BuyerChange, isSafe } from '../bid/buyer-change';
 import { toPlainText } from '../bid/sentence';
+import { isOpenJob, useJob } from '../bid/use-agent';
 import styles from './agent-panel.module.css';
 import agentPicture from './agent.webp';
-import { ReviewSteps } from './review-steps';
+import { AgentSteps } from './agent-steps';
+import { readReviewSteps, readWritingSteps } from './read-steps';
 import { SafePromise } from './safe-promise';
 import { SentenceReview } from './sentence-review';
 
@@ -22,6 +24,8 @@ type AgentPanelProps = {
 export function AgentPanel({ bid, change, chosenId, nextOpen, promise }: AgentPanelProps) {
   const sources = readSources(bid);
   const panel = useRef<HTMLElement>(null);
+  const job = useJob(promise);
+  const isWriting = isOpenJob(job);
 
   useEffect(() => {
     if (chosenId) {
@@ -30,7 +34,7 @@ export function AgentPanel({ bid, change, chosenId, nextOpen, promise }: AgentPa
   }, [chosenId]);
 
   return (
-    <aside aria-label="Bid agent" className={styles.panel} ref={panel}>
+    <aside aria-label="Bid agent" className={styles.panel} data-is-writing={isWriting} ref={panel}>
       <Link className={styles.back} to=".">
         <ArrowLeft aria-hidden size={16} />
         All promises
@@ -38,9 +42,12 @@ export function AgentPanel({ bid, change, chosenId, nextOpen, promise }: AgentPa
       <header className={styles.agent}>
         <img alt="" className={styles.picture} height={720} src={agentPicture} width={960} />
         <h2>Bid agent</h2>
-        <p>Review complete</p>
+        <p role="status">{isWriting ? 'Writing a new sentence' : 'Review complete'}</p>
       </header>
-      <ReviewSteps change={change} promiseCount={bid.promises.length} />
+      <AgentSteps
+        key={isWriting ? 'writing' : 'review'}
+        steps={isWriting ? readWritingSteps(job) : readReviewSteps(bid, change)}
+      />
 
       <div className={styles.answer}>
         {!promise && (
@@ -55,7 +62,8 @@ export function AgentPanel({ bid, change, chosenId, nextOpen, promise }: AgentPa
         )}
         {promise && !isSafe(promise) && (
           <SentenceReview
-            key={`${promise.id}-${promise.approvalVersion}`}
+            job={job}
+            key={`${promise.id}-${promise.approvalVersion}-${promise.draft?.answeredAt ?? ''}`}
             now={new Date(bid.notice.publishedAt)}
             promise={promise}
             sources={sources}

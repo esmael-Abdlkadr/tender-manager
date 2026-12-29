@@ -11,6 +11,7 @@ export function listFacts(tx: Transaction, visitorId: VisitorId): Promise<Fact[]
       title: factVersion.title,
       version: factVersion.version,
       value: factVersion.value,
+      isPrivate: factVersion.isPrivate,
     })
     .from(factVersion)
     .where(eq(factVersion.visitorId, visitorId))

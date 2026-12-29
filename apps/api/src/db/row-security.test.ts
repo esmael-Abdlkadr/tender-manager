@@ -61,13 +61,13 @@ describe('row security', () => {
   });
 
   it('stops the app when the database user can skip it', async () => {
-    await expect(startTestApp(inject('databaseUrls').owner)).rejects.toThrow(
+    await expect(startTestApp({ databaseUrl: inject('databaseUrls').owner })).rejects.toThrow(
       /Row security is not active for: .*visitor/,
     );
   });
 
   it('stops the app when the migrations did not run', async () => {
-    await expect(startTestApp(inject('databaseUrls').empty)).rejects.toThrow(
+    await expect(startTestApp({ databaseUrl: inject('databaseUrls').empty })).rejects.toThrow(
       'Run the migrations first',
     );
   });

@@ -1,4 +1,4 @@
-import type { BidPromise } from '@tender/contract';
+import type { BidPromise, Job } from '@tender/contract';
 import { promiseStatus, withCurrentVersions } from '@tender/engine';
 import { Pencil } from 'lucide-react';
 import { useState } from 'react';
@@ -7,17 +7,25 @@ import type { BidSources } from '../bid/bid-sources';
 import { formatReason } from '../bid/format-value';
 import { restorePlaces, toPlainText } from '../bid/sentence';
 import { SentenceText } from '../bid/sentence-text';
+import { failureMessages, isOpenJob, useAskAgent } from '../bid/use-agent';
 import { useApprove } from '../bid/use-bid';
 import { Button } from '../ui/button';
 import { CopyButton } from '../ui/copy-button';
 import { Evidence } from './evidence';
+import { SentenceWriter } from './sentence-writer';
 import styles from './promise-details.module.css';
 
-type SentenceReviewProps = { now: Date; promise: BidPromise; sources: BidSources };
+type SentenceReviewProps = {
+  job: Job | null;
+  now: Date;
+  promise: BidPromise;
+  sources: BidSources;
+};
 
-export function SentenceReview({ now, promise, sources }: SentenceReviewProps) {
+export function SentenceReview({ job, now, promise, sources }: SentenceReviewProps) {
   const [editedText, setEditedText] = useState<string | null>(null);
   const approve = useApprove();
+  const askAgent = useAskAgent();
 
   const suggested = promise.draft ?? promise.wording;
   const sentence =
@@ -33,7 +41,16 @@ export function SentenceReview({ now, promise, sources }: SentenceReviewProps) {
       .map((reason) => formatReason(reason, sources))
       .join(' ');
   const plainText = toPlainText(sentence, sources);
-  const canApprove = status.kind === 'safe' && sentence !== '' && !approve.isPending;
+  const isWriting = askAgent.isPending || isOpenJob(job);
+  const isBusy = isWriting || approve.isPending;
+  const canApprove = status.kind === 'safe' && sentence !== '';
+  const unproven = (promise.draft?.unproven ?? []).filter(
+    (words) => editedText === null || plainText.includes(words),
+  );
+  const problem =
+    approve.error?.message ??
+    askAgent.error?.message ??
+    (job?.failure ? failureMessages[job.failure] : null);
 
   function handleApprove() {
     approve.mutate({ promise, sentence, sourceVersions: wording.sourceVersions });
@@ -67,6 +84,8 @@ export function SentenceReview({ now, promise, sources }: SentenceReviewProps) {
         />
       )}
 
+      {promise.draft && editedText === null && <SentenceWriter draft={promise.draft} />}
+
       <div className={styles.decision}>
         <Evidence now={now} sources={sources} wording={wording} />
 
@@ -80,18 +99,35 @@ export function SentenceReview({ now, promise, sources }: SentenceReviewProps) {
             </li>
           </ul>
         )}
-        {approve.isError && (
+        {unproven.length > 0 && (
+          <ul className={styles.problems}>
+            {unproven.map((words) => (
+              <li key={words}>No company fact proves this: “{words}”. Check it yourself.</li>
+            ))}
+          </ul>
+        )}
+        {problem && !isWriting && (
           <p className={styles.error} role="alert">
-            {approve.error.message}
+            {problem}
           </p>
         )}
 
         <div className={styles.actions}>
-          <Button disabled={!canApprove} kind="main" onClick={handleApprove}>
+          <Button disabled={!canApprove || isBusy} kind="main" onClick={handleApprove}>
             {approve.isPending ? 'Saving' : 'Approve'}
           </Button>
+          {editedText === null && (
+            <Button
+              disabled={isBusy}
+              onClick={() => {
+                askAgent.mutate(promise.id);
+              }}
+            >
+              {isWriting ? 'Writing' : 'Write a new one'}
+            </Button>
+          )}
           <Button
-            disabled={approve.isPending}
+            disabled={isBusy}
             onClick={() => {
               setEditedText(editedText === null ? plainText : null);
             }}

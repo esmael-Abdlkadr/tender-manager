@@ -1,0 +1,215 @@
+[
+  {
+    "key": "eeadb4030f651c23c00803f99f4e93fe4e2bbb0385c49ac8ef552a8de49a4b28",
+    "task": "read-change",
+    "taskVersion": 1,
+    "model": "gemini-helium",
+    "answeredAt": "2026-12-29T10:16:39.224Z",
+    "answer": {
+      "rules": [
+        {
+          "ruleId": "quality-and-price",
+          "title": "Quality and price",
+          "value": "60/40",
+          "quotes": [
+            {
+              "sectionId": "award-quality",
+              "text": "Quality 60%",
+              "limit": null
+            },
+            {
+              "sectionId": "award-price",
+              "text": "Price 40%",
+              "limit": null
+            }
+          ],
+          "otherWay": null
+        },
+        {
+          "ruleId": "software-functions",
+          "title": "Software functions",
+          "value": "45%",
+          "quotes": [
+            {
+              "sectionId": "award-quality",
+              "text": "(Software Functionality) 45%",
+              "limit": null
+            }
+          ],
+          "otherWay": null
+        },
+        {
+          "ruleId": "finance-check",
+          "title": "Finance check",
+          "value": "Five limits",
+          "quotes": [
+            {
+              "sectionId": "message",
+              "text": "Tenderers must hold a credit score above 50.",
+              "limit": {
+                "subject": "Credit score",
+                "operator": "above",
+                "amount": 50
+              }
+            },
+            {
+              "sectionId": "message",
+              "text": "Current ratio of 1.0 or greater.",
+              "limit": {
+                "subject": "Current ratio",
+                "operator": "atLeast",
+                "amount": 1
+              }
+            },
+            {
+              "sectionId": "message",
+              "text": "Gearing ratio of 2.0 or lower.",
+              "limit": {
+                "subject": "Gearing ratio",
+                "operator": "atMost",
+                "amount": 2
+              }
+            },
+            {
+              "sectionId": "message",
+              "text": "Profitable, with no minimum profit percentage.",
+              "limit": {
+                "subject": "Profit",
+                "operator": "above",
+                "amount": 0
+              }
+            },
+            {
+              "sectionId": "message",
+              "text": "Positive overall net assets.",
+              "limit": {
+                "subject": "Net assets",
+                "operator": "above",
+                "amount": 0
+              }
+            }
+          ],
+          "otherWay": {
+            "sectionId": "message",
+            "text": "Stage 2 - Assessment of financial statements: If a Tenderer does not meet the Stage 1b credit check and/or accounting ratio requirements, the financial assessment continues to Stage 2. A financial expert will examine the Tenderer's accounts against the items listed in Appendix B."
+          }
+        }
+      ]
+    }
+  },
+  {
+    "key": "33fdc6ab0b139db6b198d779ebe683db64eeee549498820c824a66177dea9ad9",
+    "task": "write-sentence",
+    "taskVersion": 1,
+    "model": "gemini-4-hydrogen",
+    "answeredAt": "2026-12-29T10:21:55.757Z",
+    "answer": {
+      "meaning": "Our price is worth less now, and quality is worth more.",
+      "sentence": "Our price is {price}.",
+      "usesOtherWay": false,
+      "limitFacts": []
+    }
+  },
+  {
+    "key": "9e361683d3a7338083d09c90938eb3ad8d496c1afef29af88cebeb7feabe859c",
+    "task": "find-unproven",
+    "taskVersion": 1,
+    "model": "gemini-4-hydrogen",
+    "answeredAt": "2026-12-29T10:26:34.935Z",
+    "answer": {
+      "unproven": []
+    }
+  },
+  {
+    "key": "e85229d37c373a017c8d8453202bc2f01daa64c306aa18eb9da7f84ae744ddd6",
+    "task": "write-sentence",
+    "taskVersion": 1,
+    "model": "gemini-4-hydrogen",
+    "answeredAt": "2026-12-29T10:21:50.361Z",
+    "answer": {
+      "meaning": "Software functionality is worth more of the score now, so we should back up our promise with our product function list.",
+      "sentence": "Our software has all needed functions, as shown in our product function list ({function-list}).",
+      "usesOtherWay": false,
+      "limitFacts": []
+    }
+  },
+  {
+    "key": "d73ce78344ba4aff5b0c53ca9d6b4dfc56b278257e10ed8652818cd71cc06362",
+    "task": "find-unproven",
+    "taskVersion": 1,
+    "model": "gemini-4-hydrogen",
+    "answeredAt": "2026-12-29T10:24:31.400Z",
+    "answer": {
+      "unproven": [
+        "Our software has all needed functions"
+      ]
+    }
+  },
+  {
+    "key": "d4c3c7f1cae5acdb8f6a5145ff7e494f57067d13d805f956b8479d3977a14e90",
+    "task": "write-sentence",
+    "taskVersion": 1,
+    "model": "gemini-4-hydrogen",
+    "answeredAt": "2026-12-29T10:21:54.272Z",
+    "answer": {
+      "meaning": "The buyer added five financial limits to this check. We meet all of them with our current financial figures, so we must state these figures as proof.",
+      "sentence": "We pass the finance check and meet all five limits. Our credit score is {credit-score}, our current ratio is {current-ratio}, and our gearing ratio is {gearing-ratio}. Last year our profit was {profit}, and our net assets are {net-assets}.",
+      "usesOtherWay": false,
+      "limitFacts": [
+        {
+          "limitId": "finance-check-1",
+          "factId": "credit-score"
+        },
+        {
+          "limitId": "finance-check-2",
+          "factId": "current-ratio"
+        },
+        {
+          "limitId": "finance-check-3",
+          "factId": "gearing-ratio"
+        },
+        {
+          "limitId": "finance-check-4",
+          "factId": "profit"
+        },
+        {
+          "limitId": "finance-check-5",
+          "factId": "net-assets"
+        }
+      ]
+    }
+  },
+  {
+    "key": "285fcf98ba48ba4b9aba204d0c65882aac3f8d73b44ad2ac6c15dda737de05de",
+    "task": "find-unproven",
+    "taskVersion": 1,
+    "model": "gemini-4-hydrogen",
+    "answeredAt": "2026-12-29T10:24:14.525Z",
+    "answer": {
+      "unproven": []
+    }
+  },
+  {
+    "key": "1d0dc99f52aa7a40141d9f9db917f5ae56e02f1f5a60da488709fac5dce5567a",
+    "task": "write-sentence",
+    "taskVersion": 1,
+    "model": "gemini-4-hydrogen",
+    "answeredAt": "2026-12-29T10:24:20.595Z",
+    "answer": {
+      "meaning": "Our current cyber insurance does not meet the buyer's requirement, so we must commit to increasing it before the contract is awarded.",
+      "sentence": "Our cyber insurance currently covers {cyber-insurance}. We commit to obtain {insurance-limit} cover prior to the award of the contract.",
+      "usesOtherWay": true,
+      "limitFacts": []
+    }
+  },
+  {
+    "key": "b3e2cac40c66af7a73fbe23697200f3b655093db9fb6c417be8c0bf90354a2f1",
+    "task": "find-unproven",
+    "taskVersion": 1,
+    "model": "gemini-4-hydrogen",
+    "answeredAt": "2026-12-29T10:24:29.051Z",
+    "answer": {
+      "unproven": []
+    }
+  }
+]

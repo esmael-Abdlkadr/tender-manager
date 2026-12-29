@@ -1,6 +1,7 @@
 import type {
   BidReadiness,
   Check,
+  Limit,
   PromiseStatus,
   Reason,
   SectionChange,
@@ -8,9 +9,11 @@ import type {
   Wording,
 } from '@tender/engine';
 import { z } from 'zod';
+import { jobSchema } from './jobs.js';
 
 const instantSchema = z.iso.datetime({ offset: true });
 const versionSchema = z.int().positive();
+const operatorSchema = z.enum(['above', 'atLeast', 'atMost']);
 
 export const valueSchema = z.discriminatedUnion('kind', [
   z.object({ kind: z.literal('money'), pence: z.int() }),
@@ -23,9 +26,10 @@ const checkSchema = z.discriminatedUnion('kind', [
   z.object({
     kind: z.literal('comparison'),
     left: z.string(),
-    operator: z.enum(['above', 'atLeast', 'atMost']),
+    operator: operatorSchema,
     right: z.union([z.string(), valueSchema]),
     times: z.number(),
+    isExcused: z.boolean(),
   }),
   z.object({ kind: z.literal('deadline'), deadline: z.string() }),
 ]) satisfies z.ZodType<Check>;
@@ -36,6 +40,7 @@ const reasonSchema = z.discriminatedUnion('kind', [
   z.object({ kind: z.literal('sourceMissing'), sourceId: z.string() }),
   z.object({ kind: z.literal('sourceChanged'), sourceId: z.string() }),
   z.object({ kind: z.literal('numberWithoutSource'), number: z.string() }),
+  z.object({ kind: z.literal('privateSource'), sourceId: z.string() }),
   z.object({ kind: z.literal('notApproved') }),
   z.object({ kind: z.literal('sourceUnchanged'), sourceId: z.string() }),
 ]) satisfies z.ZodType<Reason>;
@@ -53,17 +58,28 @@ const wordingSchema = z.object({
   sourceVersions: sourceVersionsSchema,
 }) satisfies z.ZodType<Wording>;
 
-const quoteSchema = z.object({ sectionId: z.string(), text: z.string() });
+export const limitSchema = z.object({
+  subject: z.string(),
+  operator: operatorSchema,
+  amount: z.number(),
+}) satisfies z.ZodType<Limit>;
 
-export const factSchema = z.object({
+const passageSchema = z.object({ sectionId: z.string(), text: z.string() });
+
+const quoteSchema = passageSchema.extend({ limit: limitSchema.nullable() });
+
+const sourceSchema = z.object({
   id: z.string(),
   title: z.string(),
   version: versionSchema,
   value: valueSchema,
 });
 
-export const ruleSchema = factSchema.extend({
+export const factSchema = sourceSchema.extend({ isPrivate: z.boolean() });
+
+export const ruleSchema = sourceSchema.extend({
   quotes: z.array(quoteSchema).readonly(),
+  otherWay: passageSchema.nullable(),
   before: valueSchema.nullable(),
 });
 
@@ -73,7 +89,16 @@ export const promiseSchema = z.object({
   status: promiseStatusSchema,
   approvalVersion: z.int().nonnegative(),
   wording: wordingSchema,
-  draft: wordingSchema.extend({ meaning: z.string() }).nullable(),
+  job: jobSchema.nullable(),
+  draft: wordingSchema
+    .extend({
+      meaning: z.string(),
+      unproven: z.array(z.string()).readonly(),
+      model: z.string(),
+      answeredAt: instantSchema,
+      isSavedAnswer: z.boolean(),
+    })
+    .nullable(),
 });
 
 export const bidSchema = z.object({
@@ -115,6 +140,7 @@ export const factChangeSchema = z.object({
   value: valueSchema,
 });
 
+export type Passage = z.infer<typeof passageSchema>;
 export type Quote = z.infer<typeof quoteSchema>;
 export type Fact = z.infer<typeof factSchema>;
 export type Rule = z.infer<typeof ruleSchema>;

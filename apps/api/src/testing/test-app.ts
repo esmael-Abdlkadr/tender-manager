@@ -2,14 +2,20 @@ import type { NestExpressApplication } from '@nestjs/platform-express';
 import { Test } from '@nestjs/testing';
 import { inject } from 'vitest';
 import { AppModule } from '../app.module.js';
+import { LANGUAGE_MODELS, type LanguageModel } from '../ai/language-model.js';
 import { ENVIRONMENT, type Environment } from '../config/environment.js';
 import { configureApp } from '../configure-app.js';
 
 export const timerSecret = 'timer-secret-that-is-only-for-tests';
 
+type TestAppOptions = { databaseUrl?: string; models?: readonly LanguageModel[] };
+
 export type TestApp = { app: NestExpressApplication; url: string };
 
-export async function startTestApp(databaseUrl = inject('databaseUrls').app): Promise<TestApp> {
+export async function startTestApp({
+  databaseUrl = inject('databaseUrls').app,
+  models = [],
+}: TestAppOptions = {}): Promise<TestApp> {
   const environment: Environment = {
     NODE_ENV: 'test',
     PORT: 0,
@@ -20,6 +26,8 @@ export async function startTestApp(databaseUrl = inject('databaseUrls').app): Pr
   const testingModule = await Test.createTestingModule({ imports: [AppModule] })
     .overrideProvider(ENVIRONMENT)
     .useValue(environment)
+    .overrideProvider(LANGUAGE_MODELS)
+    .useValue(models)
     .compile();
 
   const app = testingModule.createNestApplication<NestExpressApplication>({ logger: false });

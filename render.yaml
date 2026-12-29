@@ -17,6 +17,8 @@ services:
         generateValue: true
       - key: TIMER_SECRET
         generateValue: true
+      - key: GEMINI_API_KEY
+        sync: false
 
   - type: web
     name: tender-manager

@@ -1,5 +1,5 @@
 import type { Fact } from '@tender/contract';
-import { Pencil } from 'lucide-react';
+import { LockKeyhole, Pencil } from 'lucide-react';
 import { type SubmitEvent, useState } from 'react';
 import { Link } from 'react-router';
 import { formatValue } from '../bid/format-value';
@@ -29,7 +29,15 @@ export function FactRow({ fact, usedIn }: FactRowProps) {
 
   return (
     <tr>
-      <th scope="row">{fact.title}</th>
+      <th scope="row">
+        {fact.title}
+        {fact.isPrivate && (
+          <small className={styles.private}>
+            <LockKeyhole aria-hidden size={12} />
+            Private: the buyer and the agent never see it
+          </small>
+        )}
+      </th>
       <td>
         {typedText === null ? (
           <span className={styles.value}>

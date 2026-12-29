@@ -8,6 +8,7 @@ const environmentSchema = z.object({
   DATABASE_URL: z.url({ protocol: /^postgres(ql)?$/ }),
   COOKIE_SECRET: secretSchema,
   TIMER_SECRET: secretSchema,
+  GEMINI_API_KEY: z.string().optional(),
 });
 
 export type Environment = Readonly<z.infer<typeof environmentSchema>>;

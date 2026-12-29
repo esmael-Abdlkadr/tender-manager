@@ -1,0 +1,78 @@
+import { randomUUID } from 'node:crypto';
+import { demoTender } from '@tender/demo';
+import { money } from '@tender/engine';
+import { z } from 'zod';
+import type { SavedBid } from '../bids/bids.queries.js';
+import { createDemoBid, findOpenPromises } from '../bids/demo-bid.js';
+import { toChangeInput, toRuleVersions } from '../guard/changed-rules.js';
+import { readChange } from '../guard/read-change.js';
+import { readDemoNotices, readFirstRules } from '../tenders/demo-tender.js';
+import { writeDraft } from '../writer/sentence-draft.js';
+import type { AskAi } from './ai.service.js';
+import { answerKey, askModels, checkAnswer } from './ai-task.js';
+import { Gemini, modelNames } from './gemini.js';
+import { readRecordedAnswers, writeRecordedAnswers } from './recorded-answers.js';
+
+const { GEMINI_API_KEY } = z.object({ GEMINI_API_KEY: z.string().min(1) }).parse(process.env);
+const models = modelNames.map((name) => new Gemini(GEMINI_API_KEY, name));
+const recorded = new Map((await readRecordedAnswers()).map((item) => [item.key, item]));
+const usedKeys: string[] = [];
+
+const askAndRecord: AskAi = async (task, input) => {
+  const key = answerKey(task, input);
+  usedKeys.push(key);
+  const old = recorded.get(key);
+  const checked = old && checkAnswer(task, input, old.answer);
+  if (old && checked?.kind === 'answered') {
+    return { ...checked, isSaved: true, model: old.model, answeredAt: old.answeredAt };
+  }
+
+  const result = await askModels(models, task, input, () => Promise.resolve(true));
+  if (result.kind !== 'answered') {
+    return { kind: 'noAnswer' };
+  }
+  const answered = { answer: result.answer, model: result.model, answeredAt: new Date() };
+  recorded.set(key, { key, task: task.name, taskVersion: task.version, ...answered });
+  await writeRecordedAnswers([...recorded.values()]);
+  return { kind: 'answered', isSaved: false, ...answered };
+};
+
+const story = await readStory();
+const results = await Promise.all([
+  ...writeOpenPromises(story),
+  ...writeOpenPromises(withLowInsurance(story)),
+]);
+const missing = results.filter(({ kind }) => kind !== 'written').length;
+if (missing > 0) {
+  throw new Error(`${missing} sentences have no answer. Run this again to ask only for them.`);
+}
+await writeRecordedAnswers(usedKeys.flatMap((key) => recorded.get(key) ?? []));
+
+async function readStory(): Promise<SavedBid> {
+  const { first, change } = await readDemoNotices();
+  const { id, title, buyer } = demoTender;
+  const tender = { id, title, buyer };
+  const firstRules = readFirstRules({ first, change });
+
+  const reading = await askAndRecord(readChange, toChangeInput(firstRules, first, change));
+  if (reading.kind !== 'answered') {
+    throw new Error('Nobody read the change. Run this again.');
+  }
+  const ruleVersions = [...firstRules, ...toRuleVersions(reading.answer, firstRules, change)];
+  return createDemoBid(
+    randomUUID(),
+    { tender, notice: first, previousNotice: null, ruleVersions: firstRules },
+    { tender, notice: change, previousNotice: first, ruleVersions },
+  );
+}
+
+function writeOpenPromises(saved: SavedBid) {
+  return findOpenPromises(saved).map((promise) => writeDraft(askAndRecord, saved, promise));
+}
+
+function withLowInsurance(saved: SavedBid): SavedBid {
+  const facts = saved.facts.map((fact) =>
+    fact.id === 'cyber-insurance' ? { ...fact, version: 2, value: money(500_000) } : fact,
+  );
+  return { ...saved, facts, promises: saved.promises.filter(({ key }) => key === 'insurance') };
+}

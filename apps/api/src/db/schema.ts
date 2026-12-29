@@ -1,9 +1,11 @@
-import type { Quote } from '@tender/contract';
+import type { Job, Passage, Quote } from '@tender/contract';
 import type { Check, Section, SourceVersions, Value } from '@tender/engine';
 import { type SQL, sql } from 'drizzle-orm';
 import {
   type AnyPgColumn,
+  boolean,
   customType,
+  date,
   index,
   integer,
   jsonb,
@@ -14,6 +16,7 @@ import {
   text,
   timestamp,
   unique,
+  uniqueIndex,
   uuid,
 } from 'drizzle-orm/pg-core';
 
@@ -74,8 +77,28 @@ export const ruleVersion = pgTable(
     title: text().notNull(),
     value: jsonb().$type<Value>().notNull(),
     quotes: jsonb().$type<readonly Quote[]>().notNull(),
+    otherWay: jsonb().$type<Passage>(),
   },
   (table) => [primaryKey({ columns: [table.tenderId, table.ruleId, table.version] })],
+);
+
+export const aiAnswer = pgTable('ai_answer', {
+  key: text().primaryKey(),
+  task: text().notNull(),
+  taskVersion: integer().notNull(),
+  model: text().notNull(),
+  answer: jsonb().$type<unknown>().notNull(),
+  answeredAt: instant().notNull(),
+});
+
+export const aiUsage = pgTable(
+  'ai_usage',
+  {
+    day: date().notNull(),
+    spender: text().notNull(),
+    calls: integer().notNull(),
+  },
+  (table) => [primaryKey({ columns: [table.day, table.spender] })],
 );
 
 export const visitor = pgTable(
@@ -117,6 +140,7 @@ export const factVersion = pgTable(
     version: integer().notNull(),
     title: text().notNull(),
     value: jsonb().$type<Value>().notNull(),
+    isPrivate: boolean().notNull(),
     createdAt: instant().notNull().defaultNow(),
   },
   (table) => [
@@ -175,9 +199,33 @@ export const draft = pgTable(
     visitorId: visitorId(),
     meaning: text().notNull(),
     ...wording(),
-    writtenAt: instant().notNull().defaultNow(),
+    unproven: jsonb().$type<readonly string[]>().notNull(),
+    model: text().notNull(),
+    answeredAt: instant().notNull(),
+    isSavedAnswer: boolean().notNull(),
   },
   (table) => [visibleToOwner(table.visitorId)],
+);
+
+export const job = pgTable(
+  'job',
+  {
+    id: uuid().primaryKey().defaultRandom(),
+    visitorId: visitorId(),
+    promiseId: promiseId(),
+    state: text().$type<Job['state']>().notNull().default('waiting'),
+    failure: text().$type<Job['failure']>(),
+    tries: integer().notNull().default(1),
+    createdAt: instant().notNull().defaultNow(),
+    touchedAt: instant().notNull().defaultNow(),
+  },
+  (table) => [
+    index().on(table.visitorId),
+    uniqueIndex('one_open_job')
+      .on(table.promiseId)
+      .where(sql`${table.state} not in ('done', 'failed')`),
+    visibleToOwner(table.visitorId),
+  ],
 );
 
 function visitorId() {

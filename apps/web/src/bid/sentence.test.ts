@@ -5,10 +5,10 @@ import { restorePlaces, toPlainText } from './sentence';
 
 const sources: BidSources = new Map(
   [
-    { id: 'price', title: 'Our price', version: 1, value: money(230_000) },
-    { id: 'credit-score', title: 'Credit score', version: 1, value: number(62) },
-    { id: 'function-list', title: 'Function list', version: 1, value: text('Version 3') },
-  ].map((source) => [source.id, source]),
+    { id: 'price', title: 'Our price', value: money(230_000) },
+    { id: 'credit-score', title: 'Credit score', value: number(62) },
+    { id: 'function-list', title: 'Function list', value: text('Version 3') },
+  ].map((fact) => [fact.id, { ...fact, version: 1, isPrivate: false }]),
 );
 
 const original = 'Score {credit-score}, price {price}, list {function-list}.';

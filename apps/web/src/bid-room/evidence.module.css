@@ -16,8 +16,12 @@
   color: var(--color-broken);
 }
 
-.checks li[data-has-passed='true'] svg {
+.checks li[data-result='passed'] svg {
   color: var(--color-safe);
+}
+
+.checks li[data-result='excused'] svg {
+  color: var(--color-open);
 }
 
 .checks span {
