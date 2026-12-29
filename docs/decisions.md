@@ -118,6 +118,10 @@ If a check fails and the buyer wrote what happens then, the sentence can follow 
 
 Every 30 minutes the timer reads each tender from the public API of Find a Tender. It first saves which notice is the newest there. Then the AI reads the change, and the notice is saved together with its rules, or not at all. If the AI is busy, the next run tries again, and until then the page says that a new notice is not read yet.
 
+## A notice may have missing parts
+
+Buyers leave out many fields, and one tender can have many lots. So the reader accepts missing parts and only refuses a notice without a last day. I tried it on 241 real notices of 82 tenders: 224 can be read, and the other 17 have no last day. Marks of the same type are one section, because the buyer gives them no stable id.
+
 ## A new notice never moves a bid by itself
 
 The page shows the new notice and the bid is not ready. The bid moves only when its person says so, because the move can open promises again and removes suggested sentences.

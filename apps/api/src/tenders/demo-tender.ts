@@ -45,7 +45,10 @@ export async function saveDemoTender(db: NodePgDatabase): Promise<void> {
 
   await db.transaction(async (tx) => {
     await tx.insert(tender).values({ id, title, buyer }).onConflictDoNothing();
-    await tx.insert(notice).values([notices.first, notices.change]).onConflictDoNothing();
+    await tx
+      .insert(notice)
+      .values([notices.first, notices.change])
+      .onConflictDoUpdate({ target: notice.id, set: { sections: sql`excluded.sections` } });
     await tx.insert(aiAnswer).values(answers).onConflictDoNothing();
 
     const reading = await findAnswer(tx, readChange, input);

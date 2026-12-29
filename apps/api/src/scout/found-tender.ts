@@ -1,6 +1,7 @@
 import { money, type Section } from '@tender/engine';
 import { z } from 'zod';
 import type { foundTender } from '../db/schema.js';
+import { textSchema } from '../tenders/text-schema.js';
 
 export type FoundTenderRow = typeof foundTender.$inferSelect;
 export type NewTender = Omit<FoundTenderRow, 'rules' | 'readTries' | 'isCancelled' | 'announcedAt'>;
@@ -11,7 +12,7 @@ export type ScoutNews =
 const instantSchema = z.iso.datetime({ offset: true });
 
 const criteriaSchema = z.object({
-  criteria: z.array(z.object({ description: z.string().default('') })).default([]),
+  criteria: z.array(z.object({ description: textSchema })).default([]),
 });
 
 const lotSchema = z.object({
@@ -26,7 +27,7 @@ const releaseSchema = z.object({
   buyer: z.object({ name: z.string() }),
   tender: z.object({
     title: z.string(),
-    description: z.string().default(''),
+    description: textSchema,
     value: z
       .object({
         amount: z.number().optional(),
@@ -42,7 +43,7 @@ const releaseSchema = z.object({
       )
       .default([]),
     lots: z.array(lotSchema).default([]),
-    amendments: z.array(z.object({ description: z.string().default('') })).default([]),
+    amendments: z.array(z.object({ description: textSchema })).default([]),
   }),
 });
 

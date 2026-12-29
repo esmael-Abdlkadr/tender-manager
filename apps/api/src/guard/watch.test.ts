@@ -191,7 +191,7 @@ describe('watching a tender', () => {
   });
 
   it('shows a notice that it cannot read', async () => {
-    findTender.publish({ ...earlierDeadline, tender: { lots: [] } });
+    findTender.publish({ ...earlierDeadline, tender: { tenderPeriod: undefined } });
 
     expect(await testApp.runTimer()).toMatchObject({ failures: 1 });
 
