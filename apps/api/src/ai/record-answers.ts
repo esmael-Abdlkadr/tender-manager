@@ -34,7 +34,7 @@ const models: LanguageModels = {
   quick: modelNames.quick.map((name) => new Gemini(GEMINI_API_KEY, name, 'quick')),
 };
 const recorded = new Map((await readRecordedAnswers()).map((item) => [item.key, item]));
-const usedKeys: string[] = [];
+const usedKeys = new Set<string>();
 const tender = {
   ...demoTender,
   checkedAt: null,
@@ -44,7 +44,7 @@ const tender = {
 
 const askAndRecord: AskAi = async (task, input) => {
   const key = answerKey(task, input);
-  usedKeys.push(key);
+  usedKeys.add(key);
   const old = recorded.get(key);
   const checked = old && checkAnswer(task, input, old.answer);
   if (old && checked?.kind === 'answered') {
@@ -77,7 +77,7 @@ const missing =
 if (missing > 0) {
   throw new Error(`${missing} answers are missing. Run this again to ask only for them.`);
 }
-writeRecordedAnswers(usedKeys.flatMap((key) => recorded.get(key) ?? []));
+writeRecordedAnswers([...usedKeys].flatMap((key) => recorded.get(key) ?? []));
 
 async function readBlankBid(): Promise<SavedBid> {
   const notices = await readDemoNotices();
