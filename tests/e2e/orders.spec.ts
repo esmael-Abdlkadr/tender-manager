@@ -107,35 +107,73 @@ test('an example is one click, and a no changes nothing', async ({ page }) => {
   await expect(page.getByRole('article')).toBeHidden();
 });
 
-test('a person can speak the order and read it before it is sent', async ({ page }) => {
+type SpeechWindow = Window & { speech: { say: (...parts: string[]) => void; end: () => void } };
+
+async function listenWithoutMicrophone(page: Page) {
   await page.addInitScript(() => {
-    class SpokenWords {
+    class Speech {
       onresult: ((event: object) => void) | null = null;
       onend: (() => void) | null = null;
       start() {
-        setTimeout(() => {
-          this.onresult?.({
-            results: [[{ transcript: 'Who wins' }], [{ transcript: ' GIS jobs' }]],
-          });
-          this.onend?.();
-        }, 50);
+        Object.assign(window, { speech: this });
+      }
+      say(...parts: string[]) {
+        this.onresult?.({ results: parts.map((transcript) => [{ transcript }]) });
+      }
+      end() {
+        this.onend?.();
       }
       stop() {
-        this.onend?.();
+        this.end();
       }
       abort() {
-        this.onend?.();
+        this.end();
       }
     }
-    Object.assign(window, { webkitSpeechRecognition: SpokenWords });
+    Object.assign(window, { webkitSpeechRecognition: Speech });
   });
   await showMorning(page, () => quiet);
   await page.goto('/today');
   await page.getByRole('button', { name: 'Speak' }).click();
+  await expect(page.getByRole('button', { name: 'Stop listening' })).toBeVisible();
+}
 
-  await expect(page.getByLabel(field)).toHaveValue('Who wins GIS jobs');
+function say(page: Page, ...parts: string[]) {
+  return page.evaluate((words) => {
+    (window as unknown as SpeechWindow).speech.say(...words);
+  }, parts);
+}
+
+test('a person can speak the order, with a short pause, and read it first', async ({ page }) => {
+  await listenWithoutMicrophone(page);
+
+  await say(page, 'Our team is busy until June');
+  await page.waitForTimeout(1_000);
+  await expect(page.getByRole('button', { name: 'Stop listening' })).toBeVisible();
+  await say(page, 'Our team is busy until June', ' what now');
+
+  await expect(page.getByLabel(field)).toHaveValue('Our team is busy until June what now');
   await expect(page.getByRole('button', { name: 'Speak' })).toBeVisible();
   await expect(page.getByRole('button', { name: 'Send' })).toBeEnabled();
+});
+
+test('the page says it when it hears nothing', async ({ page }) => {
+  await listenWithoutMicrophone(page);
+  await page.evaluate(() => {
+    (window as unknown as SpeechWindow).speech.end();
+  });
+  await expect(page.getByRole('alert')).toContainText('I did not hear you');
+});
+
+test('the microphone is off after the order is sent', async ({ page }) => {
+  await listenWithoutMicrophone(page);
+  await page.route('**/api/morning/order', (route) => route.fulfill({ status: 202 }));
+  await say(page, 'Who wins GIS jobs');
+  await page.getByRole('button', { name: 'Send' }).click();
+
+  await expect(page.getByLabel(field)).toHaveValue('');
+  await expect(page.getByRole('button', { name: 'Speak' })).toBeVisible();
+  await expect(page.getByRole('alert')).toBeHidden();
 });
 
 test('the agent says it honestly when the AI does not answer', async ({ page }) => {

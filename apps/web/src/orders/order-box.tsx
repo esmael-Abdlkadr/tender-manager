@@ -5,6 +5,8 @@ import styles from './order-box.module.css';
 import { useSendOrder } from './use-orders';
 import { useSpeech } from './use-speech';
 
+const longestOrder = 500;
+
 const examples = [
   'Our team is busy until June. What now?',
   'Find us a website job that starts after May.',
@@ -14,13 +16,16 @@ const examples = [
 export function OrderBox({ morning }: { morning: Morning | undefined }) {
   const [words, setWords] = useState('');
   const sendOrder = useSendOrder();
-  const speech = useSpeech(setWords);
+  const speech = useSpeech((spoken) => {
+    setWords(spoken.slice(0, longestOrder));
+  });
   const fieldId = useId();
   const isWorking = sendOrder.isPending || morning?.shift?.state === 'working';
   const canSend = morning !== undefined && !isWorking && words.trim().length > 2;
   const problem = sendOrder.error?.message ?? speech.problem;
 
   function send(order: string) {
+    speech.cancel();
     sendOrder.mutate(
       { words: order },
       {
@@ -51,7 +56,7 @@ export function OrderBox({ morning }: { morning: Morning | undefined }) {
         <label htmlFor={fieldId}>Tell your agent what you want</label>
         <textarea
           id={fieldId}
-          maxLength={500}
+          maxLength={longestOrder}
           onChange={({ currentTarget }) => {
             setWords(currentTarget.value);
           }}
