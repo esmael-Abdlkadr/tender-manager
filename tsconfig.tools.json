@@ -4,5 +4,5 @@
     "noEmit": true,
     "types": ["node"]
   },
-  "include": ["*.config.ts", "tests", "apps/*/*.config.ts"]
+  "include": ["*.config.ts", "tests", "apps/*/*.config.ts", "packages/*/*.config.ts"]
 }

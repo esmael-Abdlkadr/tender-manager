@@ -1,10 +1,26 @@
 {
   "files": [],
   "references": [
-    { "path": "packages/contract" },
-    { "path": "apps/api" },
-    { "path": "apps/api/tsconfig.test.json" },
-    { "path": "apps/web" },
-    { "path": "tsconfig.tools.json" }
+    {
+      "path": "packages/contract"
+    },
+    {
+      "path": "packages/engine"
+    },
+    {
+      "path": "packages/engine/tsconfig.test.json"
+    },
+    {
+      "path": "apps/api"
+    },
+    {
+      "path": "apps/api/tsconfig.test.json"
+    },
+    {
+      "path": "apps/web"
+    },
+    {
+      "path": "tsconfig.tools.json"
+    }
   ]
 }
