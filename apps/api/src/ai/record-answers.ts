@@ -19,16 +19,20 @@ import { readDemoNotices, readFirstRules } from '../tenders/demo-tender.js';
 import { findOpenPromises } from '../writer/saved-answers.js';
 import { type DraftResult, writeDraft } from '../writer/sentence-draft.js';
 import type { AskAi } from './ai.service.js';
-import { answerKey, askModels, checkAnswer } from './ai-task.js';
+import { answerKey, askModels, checkAnswer, speedOf } from './ai-task.js';
 import { Gemini, modelNames } from './gemini.js';
+import type { LanguageModels } from './language-model.js';
 import { readRecordedAnswers, writeRecordedAnswers } from './recorded-answers.js';
 
 const { GEMINI_API_KEY } = z.object({ GEMINI_API_KEY: z.string().min(1) }).parse(process.env);
 const exampleFile = join(import.meta.dirname, '../../../web/public/example-buyer-file.pdf');
 const onlyModel = z.enum(modelNames.careful).optional().parse(process.argv[2]);
-const models = (onlyModel ? [onlyModel] : modelNames.careful).map(
-  (name) => new Gemini(GEMINI_API_KEY, name),
-);
+const models: LanguageModels = {
+  careful: (onlyModel ? [onlyModel] : modelNames.careful).map(
+    (name) => new Gemini(GEMINI_API_KEY, name),
+  ),
+  quick: modelNames.quick.map((name) => new Gemini(GEMINI_API_KEY, name, 'quick')),
+};
 const recorded = new Map((await readRecordedAnswers()).map((item) => [item.key, item]));
 const usedKeys: string[] = [];
 const tender = {
@@ -47,7 +51,7 @@ const askAndRecord: AskAi = async (task, input) => {
     return { ...checked, isSaved: true, model: old.model, answeredAt: old.answeredAt };
   }
 
-  const result = await askModels(models, task, input, () => Promise.resolve(true));
+  const result = await askModels(models[speedOf(task)], task, input, () => Promise.resolve(true));
   if (result.kind !== 'answered') {
     return { kind: 'noAnswer' };
   }
