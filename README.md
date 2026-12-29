@@ -1,10 +1,12 @@
 # AI Tender Manager
 
+Live app, no login: https://esmael-tender-manager.onrender.com
+
 Every bid is a list of promises. When the buyer changes a rule, or a fact about the company changes, the tool finds the promises that depend on it and opens only those again.
 
 ## What the agent does by itself
 
-A timer calls the API every 30 minutes. Then the agent:
+A [GitHub workflow](.github/workflows/agent-timer.yml) calls the API every 30 minutes. Then the agent:
 
 1. reads every new notice on Find a Tender, the UK site for public contracts, and keeps the software tenders
 2. reads their strict rules and says "bid", "bid if", "read the file first" or "do not bid", with the line from the notice

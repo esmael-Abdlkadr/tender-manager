@@ -1,0 +1,29 @@
+name: Agent timer
+
+on:
+  schedule:
+    - cron: '7,37 * * * *'
+    - cron: '17,27,47,57 * * * *'
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: agent-timer
+
+env:
+  API_URL: https://esmael-tender-manager-api.onrender.com/api
+  TIMER_SECRET: ${{ secrets.TIMER_SECRET }}
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Keep the server awake
+        run: curl --fail --silent --show-error --max-time 60 --retry 3 --retry-all-errors "$API_URL/health"
+      - name: Start the agent
+        if: env.TIMER_SECRET != '' && github.event.schedule != '17,27,47,57 * * * *'
+        run: >-
+          curl --fail --silent --show-error --max-time 60 --request POST
+          --header "Authorization: Bearer $TIMER_SECRET" "$API_URL/timer"

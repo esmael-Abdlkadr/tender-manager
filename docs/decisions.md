@@ -12,7 +12,7 @@ The app role sees only one visitor at a time, so it cannot delete the old files 
 
 ## The API never asks the database for work in a loop
 
-The free database has a limit of compute hours, and a loop would keep it awake all month. A timer from outside calls `POST /api/timer` every 30 minutes. The answer comes at once and the work goes on after it, because reading the tender site can take two minutes and free timers stop waiting after 30 seconds. A call during a run starts nothing.
+The free database has a limit of compute hours, and a loop would keep it awake all month. A GitHub workflow, `agent-timer.yml`, calls `POST /api/timer` every 30 minutes. The answer comes at once and the work goes on after it, because reading the tender site can take two minutes. A call during a run starts nothing. Between these calls the workflow asks `/api/health`, which does not use the database, so the free server stays awake. GitHub can start a run some minutes late.
 
 ## The page calls the API through its own address
 
