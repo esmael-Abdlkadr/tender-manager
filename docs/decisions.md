@@ -116,7 +116,7 @@ The price, the start and the last day are in the rules. So code writes these sen
 
 ## The agent reads its own bid as the buyer
 
-A second question plays the buyer and looks for reasons to give few marks. Every reason must quote the buyer's words, or it is refused. If a company fact answers the reason, the agent writes the sentence again and the new sentence goes through all checks. If not, it asks the person for a proof. It never invents one. The buyer agent does not read the price, because code already proved it, and the AI made wrong complaints about VAT.
+A second question plays the buyer and looks for reasons to give few marks. Every reason must quote the buyer's words, or it is refused. If a company fact answers the reason, the agent writes the sentence again and the new sentence goes through all checks. If not, it asks the person for a proof. It never invents one. The buyer agent does not read the price, the start and the last day. Code already compared them, and the AI made wrong complaints about VAT and dates.
 
 ## Code finds the way out, not the AI
 

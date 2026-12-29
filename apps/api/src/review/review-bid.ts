@@ -11,7 +11,7 @@ import { fixAnswers } from './fix-answers.js';
 export type BidReview =
   { kind: 'reviewed'; objections: NewObjection[]; drafts: PromiseDraft[] } | AiFailure;
 
-const pricePromise = 'price';
+const comparedByCode: ReadonlySet<string> = new Set(['price', 'start', 'deadline']);
 
 type DraftedPromise = SavedPromise & { draft: PromiseDraft };
 
@@ -51,7 +51,7 @@ export function findDrafted({ promises }: SavedBid): DraftedPromise[] {
 }
 
 export function findReviewable(saved: SavedBid): DraftedPromise[] {
-  return findDrafted(saved).filter(({ key }) => key !== pricePromise);
+  return findDrafted(saved).filter(({ key }) => !comparedByCode.has(key));
 }
 
 async function writeBetter(
