@@ -11,7 +11,7 @@ A timer calls the API every 30 minutes. Then the agent:
 3. reads the tender of our bid again, and finds which promises a change breaks
 4. writes an email to the team when there is something to do
 
-When a person adds a PDF from the buyer, the agent also reads the file and shows which rules are different, with the page.
+When a person asks for it, the agent writes the first draft of the bid from the company facts. When a person adds a PDF from the buyer, the agent also reads the file and shows which rules are different, with the page.
 
 A person approves every sentence and every question to the buyer. The AI finds and writes, plain code compares and decides. The reasons are in [docs/decisions.md](docs/decisions.md). To read the code in a good order, start with [docs/code-tour.md](docs/code-tour.md). [docs/plan-and-result.md](docs/plan-and-result.md) compares the approved plan with what is built.
 

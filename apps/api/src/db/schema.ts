@@ -2,12 +2,14 @@ import type {
   EmailRecipient,
   EmailState,
   FileReading,
+  FirstDraft,
   FoundRule,
   Job,
   Passage,
   Quote,
 } from '@tender/contract';
 import type { Check, Section, SourceVersions, Value } from '@tender/engine';
+import type { Outline } from '../bids/outline.js';
 import type { StrictRule } from '../scout/read-rules.js';
 import { type SQL, sql } from 'drizzle-orm';
 import {
@@ -236,6 +238,23 @@ export const bid = pgTable(
       .notNull()
       .references(() => notice.id),
     round: integer().notNull().default(1),
+    startedAt: instant().notNull().defaultNow(),
+  },
+  (table) => [index().on(table.visitorId), visibleToOwner(table.visitorId)],
+);
+
+export const firstDraft = pgTable(
+  'first_draft',
+  {
+    id: uuid().primaryKey(),
+    visitorId: visitorId(),
+    bidId: uuid()
+      .notNull()
+      .unique()
+      .references(() => bid.id, { onDelete: 'cascade' }),
+    state: text().$type<FirstDraft['state']>().notNull().default('writing'),
+    failure: text().$type<FirstDraft['failure']>(),
+    touchedAt: instant().notNull().defaultNow(),
   },
   (table) => [index().on(table.visitorId), visibleToOwner(table.visitorId)],
 );
@@ -295,6 +314,7 @@ export const bidPromise = pgTable(
     key: text().notNull(),
     position: integer().notNull(),
     title: text().notNull(),
+    outline: jsonb().$type<Outline>(),
   },
   (table) => [unique().on(table.bidId, table.key), visibleToOwner(table.visitorId)],
 );

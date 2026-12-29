@@ -6,7 +6,8 @@ import { money } from '@tender/engine';
 import { readPdf } from '@tender/pdf';
 import { z } from 'zod';
 import type { SavedBid } from '../bids/bids.queries.js';
-import { createDemoBid, findOpenPromises } from '../bids/demo-bid.js';
+import { createBlankBid, createDemoBid } from '../bids/demo-bid.js';
+import { draftAnswers } from '../first-draft/draft-answers.js';
 import { toChangeInput, toRuleVersions } from '../guard/changed-rules.js';
 import { toFileInput } from '../file-rules/found-rules.js';
 import { readChange } from '../guard/read-change.js';
@@ -15,7 +16,8 @@ import type { NewTender } from '../scout/found-tender.js';
 import { fitsGoal } from '../scout/judge-tender.js';
 import { readRules, toRulesInput } from '../scout/read-rules.js';
 import { readDemoNotices, readFirstRules } from '../tenders/demo-tender.js';
-import { writeDraft } from '../writer/sentence-draft.js';
+import { findOpenPromises } from '../writer/saved-answers.js';
+import { type DraftResult, writeDraft } from '../writer/sentence-draft.js';
 import type { AskAi } from './ai.service.js';
 import { answerKey, askModels, checkAnswer } from './ai-task.js';
 import { Gemini, modelNames } from './gemini.js';
@@ -26,6 +28,12 @@ const exampleFile = join(import.meta.dirname, '../../../web/public/example-buyer
 const models = modelNames.map((name) => new Gemini(GEMINI_API_KEY, name));
 const recorded = new Map((await readRecordedAnswers()).map((item) => [item.key, item]));
 const usedKeys: string[] = [];
+const tender = {
+  ...demoTender,
+  checkedAt: null,
+  latestNoticeId: null,
+  latestNoticeAt: null,
+};
 
 const askAndRecord: AskAi = async (task, input) => {
   const key = answerKey(task, input);
@@ -50,6 +58,7 @@ const story = await readStory();
 const results = await Promise.all([
   ...writeOpenPromises(story),
   ...writeOpenPromises(withLowInsurance(story)),
+  ...(await writeFromFirstDraft(story)),
 ]);
 const readings = await Promise.all([
   readExampleFile(story),
@@ -63,17 +72,31 @@ if (missing > 0) {
 }
 await writeRecordedAnswers(usedKeys.flatMap((key) => recorded.get(key) ?? []));
 
+async function readBlankBid(): Promise<SavedBid> {
+  const notices = await readDemoNotices();
+  const ruleVersions = readFirstRules(notices);
+  return createBlankBid(
+    { id: randomUUID(), round: 1 },
+    { tender, notice: notices.first, previousNotice: null, ruleVersions },
+    [...demoFacts],
+  );
+}
+
+async function writeFromFirstDraft(saved: SavedBid): Promise<Promise<DraftResult>[]> {
+  const blank = await readBlankBid();
+  const result = await draftAnswers(askAndRecord, blank);
+  if (result.kind !== 'written') {
+    return [Promise.resolve(result)];
+  }
+  const promises = blank.promises.map((promise) => {
+    const draft = result.drafts.find(({ promiseId }) => promiseId === promise.id);
+    return { ...promise, approval: draft ? { ...draft, version: 1 } : null };
+  });
+  return writeOpenPromises({ ...saved, promises });
+}
+
 async function readStory(): Promise<SavedBid> {
   const { first, change } = await readDemoNotices();
-  const { id, title, buyer } = demoTender;
-  const tender = {
-    id,
-    title,
-    buyer,
-    checkedAt: null,
-    latestNoticeId: null,
-    latestNoticeAt: null,
-  };
   const firstRules = readFirstRules({ first, change });
 
   const reading = await askAndRecord(readChange, toChangeInput(firstRules, first, change));

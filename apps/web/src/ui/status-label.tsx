@@ -1,9 +1,10 @@
-import type { PromiseStatus } from '@tender/engine';
+import type { AnswerStatus } from '../bid/first-draft';
 import styles from './status-label.module.css';
 
-type StatusLabelProps = { kind: PromiseStatus['kind'] };
+type StatusLabelProps = { kind: AnswerStatus };
 
-const labels: Record<PromiseStatus['kind'], string> = {
+const labels: Record<AnswerStatus, string> = {
+  notWritten: 'No answer yet',
   broken: 'Broken',
   checkAgain: 'Check again',
   waitingForApproval: 'Needs approval',

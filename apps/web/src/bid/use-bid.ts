@@ -18,6 +18,7 @@ import {
 import { request, send, sendJson } from '../api/request';
 import { useVisit, visitQuery } from '../visitor/use-visit';
 import firstBidFile from './first-bid.json';
+import { isOpenJob } from './open-job';
 
 export type Approval = Pick<ApprovalRequest, 'round' | 'sentence' | 'sourceVersions'> & {
   promise: BidPromise;
@@ -31,6 +32,7 @@ function useBidQuery() {
   return useQuery({
     queryKey: bidKey(visit?.bidId),
     queryFn: visit ? () => request(bidSchema, `bids/${visit.bidId}`) : skipToken,
+    refetchInterval: ({ state }) => (isOpenJob(state.data?.firstDraft ?? null) ? 1500 : false),
   });
 }
 
@@ -60,6 +62,18 @@ export function useApprove() {
         draftAnsweredAt: draft?.answeredAt ?? null,
       };
       await sendJson('POST', `bids/${bidId}/promises/${id}/approve`, body);
+    },
+    onSettled: () => refreshBid(queryClient),
+  });
+}
+
+export function useWriteFirstDraft() {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: async () => {
+      const { bidId } = await queryClient.query(visitQuery);
+      await send(`bids/${bidId}/first-draft`, { method: 'POST' });
     },
     onSettled: () => refreshBid(queryClient),
   });

@@ -63,7 +63,7 @@ export function answeredRules(saved: SavedBid, promise: SavedPromise): Rule[] {
     .toSorted(byId);
 }
 
-function publicFacts({ facts }: SavedBid): Fact[] {
+export function publicFacts({ facts }: SavedBid): Fact[] {
   return facts.filter(({ isPrivate }) => !isPrivate).toSorted(byId);
 }
 
@@ -77,7 +77,7 @@ export function limitsOf({ id, quotes }: Rule): RuleLimit[] {
   );
 }
 
-function findChecks(
+export function findChecks(
   { checks }: Pick<Wording, 'checks'>,
   saved: SavedBid,
   results: readonly CheckResult[],
@@ -101,11 +101,11 @@ function describeValue(value: Value | undefined): string {
   return value ? writeValue(value) : 'unknown';
 }
 
-function toNamed({ id, title, value }: { id: string; title: string; value: Value }) {
+export function toNamed({ id, title, value }: { id: string; title: string; value: Value }) {
   return { id, title, kind: value.kind, value: writeValue(value) };
 }
 
-function fillPlaces(sentence: string, sources: Sources): string {
+export function fillPlaces(sentence: string, sources: Sources): string {
   return splitSentence(sentence)
     .map((part) =>
       part.kind === 'text' ? part.text : describeValue(sources.get(part.sourceId)?.value),

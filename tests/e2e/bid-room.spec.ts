@@ -228,3 +228,56 @@ test('a person approves a question to the buyer', async ({ page }) => {
   await expect(page.getByText('You approved a question to the buyer')).toBeVisible();
   await expect(page.getByText('It was not sent. Email is not connected here.')).toBeVisible();
 });
+
+test('a person writes the first draft when the agent is not there', async ({ page }) => {
+  await openBidRoom(page);
+  await page.getByRole('button', { name: 'Write first draft' }).click();
+
+  await expect(page.getByRole('heading', { name: 'First draft' })).toBeVisible();
+  await expect(page.getByText('You can write the answers yourself.')).toBeVisible();
+  await expect(page.getByText('Not ready: 8 answers to approve')).toBeVisible();
+  await expect(page.getByText('The buyer published a new notice')).toBeHidden();
+
+  await openPromise(page, 'What is your total price?');
+  const sentence = page.getByRole('textbox', { name: 'Your sentence' });
+  await expect(page.getByRole('button', { name: 'Approve' })).toBeDisabled();
+  await sentence.fill('We ask 199,000 GBP.');
+  await expect(page.getByText('“199,000” is typed by hand')).toBeVisible();
+  await sentence.fill('We ask 230,000 GBP.');
+  await approve(page);
+  await expect(page.getByText('Not ready: 7 answers to approve')).toBeVisible();
+
+  await page.goto('/bid');
+  await page.getByRole('button', { name: 'Try again' }).click();
+  await expect(page.getByText('Not ready: 7 answers to approve')).toBeVisible();
+  await expect(page.getByText('We ask 230,000 GBP.')).toBeVisible();
+
+  await page.getByRole('button', { name: 'Replay change' }).click();
+  await expect(page.getByText('Not ready: 3 promises to check')).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Impact map' })).toBeVisible();
+});
+
+test('the buyer changes the rules after a person approved every answer', async ({ page }) => {
+  await openBidRoom(page);
+  await page.getByRole('button', { name: 'Write first draft' }).click();
+  await expect(page.getByText('Not ready: 8 answers to approve')).toBeVisible();
+
+  for (const left of [7, 6, 5, 4, 3, 2, 1]) {
+    await page.goto('/bid');
+    await page.getByRole('listitem').filter({ hasText: 'No answer yet' }).first().click();
+    await page.getByRole('textbox', { name: 'Your sentence' }).fill('Yes, we can do this.');
+    await approve(page);
+    await expect(page.getByText(`Not ready: ${left} answer`)).toBeVisible();
+  }
+  await page.goto('/bid');
+  await page.getByRole('listitem').filter({ hasText: 'No answer yet' }).click();
+  await page.getByRole('textbox', { name: 'Your sentence' }).fill('Yes, we send it on time.');
+  await approve(page);
+  await expect(page.getByText('Not ready: new notice from the buyer')).toBeVisible();
+
+  await page.goto('/bid');
+  await page.getByRole('button', { name: 'Use it in this bid' }).click();
+
+  await expect(page.getByRole('heading', { name: 'The buyer changed the rules' })).toBeVisible();
+  await expect(page.getByText('Not ready: 3 promises to check')).toBeVisible();
+});

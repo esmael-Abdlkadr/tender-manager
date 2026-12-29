@@ -7,6 +7,7 @@ import {
   type LucideIcon,
   Mail,
   Megaphone,
+  NotebookPen,
   PenLine,
   SlidersHorizontal,
 } from 'lucide-react';
@@ -19,6 +20,7 @@ const icons: Record<ActivityEntry['kind'], LucideIcon> = {
   email: Mail,
   fact: SlidersHorizontal,
   file: FileText,
+  firstDraft: NotebookPen,
   notice: Megaphone,
   rules: FilePlus2,
   sentence: PenLine,
@@ -57,6 +59,10 @@ function readTitle(entry: ActivityEntry): string {
       return `You changed a fact: ${entry.title}`;
     case 'file':
       return 'You read the new buyer file';
+    case 'firstDraft':
+      return entry.isWritten
+        ? 'The agent wrote the first draft'
+        : 'The agent could not write the first draft';
     case 'notice':
       return 'The buyer published this notice';
     case 'rules':
@@ -93,6 +99,7 @@ function readDetails(entry: ActivityEntry): ReactNode {
       );
     case 'rules':
       return <p className={styles.note}>{entry.titles.join(', ')}</p>;
+    case 'firstDraft':
     case 'sentence':
       return null;
   }

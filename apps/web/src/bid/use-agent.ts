@@ -7,6 +7,7 @@ import {
 import { type BidPromise, type Job, type JobFailure, jobSchema } from '@tender/contract';
 import { request } from '../api/request';
 import { visitQuery } from '../visitor/use-visit';
+import { isOpenJob } from './open-job';
 import { refreshBid } from './use-bid';
 
 export const failureMessages: Record<JobFailure, string> = {
@@ -16,10 +17,6 @@ export const failureMessages: Record<JobFailure, string> = {
   notConnected: 'The agent is not connected here. You can still edit the sentence.',
   tooLate: 'Something changed while the agent was writing. Ask again.',
 };
-
-export function isOpenJob(job: Job | null): job is Job {
-  return job !== null && job.state !== 'done' && job.state !== 'failed';
-}
 
 export function useAskAgent(): UseMutationResult<Job, Error, string> {
   const queryClient = useQueryClient();

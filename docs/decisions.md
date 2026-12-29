@@ -106,6 +106,18 @@ A visitor has 10 calls a day and the app has 40. Tries that fail count too. The 
 
 An answer can take a minute, so the page gets a job and asks for its state every second. A promise has at most one open job. The AI is called outside of a transaction. After the answer, the visitor is locked and everything that the AI saw is compared again. If something changed, the answer is thrown away.
 
+## The first draft is two questions
+
+The agent writes all answers of the first draft in one question, and a second question looks for words without proof in all of them. One question for each answer would need sixteen calls, and a visitor has ten a day. Every answer still gets its own checks and its own approval.
+
+## An empty answer already knows its rules
+
+The notice shows only the titles of the questions, so the demo has example questions. Each one comes with the rules behind it and the checks that code must run. So a changed rule or fact finds an answer that nobody wrote yet, and a person can write it when the agent cannot.
+
+## The demo goes back to the day of the first notice
+
+"Write first draft" starts the bid again at the notice of 10 December. The page does not show the change of 15 December before every answer is approved, and it says so. If the agent fails, "Try again" asks only for the answers that nobody approved.
+
 ## An old explanation is not shown
 
 A suggested sentence keeps the versions of the rules and facts behind it. If a fact changes, the sentence and its checks stay, because its places show the new values and code compares them. But the explanation of the AI can be wrong now, so the page hides it.
@@ -132,7 +144,7 @@ Buyers leave out many fields, and one tender can have many lots. So the reader a
 
 ## A new notice never moves a bid by itself
 
-The page shows the new notice and the bid is not ready. The bid moves only when its person says so, because the move can open promises again and removes suggested sentences.
+The page shows the new notice and the bid is not ready. The bid moves only when its person says so, because the move can open promises again and removes suggested sentences. After the move, the agent suggests the answers that it already knows. It asks Gemini for a new one only when a person clicks.
 
 ## A changed file blocks the bid until a person reads it
 

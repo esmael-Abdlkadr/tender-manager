@@ -1,23 +1,22 @@
 import { randomUUID } from 'node:crypto';
-import { demoFacts, demoPromises, demoTender } from '@tender/demo';
-import { type Sources, withCurrentVersions } from '@tender/engine';
-import { findAnswer } from '../ai/ai.queries.js';
-import type { AskAi } from '../ai/ai.service.js';
-import { insertFacts } from '../company/company.queries.js';
+import type { Fact } from '@tender/contract';
+import { demoFacts, type DemoPromise, demoPromises, demoTender } from '@tender/demo';
+import { type Sources, withCurrentVersions, type Wording } from '@tender/engine';
+import { insertFacts, listFacts } from '../company/company.queries.js';
 import type { Transaction } from '../db/database.js';
 import { readTenderAt, type TenderAtNotice } from '../tenders/tenders.queries.js';
 import type { VisitorId } from '../visitors/visitor-id.js';
-import { writeDraft } from '../writer/sentence-draft.js';
+import { useSavedAnswers } from '../writer/saved-answers.js';
 import {
   type BidStart,
   insertApprovals,
   insertBid,
   insertPromises,
   type SavedBid,
-  saveDrafts,
   type SavedPromise,
 } from './bids.queries.js';
-import { readSources, toBid } from './saved-bid.js';
+import type { Outline } from './outline.js';
+import { readSources } from './saved-bid.js';
 
 export async function insertDemoBid(
   tx: Transaction,
@@ -36,7 +35,7 @@ export async function insertDemoBid(
     visitorId,
     saved.promises.flatMap(({ approval }) => approval ?? []),
   );
-  await saveDrafts(tx, visitorId, await readSavedDrafts(tx, saved));
+  await useSavedAnswers(tx, visitorId, saved);
 }
 
 export function createDemoBid(
@@ -46,51 +45,64 @@ export function createDemoBid(
 ): SavedBid {
   const facts = [...demoFacts];
   const sources = readSources({ facts, ruleVersions: before.ruleVersions });
+  return createBid(start, after, facts, (promise) => {
+    const id = randomUUID();
+    const approval = { ...readWording(promise, sources), promiseId: id, version: 1 };
+    return { id, approval, outline: null };
+  });
+}
+
+export async function insertBlankBid(
+  tx: Transaction,
+  visitorId: VisitorId,
+  start: BidStart,
+): Promise<void> {
+  const first = await readTenderAt(tx, demoTender.firstNoticeId);
+  const { notice, promises } = createBlankBid(start, first, await listFacts(tx, visitorId));
+  await insertBid(tx, visitorId, start, notice.id);
+  await insertPromises(tx, visitorId, start.id, promises);
+}
+
+export function createBlankBid(start: BidStart, first: TenderAtNotice, facts: Fact[]): SavedBid {
+  const sources = readSources({ facts, ruleVersions: first.ruleVersions });
+  return createBid(start, first, facts, (promise) => ({
+    id: randomUUID(),
+    approval: null,
+    outline: readOutline(promise, sources),
+  }));
+}
+
+function createBid(
+  start: BidStart,
+  tender: TenderAtNotice,
+  facts: Fact[],
+  startPromise: (promise: DemoPromise) => Pick<SavedPromise, 'id' | 'approval' | 'outline'>,
+): SavedBid {
   return {
-    ...after,
+    ...tender,
     ...start,
-    latestNotice: after.notice,
+    latestNotice: tender.notice,
+    firstDraft: null,
     fileRules: [],
     fileCheck: null,
     buyerQuestion: null,
     facts,
-    promises: createPromises(sources),
-  };
-}
-
-export function findOpenPromises(saved: SavedBid): SavedPromise[] {
-  const { openPromises } = toBid(saved).readiness;
-  return saved.promises.filter(({ key }) => openPromises.includes(key));
-}
-
-function createPromises(sources: Sources): SavedPromise[] {
-  return demoPromises.map(({ answers, checks, id: key, sentence, title }) => {
-    const id = randomUUID();
-    const sourceVersions = Object.fromEntries(answers.map((sourceId) => [sourceId, 1]));
-    const wording = withCurrentVersions({ sentence, checks, sourceVersions }, sources);
-    return {
-      id,
-      key,
-      title,
-      approval: { ...wording, promiseId: id, version: 1 },
+    promises: demoPromises.map((promise) => ({
+      ...startPromise(promise),
+      key: promise.id,
+      title: promise.title,
       draft: null,
       job: null,
-    };
-  });
+    })),
+  };
 }
 
-async function readSavedDrafts(tx: Transaction, saved: SavedBid) {
-  const askSaved: AskAi = async (task, input) => {
-    const answer = await findAnswer(tx, task, input);
-    return answer ? { kind: 'answered', isSaved: true, ...answer } : { kind: 'notConnected' };
-  };
+function readOutline(promise: DemoPromise, sources: Sources): Outline {
+  const { checks, sourceVersions } = readWording({ ...promise, sentence: '' }, sources);
+  return { question: promise.question, checks, sourceVersions };
+}
 
-  const drafts = [];
-  for (const promise of findOpenPromises(saved)) {
-    const result = await writeDraft(askSaved, saved, promise);
-    if (result.kind === 'written') {
-      drafts.push(result.draft);
-    }
-  }
-  return drafts;
+function readWording({ answers, checks, sentence }: DemoPromise, sources: Sources): Wording {
+  const sourceVersions = Object.fromEntries(answers.map((sourceId) => [sourceId, 1]));
+  return withCurrentVersions({ sentence, checks, sourceVersions }, sources);
 }

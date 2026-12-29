@@ -1,8 +1,9 @@
-import { RotateCcw } from 'lucide-react';
+import { NotebookPen, RotateCcw } from 'lucide-react';
 import { Fragment, useState } from 'react';
-import { NavLink, Outlet, useLocation, useSearchParams } from 'react-router';
+import { NavLink, Outlet, useLocation, useNavigate, useSearchParams } from 'react-router';
 import { isSafe, readBuyerChange } from '../bid/buyer-change';
-import { useBid, useReplay } from '../bid/use-bid';
+import { isAtFirstDraft, isFirstDraftOpen } from '../bid/first-draft';
+import { useBid, useReplay, useWriteFirstDraft } from '../bid/use-bid';
 import { Button } from '../ui/button';
 import { SplitPage } from '../ui/split-page';
 import { AgentPanel } from './agent-panel';
@@ -13,8 +14,10 @@ import { WatchNote } from './watch-note';
 export function BidRoom() {
   const bid = useBid();
   const replay = useReplay();
-  const [replayCount, setReplayCount] = useState(0);
-  const [searchParams, setSearchParams] = useSearchParams();
+  const writeFirstDraft = useWriteFirstDraft();
+  const navigate = useNavigate();
+  const [startCount, setStartCount] = useState(0);
+  const [searchParams] = useSearchParams();
   const { search } = useLocation();
 
   const change = readBuyerChange(bid);
@@ -23,19 +26,40 @@ export function BidRoom() {
   const selected = chosen ?? nextOpen;
   const view: BidRoomView = { bid, change, selectedId: selected?.id };
 
-  function handleReplay() {
-    setSearchParams({});
-    setReplayCount(replayCount + 1);
-    replay.mutate();
+  const problem = replay.error ?? writeFirstDraft.error;
+  const isStarting = replay.isPending || writeFirstDraft.isPending;
+
+  function startWith(start: typeof replay) {
+    replay.reset();
+    writeFirstDraft.reset();
+    setStartCount(startCount + 1);
+    void navigate('/bid');
+    start.mutate();
   }
 
   return (
     <SplitPage
       action={
-        <Button disabled={replay.isPending} onClick={handleReplay}>
-          <RotateCcw aria-hidden size={15} />
-          Replay change
-        </Button>
+        <div className={styles.starts}>
+          <Button
+            disabled={isStarting}
+            onClick={() => {
+              startWith(writeFirstDraft);
+            }}
+          >
+            <NotebookPen aria-hidden size={15} />
+            Write first draft
+          </Button>
+          <Button
+            disabled={isStarting}
+            onClick={() => {
+              startWith(replay);
+            }}
+          >
+            <RotateCcw aria-hidden size={15} />
+            Replay change
+          </Button>
+        </div>
       }
       isSideOpen={chosen !== undefined}
       side={
@@ -43,29 +67,29 @@ export function BidRoom() {
           bid={bid}
           change={change}
           chosenId={chosen?.id}
-          key={replayCount}
+          key={startCount}
           nextOpen={nextOpen}
           promise={selected}
         />
       }
       title="Bid room"
     >
-      <WatchNote watch={bid.watch} />
-      {replay.isError && (
+      {!isFirstDraftOpen(bid) && <WatchNote watch={bid.watch} />}
+      {problem && (
         <p className={styles.error} role="alert">
-          {replay.error.message}
+          {problem.message}
         </p>
       )}
       <nav aria-label="Bid room" className={styles.tabs}>
         <NavLink end to={{ pathname: '/bid', search }}>
-          Impact map
+          {isAtFirstDraft(bid) ? 'First draft' : 'Impact map'}
         </NavLink>
         <NavLink to={{ pathname: '/bid/promises', search }}>
           Promises <span className={styles.count}>{bid.promises.length}</span>
         </NavLink>
         <NavLink to={{ pathname: '/bid/activity', search }}>Activity</NavLink>
       </nav>
-      <Fragment key={replayCount}>
+      <Fragment key={startCount}>
         <Outlet context={view} />
       </Fragment>
     </SplitPage>

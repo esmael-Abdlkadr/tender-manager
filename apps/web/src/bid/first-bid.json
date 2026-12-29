@@ -9,6 +9,7 @@
     "publishedAt": "2026-12-15T15:59:05.000Z",
     "closesAt": "2027-01-22T12:00:00.000Z"
   },
+  "firstDraft": null,
   "readiness": {
     "isReady": false,
     "openPromises": [
@@ -398,6 +399,7 @@
     {
       "id": "price",
       "title": "Our price is {price}",
+      "question": null,
       "status": {
         "kind": "checkAgain",
         "reasons": [
@@ -474,6 +476,7 @@
     {
       "id": "functions",
       "title": "Our software has all needed functions",
+      "question": null,
       "status": {
         "kind": "checkAgain",
         "reasons": [
@@ -512,6 +515,7 @@
     {
       "id": "finance",
       "title": "We pass the finance check",
+      "question": null,
       "status": {
         "kind": "checkAgain",
         "reasons": [
@@ -607,6 +611,7 @@
     {
       "id": "past-work",
       "title": "We did this work for a school group",
+      "question": null,
       "status": {
         "kind": "safe",
         "reasons": [
@@ -635,6 +640,7 @@
     {
       "id": "team",
       "title": "Our team of {team-size} supports you",
+      "question": null,
       "status": {
         "kind": "safe",
         "reasons": [
@@ -663,6 +669,7 @@
     {
       "id": "start",
       "title": "We start on {contract-start}",
+      "question": null,
       "status": {
         "kind": "safe",
         "reasons": [
@@ -700,6 +707,7 @@
     {
       "id": "insurance",
       "title": "We have the cyber insurance",
+      "question": null,
       "status": {
         "kind": "safe",
         "reasons": [
@@ -737,6 +745,7 @@
     {
       "id": "deadline",
       "title": "We send the bid on time",
+      "question": null,
       "status": {
         "kind": "safe",
         "reasons": [

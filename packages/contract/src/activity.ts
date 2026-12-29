@@ -27,6 +27,7 @@ const activityEntrySchema = z.discriminatedUnion('kind', [
     after: z.string(),
   }),
   entrySchema.extend({ kind: z.literal('sentence'), promise: z.string(), isWritten: z.boolean() }),
+  entrySchema.extend({ kind: z.literal('firstDraft'), isWritten: z.boolean() }),
   entrySchema.extend({ kind: z.literal('approval'), promise: z.string(), sentence: z.string() }),
   entrySchema.extend({ kind: z.literal('file'), note: z.string() }),
   entrySchema.extend({

@@ -6,7 +6,9 @@ import { useState } from 'react';
 import { Link } from 'react-router';
 import type { BidSources } from '../bid/bid-sources';
 import { SentenceText } from '../bid/sentence-text';
-import { failureMessages, isOpenJob, useAskAgent } from '../bid/use-agent';
+import { readHeading } from '../bid/first-draft';
+import { isOpenJob } from '../bid/open-job';
+import { failureMessages, useAskAgent } from '../bid/use-agent';
 import { useApprove } from '../bid/use-bid';
 import { Button } from '../ui/button';
 import { CopyButton } from '../ui/copy-button';
@@ -26,16 +28,27 @@ function runsAnotherWay({ checks }: Wording): boolean {
   return checks.some((check) => check.kind === 'comparison' && check.isExcused);
 }
 
+function placesOf({ sourceVersions }: Wording): string {
+  return Object.keys(sourceVersions)
+    .map((sourceId) => `{${sourceId}}`)
+    .join(' ');
+}
+
 export function SentenceReview({ job, now, promise, round, sources }: SentenceReviewProps) {
-  const [editedText, setEditedText] = useState<string | null>(null);
+  const suggested = promise.draft ?? promise.wording;
+  const isBlank = suggested.sentence === '';
+  const [editedText, setEditedText] = useState<string | null>(isBlank ? '' : null);
   const approve = useApprove();
   const askAgent = useAskAgent();
 
-  const suggested = promise.draft ?? promise.wording;
   const sentence =
     editedText === null
       ? suggested.sentence
-      : restorePlaces(editedText.trim(), suggested.sentence, sources);
+      : restorePlaces(
+          editedText.trim(),
+          isBlank ? placesOf(suggested) : suggested.sentence,
+          sources,
+        );
   const wording = reword(suggested, sentence, sources, now);
   const status = promiseStatus({ wording, isApproved: true }, sources, now);
   const hasLostExcuse =
@@ -73,7 +86,7 @@ export function SentenceReview({ job, now, promise, round, sources }: SentenceRe
   return (
     <section className={styles.details}>
       <header>
-        <h2>{toPlainText(promise.title, sources)}</h2>
+        <h2>{toPlainText(readHeading(promise), sources)}</h2>
         {explanation && <p className={styles.meaning}>{explanation}</p>}
       </header>
 
@@ -88,7 +101,7 @@ export function SentenceReview({ job, now, promise, round, sources }: SentenceRe
       ) : (
         <textarea
           aria-labelledby="sentence"
-          autoFocus
+          autoFocus={!isBlank}
           className={styles.editor}
           maxLength={2000}
           onChange={({ currentTarget }) => {
@@ -131,20 +144,22 @@ export function SentenceReview({ job, now, promise, round, sources }: SentenceRe
           <Button disabled={!canApprove || isBusy} kind="main" onClick={handleApprove}>
             {approve.isPending ? 'Saving' : 'Approve'}
           </Button>
-          {editedText === null && (
+          {(isBlank || editedText === null) && (
             <Button disabled={isBusy} onClick={handleAskAgent}>
-              {isWriting ? 'Writing' : 'Write a new one'}
+              {isWriting ? 'Writing' : isBlank ? 'Let the agent write it' : 'Write a new one'}
             </Button>
           )}
-          <Button
-            disabled={isBusy}
-            onClick={() => {
-              setEditedText(editedText === null ? plainText : null);
-            }}
-          >
-            {editedText === null && <Pencil aria-hidden size={14} />}
-            {editedText === null ? 'Edit' : 'Cancel'}
-          </Button>
+          {!isBlank && (
+            <Button
+              disabled={isBusy}
+              onClick={() => {
+                setEditedText(editedText === null ? plainText : null);
+              }}
+            >
+              {editedText === null && <Pencil aria-hidden size={14} />}
+              {editedText === null ? 'Edit' : 'Cancel'}
+            </Button>
+          )}
         </div>
       </div>
     </section>

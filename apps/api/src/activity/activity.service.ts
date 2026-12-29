@@ -45,6 +45,7 @@ export class ActivityService {
       readNoticeEntry(saved),
       ...readFileEntry(saved),
       ...readRulesEntries(saved),
+      ...readFirstDraftEntry(saved),
       ...facts.flatMap((fact) => readFactEntry(fact, facts)),
       ...approvals.map((approval): ActivityEntry => {
         const sources = sourcesAt(saved, facts, approval.sourceVersions);
@@ -111,6 +112,19 @@ function readRulesEntries({ fileRules }: SavedBid): ActivityEntry[] {
         ]
       : [],
   );
+}
+
+function readFirstDraftEntry({ firstDraft }: SavedBid): ActivityEntry[] {
+  return firstDraft?.state === 'done' || firstDraft?.state === 'failed'
+    ? [
+        {
+          kind: 'firstDraft',
+          id: firstDraft.id,
+          at: firstDraft.touchedAt.toISOString(),
+          isWritten: firstDraft.state === 'done',
+        },
+      ]
+    : [];
 }
 
 function readFactEntry(fact: FactVersionRow, facts: readonly FactVersionRow[]): ActivityEntry[] {

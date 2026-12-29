@@ -8,5 +8,8 @@ export const jobSchema = z.object({
   failure: z.enum([...aiFailureSchema.options, 'tooLate']).nullable(),
 });
 
+export const firstDraftSchema = jobSchema.omit({ id: true });
+
 export type Job = z.infer<typeof jobSchema>;
+export type FirstDraft = z.infer<typeof firstDraftSchema>;
 export type JobFailure = NonNullable<Job['failure']>;

@@ -97,6 +97,10 @@ export class TestVisitor {
     return this.request(`bids/${this.bidId}/promises/${promiseId}/draft`, { method: 'POST' });
   }
 
+  writeFirstDraft(): Promise<Response> {
+    return this.request(`bids/${this.bidId}/first-draft`, { method: 'POST' });
+  }
+
   async readJob(jobId: string): Promise<Job> {
     return jobSchema.parse(await (await this.request(`jobs/${jobId}`)).json());
   }

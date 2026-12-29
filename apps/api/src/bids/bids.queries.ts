@@ -4,6 +4,7 @@ import { and, asc, desc, eq, inArray } from 'drizzle-orm';
 import { listFacts } from '../company/company.queries.js';
 import type { Transaction } from '../db/database.js';
 import { approval, bid, bidPromise, draft, fileCheck, job } from '../db/schema.js';
+import { findFirstDraft, type SavedFirstDraft } from '../first-draft/first-draft.queries.js';
 import { type FileRuleRow, listFileRules } from '../file-rules/file-rules.queries.js';
 import { withFileRules } from '../file-rules/with-file-rules.js';
 import {
@@ -14,6 +15,7 @@ import {
 } from '../tenders/tenders.queries.js';
 import { findBuyerQuestion, type SavedQuestion } from '../emails/emails.queries.js';
 import type { VisitorId } from '../visitors/visitor-id.js';
+import type { Outline } from './outline.js';
 
 export type PromiseApproval = Wording & { promiseId: string; version: number };
 export type PromiseDraft = Wording & {
@@ -29,6 +31,7 @@ export type SavedPromise = {
   id: string;
   key: string;
   title: string;
+  outline: Outline | null;
   approval: PromiseApproval | null;
   draft: PromiseDraft | null;
   job: Job | null;
@@ -42,6 +45,7 @@ export type SavedBid = TenderAtNotice & {
   id: string;
   round: number;
   latestNotice: LatestNotice;
+  firstDraft: SavedFirstDraft | null;
   fileRules: FileRuleRow[];
   fileCheck: SavedFileCheck | null;
   buyerQuestion: SavedQuestion | null;
@@ -70,6 +74,7 @@ export async function readBid(
     ruleVersions: withFileRules(current.ruleVersions, fileRules),
     fileRules,
     latestNotice: await findLatestNotice(tx, current.tender.id),
+    firstDraft: await findFirstDraft(tx, visitorId, bidId),
     fileCheck: await findFileCheck(tx, visitorId, bidId, row.noticeId),
     buyerQuestion: await findBuyerQuestion(tx, visitorId, { bidId, noticeId: row.noticeId }),
     facts: await listFacts(tx, visitorId),
@@ -148,7 +153,7 @@ export async function insertPromises(
   tx: Transaction,
   visitorId: VisitorId,
   bidId: string,
-  promises: readonly { id: string; key: string; title: string }[],
+  promises: readonly Pick<SavedPromise, 'id' | 'key' | 'title' | 'outline'>[],
   firstPosition = 0,
 ): Promise<void> {
   await tx.insert(bidPromise).values(
@@ -239,6 +244,7 @@ async function listPromises(
     id: row.bid_promise.id,
     key: row.bid_promise.key,
     title: row.bid_promise.title,
+    outline: row.bid_promise.outline,
     approval: row.latest_approval,
     draft: row.draft,
     job: isNewer(row.latest_job, row.latest_approval) ? row.latest_job : null,

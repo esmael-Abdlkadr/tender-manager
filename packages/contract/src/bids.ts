@@ -9,7 +9,7 @@ import type {
   Wording,
 } from '@tender/engine';
 import { z } from 'zod';
-import { jobSchema } from './jobs.js';
+import { firstDraftSchema, jobSchema } from './jobs.js';
 
 const instantSchema = z.iso.datetime({ offset: true });
 const versionSchema = z.int().positive();
@@ -95,6 +95,7 @@ export const ruleSchema = sourceSchema.extend({
 export const promiseSchema = z.object({
   id: z.string(),
   title: z.string(),
+  question: z.string().nullable(),
   status: promiseStatusSchema,
   approvalVersion: z.int().nonnegative(),
   wording: wordingSchema,
@@ -122,6 +123,7 @@ export const bidSchema = z.object({
   title: z.string(),
   buyer: z.string(),
   notice: noticeSchema.extend({ closesAt: instantSchema }),
+  firstDraft: firstDraftSchema.nullable(),
   readiness: z.object({
     isReady: z.boolean(),
     openPromises: z.array(z.string()).readonly(),

@@ -8,6 +8,10 @@ export type UnprovenInput = {
   buyerAccepts: readonly string[];
 };
 
+export const proofRules = `- A fact proves a part if the part repeats it or follows from it with simple logic.
+- The passed checks prove that the company meets these limits, all of them together, and the buyer's check that they belong to.
+- The name or the version of a list does not prove what is in the list.`;
+
 const answerSchema = z.object({ unproven: z.array(z.string().min(1)) });
 
 export type UnprovenAnswer = z.infer<typeof answerSchema>;
@@ -26,9 +30,7 @@ The input is JSON. "sentence" is the text for the buyer. "facts" are all facts t
 
 Return in "unproven" each part of the sentence that says or promises something that no fact proves. Copy the words exactly from the sentence, and only the words that matter, at most 10 words for each part.
 
-- A fact proves a part if the part repeats it or follows from it with simple logic.
-- The passed checks prove that the company meets these limits, all of them together, and the buyer's check that they belong to.
-- The name or the version of a list does not prove what is in the list.
+${proofRules}
 - A part that follows "buyerAccepts" is fine, for example a promise to have something later.
 - Polite words without a promise are fine.
 - If everything has a fact, return an empty list.

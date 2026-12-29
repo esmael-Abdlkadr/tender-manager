@@ -44,6 +44,8 @@ Nothing marks a promise as broken. The new version of the rule is enough, becaus
 - `apps/api/src/jobs/jobs.service.ts`: a job, so the page can show the progress. A job that stopped in the middle is taken again.
 - `apps/api/src/writer/writer.service.ts`: reads the bid, asks the AI outside of a transaction, then compares everything the AI saw. If something changed, the answer is thrown away.
 - `apps/api/src/writer/write-sentence.ts` and `find-unproven.ts`: the two questions, "write it" and "which words have no proof?".
+- `apps/api/src/first-draft/draft-answers.ts`: the first draft asks the same two questions for all answers at once.
+- `apps/api/src/first-draft/first-draft.service.ts`: starts the bid again at the first notice and saves the answers, if no fact changed while the AI was writing.
 
 ## 5. What does an approval do?
 
@@ -66,6 +68,7 @@ Nothing marks a promise as broken. The new version of the rule is enough, becaus
 
 - `apps/web/src/app/app.tsx`: the pages.
 - `apps/web/src/bid/use-bid.ts`: reads the bid and sends every change. After each change the page asks for the bid again.
+- `apps/web/src/bid-room/first-draft.tsx`: the questions and the first answers.
 - `apps/web/src/bid-room/impact-map.tsx`: the map from the changed rule to the promise.
 - `apps/web/src/bid-room/sentence-review.tsx`: read, edit and approve. While a person types, the page calls `promiseStatus` itself.
 - `apps/web/src/try-to-break/`: the sliders. They use only `packages/engine`, so they also work when the server does not answer.

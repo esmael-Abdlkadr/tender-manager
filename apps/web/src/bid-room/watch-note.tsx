@@ -1,11 +1,13 @@
 import type { Bid } from '@tender/contract';
 import { formatAgo, formatDay } from '@tender/text';
+import { useNavigate } from 'react-router';
 import { useTakeNotice } from '../bid/use-bid';
 import { Button } from '../ui/button';
 import styles from './watch-note.module.css';
 
 export function WatchNote({ watch }: { watch: Bid['watch'] }) {
   const takeNotice = useTakeNotice();
+  const navigate = useNavigate();
   const { checkedAt, newerNotice } = watch;
 
   if (!newerNotice) {
@@ -38,6 +40,7 @@ export function WatchNote({ watch }: { watch: Bid['watch'] }) {
             disabled={takeNotice.isPending}
             kind="main"
             onClick={() => {
+              void navigate('/bid');
               takeNotice.mutate(id);
             }}
           >

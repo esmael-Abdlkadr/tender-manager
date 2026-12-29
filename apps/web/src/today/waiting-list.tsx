@@ -4,6 +4,7 @@ import { ChevronRight, FilePlus2, FileText, Megaphone } from 'lucide-react';
 import { Link } from 'react-router';
 import { readSources } from '../bid/bid-sources';
 import { isSafe } from '../bid/buyer-change';
+import { readAnswerStatus, readHeading } from '../bid/first-draft';
 import { PromiseIcon } from '../bid-room/promise-icon';
 import { StatusLabel } from '../ui/status-label';
 import styles from './waiting-list.module.css';
@@ -30,12 +31,12 @@ export function WaitingList({ bid }: { bid: Bid }) {
             </Link>
           </li>
         )}
-        {openPromises.map(({ id, status, title }) => (
-          <li key={id}>
-            <Link to={`/bid?promise=${id}`}>
-              <PromiseIcon promiseId={id} />
-              <span className={styles.title}>{toPlainText(title, sources)}</span>
-              <StatusLabel kind={status.kind} />
+        {openPromises.map((promise) => (
+          <li key={promise.id}>
+            <Link to={`/bid?promise=${promise.id}`}>
+              <PromiseIcon promiseId={promise.id} />
+              <span className={styles.title}>{toPlainText(readHeading(promise), sources)}</span>
+              <StatusLabel kind={readAnswerStatus(promise)} />
               <ChevronRight aria-hidden className={styles.arrow} size={16} />
             </Link>
           </li>

@@ -15,6 +15,7 @@ import { insertBidEmail, insertBuyerQuestion } from '../emails/emails.queries.js
 import { EmailsService } from '../emails/emails.service.js';
 import type { VisitorId } from '../visitors/visitor-id.js';
 import { lockVisitor } from '../visitors/visitors.queries.js';
+import { useSavedAnswers } from '../writer/saved-answers.js';
 import { decideApproval, decideFirstAnswer } from './approval.js';
 import { alertAboutRules } from './bid-alert.js';
 import {
@@ -27,7 +28,7 @@ import {
   readBid,
 } from './bids.queries.js';
 import { insertDemoBid } from './demo-bid.js';
-import { readRules, toBid, writeQuestion } from './saved-bid.js';
+import { isFirstDraftOpen, readRules, toBid, writeQuestion } from './saved-bid.js';
 import { type WordFile, writeWordFile } from './word-file.js';
 
 export type ApproveResult =
@@ -91,10 +92,15 @@ export class BidsService {
         return 'notFound';
       }
       const { latestNotice, notice } = saved;
-      if (latestNotice.id !== noticeId || latestNotice.id === notice.id) {
+      const isNews = latestNotice.id === noticeId && latestNotice.id !== notice.id;
+      if (!isNews || isFirstDraftOpen(saved)) {
         return 'tooLate';
       }
       await moveBid(tx, visitorId, bidId, noticeId);
+      const moved = await readBid(tx, visitorId, bidId);
+      if (moved) {
+        await useSavedAnswers(tx, visitorId, moved);
+      }
       await this.saveAlert(tx, visitorId, bidId, toBid(saved));
       return 'saved';
     });
@@ -190,7 +196,7 @@ export class BidsService {
         return decision;
       }
       const id = randomUUID();
-      const promise = { id, key: ruleId, title: rule.title };
+      const promise = { id, key: ruleId, title: rule.title, outline: null };
       await insertPromises(tx, visitorId, bidId, [promise], saved.promises.length);
       await insertApprovals(tx, visitorId, [
         { ...decision.wording, promiseId: id, version: decision.version },

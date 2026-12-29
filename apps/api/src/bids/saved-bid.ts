@@ -12,16 +12,16 @@ import {
 import { type EmailText, writeBuyerQuestion } from '@tender/text';
 import { messageSectionId, noticeUrl, questionDaySectionId } from '../tenders/notice-reader.js';
 import type { LatestNotice, TenderAtNotice } from '../tenders/tenders.queries.js';
-import type { PromiseApproval, PromiseDraft, SavedBid, SavedPromise } from './bids.queries.js';
+import type { SavedBid, SavedPromise } from './bids.queries.js';
 
 export function toBid(saved: SavedBid): Bid {
-  const { id, round, tender, notice, facts } = saved;
+  const { id, round, tender, notice, facts, firstDraft } = saved;
   const sources = readSources(saved);
   const rules = readRules(saved);
   const promises = saved.promises.map((promise) =>
     checkPromise(promise, sources, notice.publishedAt),
   );
-  const newerNotice = findNewerNotice(saved);
+  const newerNotice = isFirstDraftOpen(saved) ? null : findNewerNotice(saved);
   const fileNews = readFileNews(saved);
 
   return {
@@ -35,6 +35,7 @@ export function toBid(saved: SavedBid): Bid {
       publishedAt: notice.publishedAt.toISOString(),
       closesAt: notice.closesAt.toISOString(),
     },
+    firstDraft: firstDraft && { state: firstDraft.state, failure: firstDraft.failure },
     readiness: bidReadiness({
       promises,
       ruleIds: rules.map((rule) => rule.id),
@@ -134,12 +135,12 @@ export function readSources({
   return new Map([...rules, ...facts].map((source): [string, Source] => [source.id, source]));
 }
 
-export function currentWording({
-  approval,
-  draft,
-  key,
-}: SavedPromise): PromiseApproval | PromiseDraft {
-  const wording = approval ?? draft;
+export function isFirstDraftOpen({ promises }: SavedBid): boolean {
+  return promises.some(({ approval }) => approval === null);
+}
+
+export function currentWording({ approval, draft, key, outline }: SavedPromise): Wording {
+  const wording = approval ?? draft ?? (outline && { ...outline, sentence: '' });
   if (!wording) {
     throw new Error(`The promise ${key} has no sentence`);
   }
@@ -147,12 +148,13 @@ export function currentWording({
 }
 
 function checkPromise(promise: SavedPromise, sources: Sources, now: Date): BidPromise {
-  const { key, title, approval, draft, job } = promise;
+  const { key, title, approval, draft, job, outline } = promise;
   const wording = onlyWording(currentWording(promise));
 
   return {
     id: key,
     title,
+    question: outline?.question ?? null,
     status: promiseStatus({ wording, isApproved: approval !== null }, sources, now),
     approvalVersion: approval?.version ?? 0,
     wording,

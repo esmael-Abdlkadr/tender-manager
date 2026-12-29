@@ -1,15 +1,17 @@
-import type { Bid, BidPromise } from '@tender/contract';
+import type { Bid, BidPromise, FirstDraft, Job } from '@tender/contract';
 import { toPlainText } from '@tender/text';
 import { ArrowLeft, ArrowRight } from 'lucide-react';
 import { useEffect, useRef } from 'react';
 import { Link } from 'react-router';
 import { readSources } from '../bid/bid-sources';
 import { type BuyerChange, isSafe } from '../bid/buyer-change';
-import { isOpenJob, useJob } from '../bid/use-agent';
+import { isAtFirstDraft, readHeading } from '../bid/first-draft';
+import { isOpenJob } from '../bid/open-job';
+import { useJob } from '../bid/use-agent';
 import glassRing from '../ui/glass-ring.webp';
 import styles from './agent-panel.module.css';
-import { AgentSteps } from './agent-steps';
-import { readReviewSteps, readWritingSteps } from './read-steps';
+import { type AgentStep, AgentSteps } from './agent-steps';
+import { readFirstDraftSteps, readReviewSteps, readWritingSteps } from './read-steps';
 import { SafePromise } from './safe-promise';
 import { SentenceReview } from './sentence-review';
 
@@ -25,7 +27,9 @@ export function AgentPanel({ bid, change, chosenId, nextOpen, promise }: AgentPa
   const sources = readSources(bid);
   const panel = useRef<HTMLElement>(null);
   const job = useJob(promise);
-  const isWriting = isOpenJob(job);
+  const firstDraft = isAtFirstDraft(bid) ? bid.firstDraft : null;
+  const isDrafting = isOpenJob(firstDraft);
+  const isWriting = isDrafting || isOpenJob(job);
   const now = new Date(bid.notice.publishedAt);
 
   useEffect(() => {
@@ -43,44 +47,70 @@ export function AgentPanel({ bid, change, chosenId, nextOpen, promise }: AgentPa
       <header className={styles.agent}>
         <img alt="" className={styles.picture} height={720} src={glassRing} width={960} />
         <h2>Bid agent</h2>
-        <p role="status">{isWriting ? 'Writing a new sentence' : 'Review complete'}</p>
+        <p role="status">{describeWork(firstDraft, job)}</p>
       </header>
       <AgentSteps
         key={isWriting ? 'writing' : 'review'}
-        steps={isWriting ? readWritingSteps(job) : readReviewSteps(bid, change)}
+        steps={readSteps(bid, change, firstDraft, job)}
       />
 
-      <div className={styles.answer}>
-        {!promise && (
-          <section>
-            <h2>Every promise is safe</h2>
-            <NextStep readiness={bid.readiness} />
-          </section>
-        )}
-        {promise && !isSafe(promise) && (
-          <SentenceReview
-            job={job}
-            key={`${promise.id}-${promise.approvalVersion}-${promise.draft?.answeredAt ?? ''}`}
-            now={now}
-            promise={promise}
-            round={bid.round}
-            sources={sources}
-          />
-        )}
-        {promise && isSafe(promise) && (
-          <>
-            <SafePromise now={now} promise={promise} sources={sources} />
-            {nextOpen && (
-              <Link className={styles.next} preventScrollReset to={`?promise=${nextOpen.id}`}>
-                Next: {toPlainText(nextOpen.title, sources)}
-                <ArrowRight aria-hidden size={15} />
-              </Link>
-            )}
-          </>
-        )}
-      </div>
+      {!isDrafting && (
+        <div className={styles.answer}>
+          {!promise && (
+            <section>
+              <h2>Every promise is safe</h2>
+              <NextStep readiness={bid.readiness} />
+            </section>
+          )}
+          {promise && !isSafe(promise) && (
+            <SentenceReview
+              job={job}
+              key={`${promise.id}-${promise.approvalVersion}-${promise.draft?.answeredAt ?? ''}`}
+              now={now}
+              promise={promise}
+              round={bid.round}
+              sources={sources}
+            />
+          )}
+          {promise && isSafe(promise) && (
+            <>
+              <SafePromise now={now} promise={promise} sources={sources} />
+              {nextOpen && (
+                <Link className={styles.next} preventScrollReset to={`?promise=${nextOpen.id}`}>
+                  Next: {toPlainText(readHeading(nextOpen), sources)}
+                  <ArrowRight aria-hidden size={15} />
+                </Link>
+              )}
+            </>
+          )}
+        </div>
+      )}
     </aside>
   );
+}
+
+function describeWork(firstDraft: FirstDraft | null, job: Job | null): string {
+  if (isOpenJob(job)) {
+    return 'Writing a new sentence';
+  }
+  if (firstDraft?.state === 'failed') {
+    return 'The first draft is not written';
+  }
+  return isOpenJob(firstDraft) ? 'Writing the first draft' : 'Review complete';
+}
+
+function readSteps(
+  bid: Bid,
+  change: BuyerChange,
+  firstDraft: FirstDraft | null,
+  job: Job | null,
+): AgentStep[] {
+  if (isOpenJob(job)) {
+    return readWritingSteps(job);
+  }
+  return firstDraft
+    ? readFirstDraftSteps(firstDraft.state, bid.readiness)
+    : readReviewSteps(bid, change);
 }
 
 function NextStep({ readiness }: Pick<Bid, 'readiness'>) {

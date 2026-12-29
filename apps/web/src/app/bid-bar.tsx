@@ -1,12 +1,14 @@
 import type { Bid } from '@tender/contract';
 import { formatCount, formatDateTime } from '@tender/text';
 import { Clock, Download, Folder } from 'lucide-react';
+import { isFirstDraftOpen } from '../bid/first-draft';
 import { useBid } from '../bid/use-bid';
 import { ButtonLink } from '../ui/button-link';
 import styles from './bid-bar.module.css';
 
 export function BidBar() {
-  const { buyer, id, notice, readiness, title } = useBid();
+  const bid = useBid();
+  const { buyer, id, notice, readiness, title } = bid;
 
   return (
     <div className={styles.bar}>
@@ -21,7 +23,7 @@ export function BidBar() {
         Closes {formatDateTime(notice.closesAt)}
       </p>
       <p aria-live="polite" className={styles.readiness} data-is-ready={readiness.isReady}>
-        {describeReadiness(readiness)}
+        {describeReadiness(bid)}
       </p>
       {readiness.isReady && (
         <div className={styles.download}>
@@ -35,13 +37,16 @@ export function BidBar() {
   );
 }
 
-function describeReadiness(readiness: Bid['readiness']): string {
-  const { hasNewerNotice, hasUnreadFile, isReady, openPromises, unansweredRules } = readiness;
+function describeReadiness(bid: Bid): string {
+  const { hasNewerNotice, hasUnreadFile, isReady, openPromises, unansweredRules } = bid.readiness;
   if (isReady) {
     return 'Ready to send';
   }
   if (hasNewerNotice) {
     return 'Not ready: new notice from the buyer';
+  }
+  if (isFirstDraftOpen(bid)) {
+    return `Not ready: ${formatCount(openPromises.length, 'answer')} to approve`;
   }
   if (openPromises.length > 0) {
     return `Not ready: ${formatCount(openPromises.length, 'promise')} to check`;
