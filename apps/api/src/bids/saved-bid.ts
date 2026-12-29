@@ -9,7 +9,8 @@ import {
   type Sources,
   type Wording,
 } from '@tender/engine';
-import { messageSectionId, noticeUrl } from '../tenders/notice-reader.js';
+import { type EmailText, writeBuyerQuestion } from '@tender/text';
+import { messageSectionId, noticeUrl, questionDaySectionId } from '../tenders/notice-reader.js';
 import type { LatestNotice, TenderAtNotice } from '../tenders/tenders.queries.js';
 import type { PromiseApproval, PromiseDraft, SavedBid, SavedPromise } from './bids.queries.js';
 
@@ -42,6 +43,7 @@ export function toBid(saved: SavedBid): Bid {
     }),
     watch: { checkedAt: tender.checkedAt?.toISOString() ?? null, newerNotice },
     fileNews,
+    buyerQuestion: fileNews && readBuyerQuestion(saved, fileNews.quotes),
     unexplainedChanges: findUnexplainedChanges(saved),
     rules,
     facts,
@@ -78,6 +80,31 @@ function readFileNews({ fileCheck, notice }: SavedBid): Bid['fileNews'] {
           checkedAt: fileCheck.checkedAt.toISOString(),
         },
       };
+}
+
+export function writeQuestion(
+  { notice, tender }: SavedBid,
+  fileNews: readonly string[],
+): EmailText {
+  return writeBuyerQuestion({
+    tender: tender.title,
+    noticeId: notice.id,
+    closesAt: notice.closesAt.toISOString(),
+    fileNews: fileNews[0] ?? '',
+  });
+}
+
+function readBuyerQuestion(
+  saved: SavedBid,
+  fileNews: readonly string[],
+): NonNullable<Bid['buyerQuestion']> {
+  const { buyerQuestion, notice } = saved;
+  const lastDay = notice.sections.find(({ id }) => id === questionDaySectionId);
+  return {
+    text: buyerQuestion?.text ?? writeQuestion(saved, fileNews).body,
+    lastDay: lastDay ? new Date(lastDay.text).toISOString() : null,
+    askedAt: buyerQuestion?.askedAt.toISOString() ?? null,
+  };
 }
 
 export function readSources({

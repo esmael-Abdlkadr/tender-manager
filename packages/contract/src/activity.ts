@@ -10,6 +10,8 @@ export const emailStateSchema = z.enum([
   'notConnected',
 ]);
 
+export const emailRecipientSchema = z.enum(['team', 'buyer']);
+
 const entrySchema = z.object({ id: z.string(), at: z.iso.datetime({ offset: true }) });
 
 const activityEntrySchema = z.discriminatedUnion('kind', [
@@ -29,6 +31,7 @@ const activityEntrySchema = z.discriminatedUnion('kind', [
   entrySchema.extend({ kind: z.literal('file'), note: z.string() }),
   entrySchema.extend({
     kind: z.literal('email'),
+    recipient: emailRecipientSchema,
     subject: z.string(),
     body: z.string(),
     state: emailStateSchema,
@@ -37,5 +40,6 @@ const activityEntrySchema = z.discriminatedUnion('kind', [
 
 export const activitySchema = z.array(activityEntrySchema);
 
+export type EmailRecipient = z.infer<typeof emailRecipientSchema>;
 export type EmailState = z.infer<typeof emailStateSchema>;
 export type ActivityEntry = z.infer<typeof activityEntrySchema>;

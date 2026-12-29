@@ -67,7 +67,7 @@ export function writeBidAlert(alert: BidAlert): EmailText {
           return `${toPlainText(title, sources)}. ${status.kind === 'broken' ? 'Broken: ' : ''}${reasons}`;
         }),
       ),
-      `Still safe: ${formatCount(safeCount, 'other promise')}. Nothing was sent to the buyer.`,
+      `Still safe: ${formatCount(safeCount, 'other promise')}. The buyer does not know about this.`,
       `Open the bid: ${bidUrl}`,
     ]),
   };

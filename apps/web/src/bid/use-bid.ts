@@ -12,6 +12,7 @@ import {
   bidSchema,
   type FileCheck,
   type NoticeChoice,
+  type QuestionToBuyer,
 } from '@tender/contract';
 import { request, send, sendJson } from '../api/request';
 import { useVisit, visitQuery } from '../visitor/use-visit';
@@ -83,6 +84,18 @@ export function useCheckFile() {
     mutationFn: async (check: FileCheck) => {
       const { bidId } = await queryClient.query(visitQuery);
       await sendJson('POST', `bids/${bidId}/file-check`, check);
+    },
+    onSettled: () => refreshBid(queryClient),
+  });
+}
+
+export function useAskBuyer() {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: async (question: QuestionToBuyer) => {
+      const { bidId } = await queryClient.query(visitQuery);
+      await sendJson('POST', `bids/${bidId}/question`, question);
     },
     onSettled: () => refreshBid(queryClient),
   });

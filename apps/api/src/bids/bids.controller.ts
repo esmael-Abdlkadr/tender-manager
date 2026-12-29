@@ -22,6 +22,8 @@ import {
   fileCheckSchema,
   type NoticeChoice,
   noticeChoiceSchema,
+  type QuestionToBuyer,
+  questionToBuyerSchema,
 } from '@tender/contract';
 import type { Response } from 'express';
 import type { VisitorId } from '../visitors/visitor-id.js';
@@ -92,6 +94,16 @@ export class BidsController {
     @Body({ schema: fileCheckSchema }) check: FileCheck,
   ): Promise<void> {
     assertSaved(await this.bids.checkFile(visitorId, bidId, check));
+  }
+
+  @Post(':id/question')
+  @HttpCode(HttpStatus.ACCEPTED)
+  async askBuyer(
+    @CurrentVisitorId() visitorId: VisitorId,
+    @Param('id', ParseUUIDPipe) bidId: string,
+    @Body({ schema: questionToBuyerSchema }) question: QuestionToBuyer,
+  ): Promise<void> {
+    assertSaved(await this.bids.askBuyer(visitorId, bidId, question));
   }
 
   @Post(':id/promises/:promiseId/approve')

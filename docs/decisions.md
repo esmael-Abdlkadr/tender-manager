@@ -173,3 +173,7 @@ The found tenders are the same for everyone. The goal and the facts belong to on
 ## One email a day about new tenders
 
 The scout and the guard share a limit of emails. So new tenders come in one email a day, and there is always room for a change that breaks a bid.
+
+## A question to the buyer needs a person
+
+The agent writes the question when the buyer changes a file that the agent cannot see. Nothing goes out before a person approves the words, one time for each notice, and not after the buyer's last day for questions. The address is a server setting, so no text from a tender or a visitor can choose where an email goes. In the demo it is our own test inbox.

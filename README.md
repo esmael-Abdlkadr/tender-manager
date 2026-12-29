@@ -11,7 +11,7 @@ A timer calls the API every 30 minutes. Then the agent:
 3. reads the tender of our bid again, and finds which promises a change breaks
 4. writes an email to the team when there is something to do
 
-A person approves every sentence. The AI finds and writes, plain code compares and decides. The reasons are in [docs/decisions.md](docs/decisions.md).
+A person approves every sentence and every question to the buyer. The AI finds and writes, plain code compares and decides. The reasons are in [docs/decisions.md](docs/decisions.md).
 
 Outside services: the Find a Tender API, the Gemini API and the Gmail API, all on free plans.
 

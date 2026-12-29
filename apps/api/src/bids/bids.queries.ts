@@ -10,6 +10,7 @@ import {
   readTenderAt,
   type TenderAtNotice,
 } from '../tenders/tenders.queries.js';
+import { findBuyerQuestion, type SavedQuestion } from '../emails/emails.queries.js';
 import type { VisitorId } from '../visitors/visitor-id.js';
 
 export type PromiseApproval = Wording & { promiseId: string; version: number };
@@ -40,6 +41,7 @@ export type SavedBid = TenderAtNotice & {
   round: number;
   latestNotice: LatestNotice;
   fileCheck: SavedFileCheck | null;
+  buyerQuestion: SavedQuestion | null;
   facts: Fact[];
   promises: SavedPromise[];
 };
@@ -63,6 +65,7 @@ export async function readBid(
     round: row.round,
     latestNotice: await findLatestNotice(tx, current.tender.id),
     fileCheck: await findFileCheck(tx, visitorId, bidId, row.noticeId),
+    buyerQuestion: await findBuyerQuestion(tx, visitorId, { bidId, noticeId: row.noticeId }),
     facts: await listFacts(tx, visitorId),
     promises: await listPromises(tx, visitorId, bidId),
   };

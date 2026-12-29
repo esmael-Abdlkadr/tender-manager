@@ -89,6 +89,10 @@ export class TestVisitor {
     return this.sendJson('POST', `bids/${id}/file-check`, { noticeId: notice.id, note });
   }
 
+  askBuyer({ id, notice }: Bid, text: string): Promise<Response> {
+    return this.sendJson('POST', `bids/${id}/question`, { noticeId: notice.id, text });
+  }
+
   askAgent(promiseId: string): Promise<Response> {
     return this.request(`bids/${this.bidId}/promises/${promiseId}/draft`, { method: 'POST' });
   }

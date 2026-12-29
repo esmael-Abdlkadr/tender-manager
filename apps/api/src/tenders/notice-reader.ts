@@ -3,6 +3,7 @@ import { z } from 'zod';
 import { textSchema } from './text-schema.js';
 
 export const messageSectionId = 'message';
+export const questionDaySectionId = 'question-day';
 
 const instantSchema = z.iso.datetime({ offset: true });
 
@@ -117,7 +118,11 @@ function readSections(tender: Tender): Section[] {
       title: 'Last day to ask to take part',
       text: tender.expressionOfInterestDeadline ?? '',
     },
-    { id: 'question-day', title: 'Last day for questions', text: enquiryPeriod?.endDate ?? '' },
+    {
+      id: questionDaySectionId,
+      title: 'Last day for questions',
+      text: enquiryPeriod?.endDate ?? '',
+    },
     { id: 'how-to-send', title: 'How to send the bid', text: tender.submissionMethodDetails },
     {
       id: 'procedure',

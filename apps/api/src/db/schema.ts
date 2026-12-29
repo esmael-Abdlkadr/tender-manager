@@ -1,4 +1,4 @@
-import type { EmailState, Job, Passage, Quote } from '@tender/contract';
+import type { EmailRecipient, EmailState, Job, Passage, Quote } from '@tender/contract';
 import type { Check, Section, SourceVersions, Value } from '@tender/engine';
 import type { StrictRule } from '../scout/read-rules.js';
 import { type SQL, sql } from 'drizzle-orm';
@@ -302,6 +302,7 @@ export const email = pgTable(
     visitorId: uuid().references(() => visitor.id, { onDelete: 'cascade' }),
     bidId: uuid().references(() => bid.id, { onDelete: 'cascade' }),
     topic: text().unique(),
+    recipient: text().$type<EmailRecipient>().notNull().default('team'),
     subject: text().notNull(),
     body: text().notNull(),
     state: text().$type<EmailState>().notNull().default('waiting'),

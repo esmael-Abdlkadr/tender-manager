@@ -48,7 +48,9 @@ function readTitle(entry: ActivityEntry): string {
     case 'approval':
       return `You approved: ${entry.promise}`;
     case 'email':
-      return 'The agent wrote an email to the team';
+      return entry.recipient === 'buyer'
+        ? 'You approved a question to the buyer'
+        : 'The agent wrote an email to the team';
     case 'fact':
       return `You changed a fact: ${entry.title}`;
     case 'file':

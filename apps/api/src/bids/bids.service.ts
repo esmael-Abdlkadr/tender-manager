@@ -1,10 +1,10 @@
 import { Inject, Injectable } from '@nestjs/common';
-import type { ApprovalRequest, Bid, FileCheck } from '@tender/contract';
+import type { ApprovalRequest, Bid, FileCheck, QuestionToBuyer } from '@tender/contract';
 import type { PromiseStatus } from '@tender/engine';
 import { deleteFacts } from '../company/company.queries.js';
 import { ENVIRONMENT, type Environment } from '../config/environment.js';
 import { Database, type Transaction } from '../db/database.js';
-import { insertBidEmail } from '../emails/emails.queries.js';
+import { insertBidEmail, insertBuyerQuestion } from '../emails/emails.queries.js';
 import { EmailsService } from '../emails/emails.service.js';
 import type { VisitorId } from '../visitors/visitor-id.js';
 import { lockVisitor } from '../visitors/visitors.queries.js';
@@ -19,7 +19,7 @@ import {
   readBid,
 } from './bids.queries.js';
 import { insertDemoBid } from './demo-bid.js';
-import { toBid } from './saved-bid.js';
+import { toBid, writeQuestion } from './saved-bid.js';
 import { type WordFile, writeWordFile } from './word-file.js';
 
 export type ApproveResult =
@@ -107,6 +107,33 @@ export class BidsService {
       await insertFileCheck(tx, visitorId, bidId, check);
       return 'saved';
     });
+  }
+
+  async askBuyer(
+    visitorId: VisitorId,
+    bidId: string,
+    { noticeId, text }: QuestionToBuyer,
+  ): Promise<BidChangeResult> {
+    const result = await this.database.asVisitor(visitorId, async (tx) => {
+      await lockVisitor(tx, visitorId);
+      const saved = await readBid(tx, visitorId, bidId);
+      const { buyerQuestion, fileNews } = saved ? toBid(saved) : {};
+      if (!saved || !buyerQuestion || !fileNews) {
+        return 'notFound';
+      }
+      const { askedAt, lastDay } = buyerQuestion;
+      const isOver = lastDay !== null && Date.parse(lastDay) < Date.now();
+      if (saved.notice.id !== noticeId || askedAt || isOver) {
+        return 'tooLate';
+      }
+      const { subject } = writeQuestion(saved, fileNews.quotes);
+      await insertBuyerQuestion(tx, visitorId, { bidId, noticeId }, { subject, body: text });
+      return 'saved';
+    });
+    if (result === 'saved') {
+      this.emails.sendWaiting(visitorId);
+    }
+    return result;
   }
 
   approve(

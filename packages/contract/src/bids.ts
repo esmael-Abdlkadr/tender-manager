@@ -139,6 +139,13 @@ export const bidSchema = z.object({
       check: z.object({ note: z.string(), checkedAt: instantSchema }).nullable(),
     })
     .nullable(),
+  buyerQuestion: z
+    .object({
+      text: z.string(),
+      lastDay: instantSchema.nullable(),
+      askedAt: instantSchema.nullable(),
+    })
+    .nullable(),
   unexplainedChanges: z.array(
     z.object({
       id: z.string(),
@@ -167,6 +174,11 @@ export const fileCheckSchema = z.object({
   note: writtenTextSchema.max(1000),
 });
 
+export const questionToBuyerSchema = z.object({
+  noticeId: z.string(),
+  text: writtenTextSchema.max(3000),
+});
+
 export const factChangeSchema = z.object({
   version: versionSchema,
   value: valueSchema,
@@ -181,4 +193,5 @@ export type Bid = z.infer<typeof bidSchema>;
 export type ApprovalRequest = z.infer<typeof approvalRequestSchema>;
 export type NoticeChoice = z.infer<typeof noticeChoiceSchema>;
 export type FileCheck = z.infer<typeof fileCheckSchema>;
+export type QuestionToBuyer = z.infer<typeof questionToBuyerSchema>;
 export type FactChange = z.infer<typeof factChangeSchema>;

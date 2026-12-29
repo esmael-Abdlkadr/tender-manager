@@ -1,4 +1,4 @@
-import type { EmailState } from '@tender/contract';
+import type { EmailRecipient, EmailState } from '@tender/contract';
 import type { EmailText } from '@tender/text';
 import { and, desc, eq, inArray, isNull, lt, or, type SQL, sql } from 'drizzle-orm';
 import { takeOneOfToday } from '../db/daily-limit.js';
@@ -10,7 +10,15 @@ export type Sender = VisitorId | 'guard';
 
 export type TakenEmail = EmailText & { id: string };
 
-export type SavedEmail = TakenEmail & { state: EmailState; createdAt: Date };
+export type SavedEmail = TakenEmail & {
+  recipient: EmailRecipient;
+  state: EmailState;
+  createdAt: Date;
+};
+
+export type SavedQuestion = { text: string; askedAt: Date };
+
+type QuestionPlace = { bidId: string; noticeId: string };
 
 const emailsPerDay = { spender: 5, app: 30 };
 const isSilent = lt(email.touchedAt, sql`now() - interval '60 seconds'`);
@@ -26,6 +34,30 @@ export async function insertBidEmail(
   text: EmailText,
 ): Promise<void> {
   await tx.insert(email).values({ ...text, visitorId, bidId });
+}
+
+export async function insertBuyerQuestion(
+  tx: Transaction,
+  visitorId: VisitorId,
+  place: QuestionPlace,
+  text: EmailText,
+): Promise<void> {
+  const { bidId } = place;
+  await tx
+    .insert(email)
+    .values({ ...text, visitorId, bidId, recipient: 'buyer', topic: questionTopic(place) });
+}
+
+export async function findBuyerQuestion(
+  tx: Transaction,
+  visitorId: VisitorId,
+  place: QuestionPlace,
+): Promise<SavedQuestion | null> {
+  const [question] = await tx
+    .select({ text: email.body, askedAt: email.createdAt })
+    .from(email)
+    .where(and(isFrom(visitorId), eq(email.topic, questionTopic(place))));
+  return question ?? null;
 }
 
 export async function insertGuardEmail(
@@ -77,6 +109,7 @@ export async function listEmails(
   return tx
     .select({
       id: email.id,
+      recipient: email.recipient,
       subject: email.subject,
       body: email.body,
       createdAt: email.createdAt,
@@ -102,6 +135,10 @@ function takeEmails(
     .set({ state: 'sending', touchedAt: sql`now()` })
     .where(and(isFrom(sender), condition))
     .returning({ id: email.id, subject: email.subject, body: email.body });
+}
+
+function questionTopic({ bidId, noticeId }: QuestionPlace): string {
+  return `question-${bidId}-${noticeId}`;
 }
 
 function isFrom(sender: Sender): SQL {

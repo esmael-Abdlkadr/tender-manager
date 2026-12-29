@@ -1,0 +1,1 @@
+ALTER TABLE "email" ADD COLUMN "recipient" text DEFAULT 'team' NOT NULL;

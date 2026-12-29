@@ -24,7 +24,7 @@ test('a person answers the change of 15 December and replays it', async ({ page 
   await expect(page.getByText('Not ready: new buyer file to read')).toBeVisible();
 
   await page.getByRole('link', { name: 'Buyer documents' }).click();
-  await expect(page.getByText('An updated version of Document 1')).toBeVisible();
+  await expect(page.getByRole('list').getByText('An updated version of Document 1')).toBeVisible();
   await expect(page.getByRole('button', { name: 'I read the new file' })).toBeDisabled();
   await page.getByRole('textbox', { name: 'What is different?' }).fill('Only the marks.');
   await page.getByRole('button', { name: 'I read the new file' }).click();
@@ -212,4 +212,19 @@ test('the activity keeps every step and the email to the team', async ({ page })
 
   await page.getByText('1 promise broken: Finance system, The First Federation Trust').click();
   await expect(page.getByText('Broken: Our yearly sales must be at least')).toBeVisible();
+});
+
+test('a person approves a question to the buyer', async ({ page }) => {
+  await page.goto('/documents');
+  await expect(page.getByText('Server is ready')).toBeVisible();
+  const question = page.getByRole('textbox', { name: 'Question to the buyer' });
+  await expect(question).toHaveValue(/Where can we get the new version of the file\?/);
+
+  await question.fill('Where is the new Document 1?');
+  await page.getByRole('button', { name: 'Approve and send' }).click();
+
+  await expect(page.getByText('You approved this question to the buyer')).toBeVisible();
+  await page.getByRole('link', { name: 'See if it was sent' }).click();
+  await expect(page.getByText('You approved a question to the buyer')).toBeVisible();
+  await expect(page.getByText('It was not sent. Email is not connected here.')).toBeVisible();
 });

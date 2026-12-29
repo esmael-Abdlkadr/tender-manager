@@ -51,6 +51,7 @@ export function createDemoBid(
     ...start,
     latestNotice: after.notice,
     fileCheck: null,
+    buyerQuestion: null,
     facts,
     promises: createPromises(sources),
   };
