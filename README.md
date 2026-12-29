@@ -6,16 +6,28 @@ You sleep, the agent works. In the morning you only say yes.
 
 The agent finds public tenders, writes the bids, attacks them like the buyer, and repairs them. Then it guards every promise until the last day. When the buyer changes a rule, or a fact about the company changes, it finds the promises that are not true anymore, in every bid.
 
+## Tell it what you want
+
+Write or say any order on the page Today, like to a colleague:
+
+- "Our team is busy until June. What now?"
+- "Find us a website job that starts after May."
+- "Who wins GIS jobs, and at what price?"
+- "From now on, never take jobs from housing associations."
+
+The agent decides alone what to look at. It tries the change on a copy of all bids, searches the open tenders, looks up who won such jobs before, and comes back with one plan. Nothing happens before your yes. After it, the agent does every step and checks all bids again.
+
 ## What the agent does alone
 
 Click "Let the agent work" on the page Today, or switch on "Work every night by itself". Then the agent:
 
 1. **finds** the open tenders that fit the company, and says no to the others with a reason
 2. **starts a bid** for each good one, and sets the highest price that the rules allow
-3. **writes the answers** from the company facts, and leaves a question empty when no fact answers it
-4. **plays the buyer**: it reads its own bid, looks for reasons to say no, and makes weak answers better
-5. **guards** every promise, and compares all bids together: can one team start two projects in the same month?
-6. **rescues** broken bids: code tries many ways to make every promise true again, and keeps the ones that work
+3. **looks up the past**: who won such jobs before, at what price, and how many of them were cheaper than us
+4. **writes the answers** from the company facts, and leaves a question empty when no fact answers it
+5. **plays the buyer**: it reads its own bid, looks for reasons to say no, and makes weak answers better
+6. **guards** every promise, and compares all bids together: can one team start two projects in the same month?
+7. **rescues** broken bids: code tries many ways to make every promise true again, and keeps the ones that work
 
 In the morning there is one page and one email with what needs a yes. One yes can approve all sentences that code has checked, or save two bids that the same change broke. When the agent needs a colleague, it sends a question, and the colleague answers with one click. If the answer is no, it looks for another way.
 
@@ -25,7 +37,7 @@ A timer also looks at Find a Tender, the UK site for public contracts, every 30 
 
 The AI finds and writes, plain code compares and decides, and a person approves. The reasons are in [docs/decisions.md](docs/decisions.md). To read the code in a good order, start with [docs/code-tour.md](docs/code-tour.md). [docs/plan-and-result.md](docs/plan-and-result.md) compares the approved plan with what is built.
 
-Outside services: the Find a Tender API, the Gemini API, the Gmail API and the Google Calendar API, all on free plans.
+Outside services: the Find a Tender API, the Contracts Finder API, the Gemini API, the Gmail API and the Google Calendar API, all on free plans.
 
 ## Run it
 
@@ -75,4 +87,4 @@ To check a live address: `BASE_URL=https://... TIMER_SECRET=... pnpm test:e2e`
 
 ## Where the data comes from
 
-The tender is real: [Provision of Financial Management System](https://www.find-tender.service.gov.uk/Notice/118818-2026), First Federation Trust. It contains public sector information licensed under the [Open Government Licence v3.0](https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/). The eight other tenders in `fixtures/found-tenders.json` are real too and come from the same site. The company facts are test data. The example PDF on the page Buyer documents is written for the demo and does not come from the buyer.
+The tender is real: [Provision of Financial Management System](https://www.find-tender.service.gov.uk/Notice/118818-2026), First Federation Trust. It contains public sector information licensed under the [Open Government Licence v3.0](https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/). The eight other tenders in `fixtures/found-tenders.json` are real too and come from the same site. Past winners and prices come from [Contracts Finder](https://www.contractsfinder.service.gov.uk), under the same licence. The company facts are test data. The example PDF on the page Buyer documents is written for the demo and does not come from the buyer.

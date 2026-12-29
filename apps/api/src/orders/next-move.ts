@@ -94,7 +94,7 @@ Each action in the answer has "kind", "target" and "value". "value" is empty if 
 How to write "words":
 - 1 to 5 short sentences in simple English. Talk about "we". Say the result first.
 - Use the names of the buyers or tenders, never names like "bid-1", "way-1" or "tender-4".
-- Use only facts, numbers and dates that are in the input. Write dates like 1 June 2027. Never guess. If you did not find something, say it.
+- Use only facts, numbers and dates that are in the input. Write dates like 1 June 2027. Never guess. If you did not find something, say it. If the input says "half of them", do not say "most".
 - Do not say that something is done. It happens only after the yes.
 
 If the input has "problems", your last move was wrong for these reasons. Correct it.`,

@@ -44,13 +44,22 @@ Nothing marks a promise as broken. The new version of the rule is enough, becaus
 - `apps/api/src/helpers/helpers.service.ts`: sends a question, waits, and uses the answer.
 - `apps/api/src/calendar/`: the dates of all bids, as a file or in Google Calendar.
 
-## 4. How is the AI kept under control?
+## 4. What happens with an order?
+
+- `apps/api/src/orders/order-planner.service.ts`: the loop. The AI chooses a tool, code runs it, until there is an answer.
+- `apps/api/src/orders/next-move.ts`: the tools and the instructions for the AI.
+- `apps/api/src/orders/desk.ts`: a copy of the facts, bids and tenders. The agent tries every change here first.
+- `apps/api/src/orders/check-move.ts`: refuses a plan that code cannot prove.
+- `apps/api/src/shifts/carry-out.service.ts`: does the plan after the yes.
+- `apps/api/src/winners/past-winners.ts`: turns public contracts into winners and prices.
+
+## 5. How is the AI kept under control?
 
 - `apps/api/src/ai/ai-task.ts`: every task has instructions, a schema and `findProblems`. A wrong answer goes to the second model with the list of problems.
 - `apps/api/src/ai/ai.service.ts`: saved answers, the limit for each visitor and the limit for the app.
 - `apps/api/src/ai/gemini.ts`: the only file that knows Gemini.
 
-## 5. How does the agent write a sentence?
+## 6. How does the agent write a sentence?
 
 - `apps/api/src/jobs/jobs.service.ts`: a job, so the page can show the progress. A job that stopped in the middle is taken again.
 - `apps/api/src/writer/writer.service.ts`: reads the bid, asks the AI outside of a transaction, then compares everything the AI saw. If something changed, the answer is thrown away.
@@ -58,24 +67,24 @@ Nothing marks a promise as broken. The new version of the rule is enough, becaus
 - `apps/api/src/first-draft/draft-answers.ts`: the first draft asks the same two questions for all answers at once.
 - `apps/api/src/first-draft/first-draft.service.ts`: starts the bid again at the first notice and saves the answers, if no fact changed while the AI was writing.
 
-## 6. What does an approval do?
+## 7. What does an approval do?
 
 - `apps/api/src/bids/approval.ts`: refuses an approval if the person saw an older version, or if the sentence is not safe.
 - `apps/api/src/bids/bids.service.ts`: locks the visitor, decides and saves, in one transaction.
 
-## 7. How does the agent read a file of the buyer?
+## 8. How does the agent read a file of the buyer?
 
 - `packages/pdf/src/index.ts`: opens the PDF in its own thread, with limits for time and memory.
 - `apps/api/src/file-rules/file-reader.service.ts`: asks the same task as for a notice, with pages as sections.
 - `apps/api/src/file-rules/with-file-rules.ts`: puts the rules of a file and the rules of the notices into one list, and no version is used twice.
 
-## 8. How are visitors kept apart?
+## 9. How are visitors kept apart?
 
 - `apps/api/src/db/schema.ts`: every private table has a visitor and a row security policy.
 - `apps/api/src/db/database.ts`: `asVisitor` and `asSystem` are the only two ways to the data.
 - `apps/api/src/visitors/visitor.guard.ts`: reads the visitor from a signed cookie.
 
-## 9. How does the page work?
+## 10. How does the page work?
 
 - `apps/web/src/app/app.tsx`: the pages.
 - `apps/web/src/today/today-page.tsx`: the morning page. `apps/web/src/decisions/` has one card for each kind of decision.
@@ -86,10 +95,10 @@ Nothing marks a promise as broken. The new version of the rule is enough, becaus
 - `apps/web/src/bid-room/sentence-review.tsx`: read, edit and approve. While a person types, the page calls `promiseStatus` itself.
 - `apps/web/src/try-to-break/`: the sliders. They use only `packages/engine`, so they also work when the server does not answer.
 
-## 10. How is it tested?
+## 11. How is it tested?
 
 - `packages/engine/src/*.test.ts`: the rules of the product, some with random values.
-- `apps/api/src/**/*.test.ts`: the real API with a real PostgreSQL. Only Gemini, Gmail, Google Calendar and Find a Tender are replaced. `apps/api/src/shifts/night-work.test.ts` plays a whole night.
+- `apps/api/src/**/*.test.ts`: the real API with a real PostgreSQL. Only Gemini, Gmail, Google Calendar, Find a Tender and Contracts Finder are replaced. `apps/api/src/shifts/night-work.test.ts` plays a whole night, and `apps/api/src/orders/orders.test.ts` gives orders, also wrong ones.
 - `tests/e2e`: a person in Chrome, desktop and phone.
 
 The five bad cases from the plan:

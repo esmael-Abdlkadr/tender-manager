@@ -81,7 +81,7 @@ function describeWork({ shift }: Morning): string {
   if (shift.order) {
     return shift.state === 'working'
       ? 'It works on your order now.'
-      : 'It does nothing important before your yes.';
+      : 'It changes nothing before your yes.';
   }
   const count = formatCount(shift.steps.length, 'thing');
   return shift.state === 'working'

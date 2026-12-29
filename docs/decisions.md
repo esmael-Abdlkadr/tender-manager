@@ -102,6 +102,22 @@ The night work is one run: find tenders, start bids, write, attack, guard, rescu
 
 A timer starts it one time in a London night, and only for a person who switched it on. While it runs, the page asks for no approval, because the agent can still change these sentences.
 
+## The AI chooses the next look, code does the work
+
+An order can be anything, so no fixed list of steps can answer it. The agent works in a loop: the AI chooses one tool, code runs it, and the AI sees the result. The tools can only read: try facts on a copy, search tenders, look up past winners, read a bid. After at most six looks the AI must answer.
+
+The answer can have a plan. Code builds every step again from real data and refuses the plan if a name does not exist, a price breaks a rule, a change was never tried, a bid can still be saved, or a number in the text was not in the input. Then the AI gets the list of problems and corrects it.
+
+Only after a yes does the agent change something. The plan keeps the old values. If one of them is different by then, this step is not done and the agent says so.
+
+## An order is private
+
+The answers for public texts are saved and used again for everybody. An order can say something private, so its answers are never saved for others. Private facts are not in the input. If a private limit breaks a plan, the AI only hears that a private limit does not allow it.
+
+## Past prices are facts, not a forecast
+
+The agent shows who won similar contracts, the middle price, and how many winners were cheaper than us. It does not say which price will win, because the public data does not show why somebody won. With fewer than five similar contracts it says nothing.
+
 ## One yes covers only what code has checked
 
 One click can approve many sentences in many bids. So a sentence is in this list only if it has at least one check by code, every check passes, every claim has a fact, and the buyer agent has no open doubt about it. All other sentences wait in the bid until a person reads them. If one sentence of the list changed after the page was loaded, nothing is approved.
