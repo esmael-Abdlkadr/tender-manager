@@ -1,16 +1,14 @@
 import { FileUp } from 'lucide-react';
 import type { ChangeEvent } from 'react';
 import styles from './upload-form.module.css';
-import { useAddUpload } from './use-uploads';
+import type { useAddUpload } from './use-uploads';
 
 const exampleUrl = '/example-buyer-file.pdf';
 const exampleName = 'Example, not from the buyer.pdf';
 
-type UploadFormProps = { isDisabled: boolean };
+type UploadFormProps = { addUpload: ReturnType<typeof useAddUpload>; isDisabled: boolean };
 
-export function UploadForm({ isDisabled }: UploadFormProps) {
-  const addUpload = useAddUpload();
-
+export function UploadForm({ addUpload, isDisabled }: UploadFormProps) {
   function handleChange({ currentTarget }: ChangeEvent<HTMLInputElement>) {
     const file = currentTarget.files?.item(0);
     if (file) {

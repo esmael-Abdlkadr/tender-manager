@@ -1,5 +1,6 @@
 import type { FileReading, Upload } from '@tender/contract';
 import { formatCount, formatDate, formatFileSize } from '@tender/text';
+import { useEffect, useRef } from 'react';
 import { Link } from 'react-router';
 import { Button } from '../ui/button';
 import { FoundRules } from './found-rules';
@@ -16,20 +17,28 @@ const failureMessages: Record<NonNullable<FileReading['failure']>, string> = {
 };
 
 type UploadItemProps = {
+  isNew: boolean;
   isRemoving: boolean;
   noticeId: string;
   onRemove: () => void;
   upload: Upload;
 };
 
-export function UploadItem({ isRemoving, noticeId, onRemove, upload }: UploadItemProps) {
+export function UploadItem({ isNew, isRemoving, noticeId, onRemove, upload }: UploadItemProps) {
+  const item = useRef<HTMLLIElement>(null);
   const readFile = useReadFile();
   const { byteSize, expiresAt, fileName, id } = upload;
   const reading = upload.reading?.noticeId === noticeId ? upload.reading : null;
   const isReading = readFile.isPending || reading?.state === 'reading';
 
+  useEffect(() => {
+    if (isNew) {
+      item.current?.scrollIntoView({ block: 'nearest' });
+    }
+  }, [isNew, reading?.state]);
+
   return (
-    <li className={styles.item}>
+    <li className={styles.item} ref={item}>
       <div>
         <strong className={styles.name}>{fileName}</strong>
         <p className={styles.details}>

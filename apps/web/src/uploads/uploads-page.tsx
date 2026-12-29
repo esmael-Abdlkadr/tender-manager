@@ -7,11 +7,12 @@ import { FileNews } from './file-news';
 import { UploadForm } from './upload-form';
 import { UploadList } from './upload-list';
 import styles from './upload-list.module.css';
-import { useUploads } from './use-uploads';
+import { useAddUpload, useUploads } from './use-uploads';
 
 export function UploadsPage() {
   const { buyerQuestion, fileNews, notice } = useBid();
   const { data: uploads, error, isError } = useUploads();
+  const addUpload = useAddUpload();
   const isFull = uploads !== undefined && uploads.length >= maxUploadsPerVisitor;
 
   return (
@@ -20,13 +21,13 @@ export function UploadsPage() {
       title="Buyer documents"
     >
       {fileNews && <FileNews key={notice.id} news={fileNews} notice={notice} />}
-      <UploadForm isDisabled={!uploads || isFull} />
+      <UploadForm addUpload={addUpload} isDisabled={!uploads || isFull} />
       {isError && (
         <p className={styles.error} role="alert">
           Your files cannot be shown. {error.message}
         </p>
       )}
-      {uploads && <UploadList noticeId={notice.id} uploads={uploads} />}
+      {uploads && <UploadList newId={addUpload.data?.id} noticeId={notice.id} uploads={uploads} />}
       {buyerQuestion && (
         <BuyerQuestion
           key={`${notice.id}-${buyerQuestion.askedAt ?? ''}`}

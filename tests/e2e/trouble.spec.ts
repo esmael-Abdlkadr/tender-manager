@@ -96,6 +96,21 @@ test('the example file can fail to load and load again', async ({ page }) => {
   await expect(page.getByRole('button', { name: 'Let the agent read it' })).toBeEnabled();
 });
 
+test('a new file is on the screen at once', async ({ page }) => {
+  await page.goto('/documents');
+  const addExample = page.getByRole('button', { name: 'Add our example file' });
+  await expect(addExample).toBeEnabled();
+  await addExample.evaluate((button) => {
+    button.scrollIntoView({ block: 'end' });
+  });
+
+  await addExample.click();
+
+  await expect(page.getByRole('button', { name: 'Let the agent read it' })).toBeInViewport({
+    ratio: 1,
+  });
+});
+
 test('a team cannot have -5 people', async ({ page }) => {
   await openBidRoom(page);
   await page.getByRole('link', { name: 'Company facts' }).click();

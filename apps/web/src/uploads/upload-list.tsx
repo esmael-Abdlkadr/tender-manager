@@ -3,9 +3,9 @@ import { UploadItem } from './upload-item';
 import styles from './upload-list.module.css';
 import { useRemoveUpload } from './use-uploads';
 
-type UploadListProps = { noticeId: string; uploads: Upload[] };
+type UploadListProps = { newId: string | undefined; noticeId: string; uploads: Upload[] };
 
-export function UploadList({ noticeId, uploads }: UploadListProps) {
+export function UploadList({ newId, noticeId, uploads }: UploadListProps) {
   const removeUpload = useRemoveUpload();
 
   if (uploads.length === 0) {
@@ -22,6 +22,7 @@ export function UploadList({ noticeId, uploads }: UploadListProps) {
       <ul>
         {uploads.map((upload) => (
           <UploadItem
+            isNew={upload.id === newId}
             isRemoving={removeUpload.isPending}
             key={upload.id}
             noticeId={noticeId}
