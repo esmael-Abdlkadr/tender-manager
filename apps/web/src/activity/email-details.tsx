@@ -1,4 +1,4 @@
-import type { ActivityEntry, EmailState } from '@tender/contract';
+import type { Email, EmailState } from '@tender/contract';
 import { Button } from '../ui/button';
 import styles from './email-details.module.css';
 import { useSendEmail } from './use-activity';
@@ -15,7 +15,7 @@ const messages: Record<EmailState, string> = {
 
 const canSend = new Set<EmailState>(['unsure', 'failed']);
 
-type EmailDetailsProps = { email: Extract<ActivityEntry, { kind: 'email' }> };
+type EmailDetailsProps = { email: Email };
 
 export function EmailDetails({ email }: EmailDetailsProps) {
   const sendEmail = useSendEmail();

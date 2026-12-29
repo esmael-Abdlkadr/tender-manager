@@ -1,5 +1,6 @@
 import { skipToken, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { type Morning, morningSchema, type WorkChoice } from '@tender/contract';
+import { isBeingSent } from '../activity/use-activity';
 import { request, send, sendJson } from '../api/request';
 import { bidKey, refreshBid } from '../bid/use-bid';
 import { useVisit } from '../visitor/use-visit';
@@ -14,8 +15,11 @@ export function useMorning() {
   return { morning, error: visitError ?? error };
 }
 
-function timeToNextLook({ decisions, shift }: Morning): number | false {
-  if (shift?.state === 'working') {
+function timeToNextLook({ decisions, shift, watchedContracts }: Morning): number | false {
+  if (
+    shift?.state === 'working' ||
+    watchedContracts.some(({ email }) => isBeingSent(email?.state))
+  ) {
     return 1000;
   }
   return decisions.some(({ kind }) => kind === 'answer') ? 4000 : false;

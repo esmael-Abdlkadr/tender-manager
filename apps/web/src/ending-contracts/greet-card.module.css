@@ -1,0 +1,44 @@
+.contracts {
+  display: grid;
+}
+
+.contracts li {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: var(--space-3);
+  padding-block: var(--space-3);
+}
+
+.contracts li:first-child {
+  padding-top: 0;
+}
+
+.contracts li:not(:last-child) {
+  border-bottom: 1px solid var(--color-line);
+}
+
+.contracts input {
+  width: 1.0625rem;
+  height: 1.0625rem;
+  margin: 0.125rem 0 0;
+  accent-color: var(--color-safe);
+}
+
+.letter summary {
+  cursor: pointer;
+  font-weight: 500;
+}
+
+.letter p {
+  margin-top: var(--space-2);
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius);
+  background: var(--color-canvas);
+  line-height: 1.6;
+  white-space: pre-wrap;
+}
+
+.quiet {
+  color: var(--color-text-quiet);
+}

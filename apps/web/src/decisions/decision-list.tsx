@@ -1,4 +1,5 @@
 import type { MorningDecision } from '@tender/contract';
+import { GreetCard } from '../ending-contracts/greet-card';
 import { PlanCard } from '../orders/plan-card';
 import { AnswerCard } from './answer-card';
 import { ApproveCard } from './approve-card';
@@ -41,6 +42,8 @@ function Decision({ decision, exampleId }: DecisionProps) {
       return <ClashCard decision={decision} />;
     case 'approve':
       return <ApproveCard decision={decision} exampleId={exampleId} />;
+    case 'greet':
+      return <GreetCard decision={decision} />;
     case 'proof':
       return <ProofCard decision={decision} />;
   }
@@ -51,7 +54,8 @@ function keyOf(decision: MorningDecision): string {
     case 'plan':
       return decision.shiftId;
     case 'approve':
-      return 'approve';
+    case 'greet':
+      return decision.kind;
     case 'answer':
       return decision.question.id;
     case 'clash':

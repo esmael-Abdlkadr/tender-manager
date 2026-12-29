@@ -36,6 +36,7 @@ export function findMoveProblems(
       return findBid(desk, move.bid) ? [] : [`There is no bid "${move.bid}".`];
     case 'searchTenders':
     case 'findWinners':
+    case 'findEnding':
       return isRepeated(move, input) ? ['You did this move before. Do another one.'] : [];
     case 'answer':
       return [

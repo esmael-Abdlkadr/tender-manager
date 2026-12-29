@@ -95,6 +95,32 @@ test('one yes covers two bids that the same change broke', async ({ page }) => {
   expect((await sent).postDataJSON()).toEqual({ planId: 'team' });
 });
 
+test('a person says hello to the buyers of contracts that end soon', async ({ page }) => {
+  let morning = endingSoon;
+  await page.route('**/api/morning', (route) => route.fulfill({ json: morning }));
+  await page.route('**/api/ending-contracts/greetings', (route) => {
+    morning = helloSent;
+    return route.fulfill({ status: 204 });
+  });
+  await page.goto('/today');
+
+  const card = page.getByRole('article', { name: /These contracts end soon/ });
+  await expect(card.getByText('Old Web Ltd has it now for 90,000 GBP')).toHaveCount(2);
+  await card.getByRole('checkbox', { name: 'Say hello to York Council' }).uncheck();
+  await card.getByText('Read the email to Leeds Council').click();
+  await expect(card.getByText('Do you plan a new contract after this date?')).toBeVisible();
+
+  const sent = page.waitForRequest('**/api/ending-contracts/greetings');
+  await card.getByRole('button', { name: 'Yes, say hello to 1 buyer' }).click();
+  expect((await sent).postDataJSON()).toEqual({ accepted: [bidId], refused: [otherBidId] });
+
+  await expect(card).toBeHidden();
+  const jobs = page.getByRole('region', { name: 'Jobs that are not posted yet' });
+  await expect(jobs.getByText('Leeds Council')).toBeVisible();
+  await expect(jobs.getByText('Sent to our test inbox')).toBeVisible();
+  await expect(jobs.getByText('The tender is open now.')).toBeVisible();
+});
+
 test('a person takes the dates to a calendar', async ({ page }) => {
   await page.goto('/today');
   const dates = page.getByRole('region', { name: 'Next dates' });
@@ -125,6 +151,7 @@ const twoBrokenBids: Morning = {
   worksAlone: false,
   shift: null,
   dates: [],
+  watchedContracts: [],
   hasCalendar: false,
   decisions: [
     {
@@ -165,4 +192,36 @@ const twoBrokenBids: Morning = {
     brokenCount: 1,
     openCount: 0,
   })),
+};
+
+const contract = (id: string, buyer: string) => ({
+  id,
+  buyer,
+  title: 'Council website',
+  holder: 'Old Web Ltd',
+  price: { kind: 'money', pence: 9_000_000 } as const,
+  endsAt: '2099-06-30T00:00:00Z',
+  url: 'https://www.contractsfinder.service.gov.uk/Notice/1',
+});
+
+const endingSoon: Morning = {
+  ...twoBrokenBids,
+  decisions: [
+    {
+      kind: 'greet',
+      contracts: [contract(bidId, 'Leeds Council'), contract(otherBidId, 'York Council')],
+    },
+  ],
+};
+
+const helloSent: Morning = {
+  ...twoBrokenBids,
+  decisions: [],
+  watchedContracts: [
+    {
+      ...contract(bidId, 'Leeds Council'),
+      isPosted: true,
+      email: { id: bidId, subject: 'Your contract', body: 'Hello', state: 'sent' },
+    },
+  ],
 };

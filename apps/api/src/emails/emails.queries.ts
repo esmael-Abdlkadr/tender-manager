@@ -1,6 +1,18 @@
 import type { EmailRecipient, EmailState } from '@tender/contract';
 import type { EmailText } from '@tender/text';
-import { and, desc, eq, gt, inArray, isNull, lt, or, type SQL, sql } from 'drizzle-orm';
+import {
+  type AnyColumn,
+  and,
+  desc,
+  eq,
+  gt,
+  inArray,
+  isNull,
+  lt,
+  or,
+  type SQL,
+  sql,
+} from 'drizzle-orm';
 import { takeOneOfToday } from '../db/daily-limit.js';
 import type { Transaction } from '../db/database.js';
 import { email, emailUsage } from '../db/schema.js';
@@ -20,6 +32,7 @@ export type SavedQuestion = { text: string; askedAt: Date };
 
 type QuestionPlace = { bidId: string; noticeId: string };
 
+const greetingStart = 'greeting-';
 const emailsPerDay = { spender: 10, app: 30 };
 const isSilent = lt(email.touchedAt, sql`now() - interval '60 seconds'`);
 const isNotSent = or(
@@ -32,6 +45,13 @@ const isRefusedAlert = and(
   lt(email.touchedAt, sql`now() - interval '10 minutes'`),
   gt(email.createdAt, sql`now() - interval '3 days'`),
 );
+
+export const shownEmailState = sql<EmailState>`
+  case
+    when ${email.state} = 'sending' and ${isSilent} then 'unsure'
+    when ${email.state} = 'waiting' and ${isSilent} then 'failed'
+    else ${email.state}
+  end`;
 
 export async function insertBidEmail(
   tx: Transaction,
@@ -82,6 +102,17 @@ export async function findBuyerQuestion(
     .from(email)
     .where(and(isFrom(visitorId), eq(email.topic, questionTopic(place))));
   return question ?? null;
+}
+
+export async function insertGreetingEmail(
+  tx: Transaction,
+  visitorId: VisitorId,
+  contractId: string,
+  text: EmailText,
+): Promise<void> {
+  await tx
+    .insert(email)
+    .values({ ...text, visitorId, recipient: 'buyer', topic: greetingTopic(contractId) });
 }
 
 export async function insertGuardEmail(
@@ -137,12 +168,7 @@ export async function listEmails(
       subject: email.subject,
       body: email.body,
       createdAt: email.createdAt,
-      state: sql<EmailState>`
-        case
-          when ${email.state} = 'sending' and ${isSilent} then 'unsure'
-          when ${email.state} = 'waiting' and ${isSilent} then 'failed'
-          else ${email.state}
-        end`,
+      state: shownEmailState,
     })
     .from(email)
     .where(and(isFrom(visitorId), eq(email.bidId, bidId)))
@@ -159,6 +185,10 @@ function takeEmails(
     .set({ state: 'sending', touchedAt: sql`now()` })
     .where(and(isFrom(sender), condition))
     .returning({ id: email.id, subject: email.subject, body: email.body });
+}
+
+export function greetingTopic(contractId: string | AnyColumn): SQL<string> {
+  return sql<string>`${greetingStart}::text || ${contractId}::text`;
 }
 
 function questionTopic({ bidId, noticeId }: QuestionPlace): string {

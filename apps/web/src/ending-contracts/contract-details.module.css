@@ -1,0 +1,37 @@
+.contract {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 0 var(--space-4);
+}
+
+.contract strong {
+  font-weight: 500;
+}
+
+.contract small {
+  display: block;
+  color: var(--color-text-quiet);
+  font-size: var(--text-small);
+}
+
+.work {
+  overflow-wrap: anywhere;
+}
+
+.end {
+  grid-row: span 2;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+  white-space: nowrap;
+}
+
+@media (max-width: 48rem) {
+  .contract {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .end {
+    grid-row: 3;
+    text-align: left;
+  }
+}

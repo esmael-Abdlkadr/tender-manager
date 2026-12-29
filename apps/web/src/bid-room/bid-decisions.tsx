@@ -14,6 +14,7 @@ function concerns(decision: MorningDecision, bidId: string): boolean {
   switch (decision.kind) {
     case 'plan':
     case 'approve':
+    case 'greet':
     case 'proof':
       return false;
     case 'clash':

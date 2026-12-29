@@ -5,12 +5,15 @@ import { AiService } from '../ai/ai.service.js';
 import { listBidTenders, readOpenBids } from '../bids/bids.queries.js';
 import { listFacts } from '../company/company.queries.js';
 import { Database } from '../db/database.js';
+import { EndingContractsService } from '../ending-contracts/ending-contracts.service.js';
 import { listOpenTenders, readGoal } from '../scout/scout.queries.js';
 import { listEarlierOrders, type NewStep, type OrderPlan } from '../shifts/shifts.queries.js';
 import type { VisitorId } from '../visitors/visitor-id.js';
 import { describePastWinners } from '../winners/past-winners.js';
+import { toSearchWords } from '../winners/search-words.js';
 import { WinnersService } from '../winners/winners.service.js';
 import { findMoveProblems, readChanges, toOrderActions } from './check-move.js';
+import { describeEnding } from './describe-ending.js';
 import {
   type Desk,
   describeBid,
@@ -36,6 +39,7 @@ type Situation = Pick<MoveInput, 'earlier'> & { desk: Desk };
 
 const mostLooks = 6;
 const mostTries = 2;
+const mostEndingContracts = 5;
 
 const writtenDate = /\b\d{4}-\d{2}-\d{2}\b/g;
 const longNumber = /\b\d{5,}\b/g;
@@ -47,6 +51,7 @@ export class OrderPlannerService {
     private readonly ai: AiService,
     private readonly winners: WinnersService,
     private readonly work: FindWorkService,
+    private readonly endingContracts: EndingContractsService,
   ) {}
 
   async plan(
@@ -160,6 +165,12 @@ export class OrderPlannerService {
           },
           result,
         };
+      }
+      case 'findEnding': {
+        const words = toSearchWords(look.words);
+        const offered = await this.endingContracts.offerNew(visitorId, mostEndingContracts, words);
+        const known = await this.endingContracts.list(visitorId);
+        return describeEnding(words, known, offered !== null);
       }
       case 'readBid': {
         const saved = findBid(changed, look.bid);

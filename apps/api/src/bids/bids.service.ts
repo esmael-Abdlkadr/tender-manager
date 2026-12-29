@@ -15,6 +15,7 @@ import { ENVIRONMENT, type Environment } from '../config/environment.js';
 import { Database, type Transaction } from '../db/database.js';
 import { insertBidEmail, insertBuyerQuestion } from '../emails/emails.queries.js';
 import { EmailsService } from '../emails/emails.service.js';
+import { deleteEndingContracts } from '../ending-contracts/ending-contracts.queries.js';
 import { deleteShifts } from '../shifts/shifts.queries.js';
 import type { VisitorId } from '../visitors/visitor-id.js';
 import { lockVisitor } from '../visitors/visitors.queries.js';
@@ -86,6 +87,7 @@ export class BidsService {
       const bids = await listBidTenders(tx, visitorId);
       await deleteBids(tx, visitorId);
       await deleteShifts(tx, visitorId);
+      await deleteEndingContracts(tx, visitorId);
       await deleteFacts(tx, visitorId);
       await insertDemoBid(tx, visitorId, { id: bidId, round: old.round + 1 });
       await this.saveAlert(tx, visitorId, bidId, null);

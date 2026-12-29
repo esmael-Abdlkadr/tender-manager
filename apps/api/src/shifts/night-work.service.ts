@@ -5,6 +5,7 @@ import {
   formatBidDate,
   formatCount,
   formatDate,
+  formatEndingContract,
   formatMove,
   formatReason,
   formatValue,
@@ -33,6 +34,9 @@ import { chooseTenders, toChoiceInput } from '../scout/choose-tenders.js';
 import type { FoundTenderRow } from '../scout/found-tender.js';
 import type { Judgement } from '../scout/judge-tender.js';
 import { ScoutService, type ScoutWork } from '../scout/scout.service.js';
+import { EndingContractsService } from '../ending-contracts/ending-contracts.service.js';
+import type { EndingContractRow } from '../ending-contracts/ending-contracts.queries.js';
+import { decideGreetings, toEndingContract } from '../ending-contracts/to-shown.js';
 import type { VisitorId } from '../visitors/visitor-id.js';
 import { lockVisitor } from '../visitors/visitors.queries.js';
 import { comparePrice, describePastWinners } from '../winners/past-winners.js';
@@ -49,6 +53,7 @@ type ChosenWork = Candidate & { kind: string };
 type StartedWork = { bidId: string; kind: string; price: Value };
 
 const bidsPerNight = 3;
+const offersPerNight = 3;
 const shortestTime = 3 * 24 * 3_600_000;
 
 @Injectable()
@@ -65,16 +70,19 @@ export class NightWorkService {
     private readonly firstDraft: FirstDraftService,
     private readonly writer: WriterService,
     private readonly calendar: CalendarService,
+    private readonly endingContracts: EndingContractsService,
   ) {}
 
   async run(visitorId: VisitorId, addStep: AddStep): Promise<MorningDecision[]> {
     const worker: Worker = { visitorId, addStep };
+    await this.tellPosted(worker);
     await this.startBids(worker);
     const bidIds = await this.listOpenBidIds(visitorId);
     for (const bidId of bidIds) {
       await this.useNewNotice(worker, bidId);
     }
-    return this.finish(visitorId, addStep, bidIds);
+    const decisions = await this.finish(visitorId, addStep, bidIds);
+    return [...decisions, ...(await this.lookAhead(worker))];
   }
 
   async finish(
@@ -91,6 +99,26 @@ export class NightWorkService {
     }
     await this.saveDates(worker);
     return this.compareBids(worker);
+  }
+
+  private async tellPosted({ addStep, visitorId }: Worker): Promise<void> {
+    for (const { contract, tender } of await this.endingContracts.notePosted(visitorId)) {
+      await addStep({
+        agent: 'finder',
+        words: `The job that we waited for is open now: ${shortenTitle(tender.title)}`,
+        detail: `${contract.buyer} posted the tender. It closes on ${formatDate(tender.closesAt.toISOString())}.`,
+      });
+    }
+  }
+
+  private async lookAhead({ addStep, visitorId }: Worker): Promise<MorningDecision[]> {
+    const waiting = decideGreetings(await this.endingContracts.list(visitorId));
+    if (waiting.length > 0) {
+      return waiting;
+    }
+    const offered = await this.endingContracts.offerNew(visitorId, offersPerNight);
+    await addStep({ agent: 'researcher', ...describeOffers(offered) });
+    return decideGreetings(await this.endingContracts.list(visitorId));
   }
 
   private async startBids(worker: Worker): Promise<void> {
@@ -415,6 +443,27 @@ export class NightWorkService {
   private read(visitorId: VisitorId, bidId: string) {
     return this.database.asVisitor(visitorId, (tx) => readBid(tx, visitorId, bidId));
   }
+}
+
+function describeOffers(offered: readonly EndingContractRow[] | null) {
+  if (!offered) {
+    return {
+      words: 'I could not look for contracts that end soon',
+      detail: 'The AI or the public site did not answer. I try again next time.',
+    };
+  }
+  return offered.length === 0
+    ? {
+        words: 'I looked for contracts that end soon',
+        detail: 'I found no new one that fits us.',
+      }
+    : {
+        words: `${formatCount(offered.length, 'contract')} for our kind of work will end soon`,
+        detail: [
+          ...offered.map(toEndingContract).map(formatEndingContract),
+          'I found no open tender for them yet.',
+        ].join('\n'),
+      };
 }
 
 function countProblems({ rules }: Judgement): number {

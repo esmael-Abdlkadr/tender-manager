@@ -19,6 +19,7 @@ const quiet: Morning = {
   worksAlone: false,
   shift: null,
   dates: [],
+  watchedContracts: [],
   hasCalendar: false,
   decisions: [],
   bids: [],
@@ -109,7 +110,7 @@ test('an example is one click, and a no changes nothing', async ({ page }) => {
 
 type SpeechWindow = Window & { speech: { say: (...parts: string[]) => void; end: () => void } };
 
-async function listenWithoutMicrophone(page: Page) {
+async function listenWithoutMicrophone(page: Page, read = () => quiet) {
   await page.addInitScript(() => {
     class Speech {
       onresult: ((event: object) => void) | null = null;
@@ -132,7 +133,7 @@ async function listenWithoutMicrophone(page: Page) {
     }
     Object.assign(window, { webkitSpeechRecognition: Speech });
   });
-  await showMorning(page, () => quiet);
+  await showMorning(page, read);
   await page.goto('/today');
   await page.getByRole('button', { name: 'Speak' }).click();
   await expect(page.getByRole('button', { name: 'Stop listening' })).toBeVisible();
@@ -174,6 +175,80 @@ test('the microphone is off after the order is sent', async ({ page }) => {
   await expect(page.getByLabel(field)).toHaveValue('');
   await expect(page.getByRole('button', { name: 'Speak' })).toBeVisible();
   await expect(page.getByRole('alert')).toBeHidden();
+});
+
+type VoiceWindow = Window & { said: string[]; finishSpeaking: () => void };
+
+async function hearThePage(page: Page): Promise<void> {
+  await page.addInitScript(() => {
+    const said: string[] = [];
+    const spoken: { text: string; onend: (() => void) | null }[] = [];
+    class Words {
+      onend: (() => void) | null = null;
+      constructor(readonly text: string) {}
+    }
+    const speechSynthesis = {
+      cancel: () => spoken.splice(0),
+      getVoices: () => [],
+      speak: (words: Words) => {
+        said.push(words.text);
+        spoken.push(words);
+      },
+    };
+    Object.defineProperty(window, 'speechSynthesis', { value: speechSynthesis });
+    Object.assign(window, {
+      SpeechSynthesisUtterance: Words,
+      said,
+      finishSpeaking: () => {
+        for (const { onend } of spoken.splice(0)) {
+          onend?.();
+        }
+      },
+    });
+  });
+}
+
+function readSaid(page: Page): Promise<string[]> {
+  return page.evaluate(() => (window as unknown as VoiceWindow).said);
+}
+
+test('the agent answers with its voice when the person speaks', async ({ page }) => {
+  let morning = quiet;
+  await hearThePage(page);
+  await listenWithoutMicrophone(page, () => morning);
+  await page.route('**/api/morning/order', (route) => {
+    morning = planned;
+    return route.fulfill({ status: 202 });
+  });
+  await say(page, order);
+  await page.getByRole('button', { name: 'Send' }).click();
+
+  await expect(page.getByRole('button', { name: 'Stop the voice' })).toBeVisible();
+  expect(await readSaid(page)).toEqual([
+    'The finance bid breaks.',
+    'We will ask the buyer for a later start.',
+    'My plan has 3 steps.',
+    'Can I do it?',
+  ]);
+  await page.evaluate(() => {
+    (window as unknown as VoiceWindow).finishSpeaking();
+  });
+  await expect(page.getByRole('button', { name: 'Stop the voice' })).toBeHidden();
+});
+
+test('the agent is silent when the person writes', async ({ page }) => {
+  let morning = quiet;
+  await hearThePage(page);
+  await showMorning(page, () => morning);
+  await page.route('**/api/morning/order', (route) => {
+    morning = planned;
+    return route.fulfill({ status: 202 });
+  });
+  await page.goto('/today');
+  await page.getByRole('button', { name: order }).click();
+
+  await expect(page.getByRole('article', { name: /I have a plan/ })).toBeVisible();
+  expect(await readSaid(page)).toEqual([]);
 });
 
 test('the agent says it honestly when the AI does not answer', async ({ page }) => {

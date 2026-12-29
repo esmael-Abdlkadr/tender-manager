@@ -50,7 +50,10 @@ Return one entry in "choices" for each tender, with its id in "tenderId".
 If the input has "problems", your last answer was wrong for these reasons. Correct them.`,
 };
 
-export function toChoiceInput(company: string, tenders: readonly FoundTenderRow[]): ChoiceInput {
+export function toChoiceInput(
+  company: string,
+  tenders: readonly Pick<FoundTenderRow, 'buyer' | 'description' | 'id' | 'title'>[],
+): ChoiceInput {
   return {
     company,
     tenders: tenders

@@ -4,6 +4,7 @@ import { BidsModule } from '../bids/bids.module.js';
 import { CalendarModule } from '../calendar/calendar.module.js';
 import { CompanyModule } from '../company/company.module.js';
 import { EmailsModule } from '../emails/emails.module.js';
+import { EndingContractsModule } from '../ending-contracts/ending-contracts.module.js';
 import { FirstDraftModule } from '../first-draft/first-draft.module.js';
 import { HelpersModule } from '../helpers/helpers.module.js';
 import { OrdersModule } from '../orders/orders.module.js';
@@ -23,6 +24,7 @@ import { ShiftsService } from './shifts.service.js';
     CalendarModule,
     CompanyModule,
     EmailsModule,
+    EndingContractsModule,
     FirstDraftModule,
     HelpersModule,
     OrdersModule,

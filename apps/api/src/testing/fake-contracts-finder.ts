@@ -1,4 +1,5 @@
-import type { ContractsFinder, PastContract } from '../winners/contracts-finder.js';
+import { randomUUID } from 'node:crypto';
+import type { AwardedSearch, ContractsFinder, PastContract } from '../winners/contracts-finder.js';
 
 export class FakeContractsFinder implements Pick<ContractsFinder, 'findAwarded'> {
   readonly searches: string[] = [];
@@ -12,7 +13,7 @@ export class FakeContractsFinder implements Pick<ContractsFinder, 'findAwarded'>
     this.contracts = null;
   }
 
-  findAwarded(keyword: string): Promise<PastContract[]> {
+  findAwarded({ keyword }: AwardedSearch): Promise<PastContract[]> {
     this.searches.push(keyword);
     return this.contracts
       ? Promise.resolve([...this.contracts])
@@ -26,5 +27,23 @@ export function pastContract(
   awardedValue: number,
   valueHigh = 0,
 ): PastContract {
-  return { title, awardedSupplier, awardedValue, valueLow: 0, valueHigh };
+  return {
+    id: randomUUID(),
+    title,
+    description: '',
+    organisationName: 'A council',
+    awardedSupplier,
+    awardedValue,
+    valueLow: 0,
+    valueHigh,
+    end: null,
+  };
+}
+
+export function endingContract(title: string, buyer: string, end: string | null): PastContract {
+  return {
+    ...pastContract(title, 'The old supplier', 50_000),
+    organisationName: buyer,
+    end: end ? new Date(`${end}T00:00:00Z`) : null,
+  };
 }

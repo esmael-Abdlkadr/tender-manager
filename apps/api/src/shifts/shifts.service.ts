@@ -13,6 +13,8 @@ import { ENVIRONMENT, type Environment } from '../config/environment.js';
 import { Database } from '../db/database.js';
 import { insertReportEmail } from '../emails/emails.queries.js';
 import { EmailsService } from '../emails/emails.service.js';
+import { listEndingContracts } from '../ending-contracts/ending-contracts.queries.js';
+import { decideGreetings, listWatched } from '../ending-contracts/to-shown.js';
 import type { VisitorId } from '../visitors/visitor-id.js';
 import { readDecisions, summarizeBid } from './decisions.js';
 import { OrderPlannerService } from '../orders/order-planner.service.js';
@@ -34,7 +36,13 @@ import {
 
 type ShiftEnd = Exclude<ShiftState, 'working'>;
 
-const changesDuringWork = new Set<MorningDecision['kind']>(['plan', 'approve', 'clash', 'proof']);
+const changesDuringWork = new Set<MorningDecision['kind']>([
+  'plan',
+  'approve',
+  'clash',
+  'greet',
+  'proof',
+]);
 
 @Injectable()
 export class ShiftsService implements OnModuleDestroy {
@@ -118,7 +126,13 @@ export class ShiftsService implements OnModuleDestroy {
       const saved = bids.flat();
       const shift = toShift(await findLastShift(tx, visitorId));
       const plan = await findOpenPlan(tx, visitorId);
-      const decisions = [...toPlanDecision(plan), ...readDecisions(saved, new Date())];
+      const endingContracts = await listEndingContracts(tx, visitorId);
+      const greetings = decideGreetings(endingContracts);
+      const others = readDecisions(saved, new Date());
+      const decisions = [
+        ...toPlanDecision(plan),
+        ...(shift?.order ? [...greetings, ...others] : [...others, ...greetings]),
+      ];
       return {
         worksAlone: await worksAlone(tx, visitorId),
         shift,
@@ -127,6 +141,7 @@ export class ShiftsService implements OnModuleDestroy {
             ? decisions.filter(({ kind }) => !changesDuringWork.has(kind))
             : decisions,
         bids: saved.map(summarizeBid),
+        watchedContracts: listWatched(endingContracts),
         dates,
         hasCalendar: this.calendar.isConnected,
       };
@@ -258,6 +273,8 @@ function describeNeed(decision: MorningDecision): string {
       return `${shortenTitle(decision.tender)}: stop this bid, no way works.`;
     case 'clash':
       return `${shortenTitle(decision.first.tender)} and ${shortenTitle(decision.second.tender)} start too close to each other.`;
+    case 'greet':
+      return `Say hello to ${formatCount(decision.contracts.length, 'buyer')}. Their contracts for our kind of work end soon.`;
     case 'proof':
       return `${shortenTitle(decision.tender)}: give me a proof for ${formatCount(decision.gaps.length, 'answer')}.`;
     case 'approve':

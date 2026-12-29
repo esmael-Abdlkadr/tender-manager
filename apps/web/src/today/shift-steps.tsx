@@ -25,7 +25,10 @@ const agents: Record<ShiftAgent, { Icon: LucideIcon; name: string }> = {
 const crew: readonly { agent: ShiftAgent; job: string }[] = [
   { agent: 'planner', job: 'Takes any order, tries it on a copy, and makes a plan.' },
   { agent: 'finder', job: 'Finds new public tenders and says no to the bad ones.' },
-  { agent: 'researcher', job: 'Looks up who won jobs like this before, and at what price.' },
+  {
+    agent: 'researcher',
+    job: 'Looks up who won jobs like this before, and which contracts end soon.',
+  },
   { agent: 'writer', job: 'Starts a bid for each good one and writes the answers.' },
   { agent: 'buyer', job: 'Reads our bid like the buyer and looks for reasons to say no.' },
   { agent: 'guard', job: 'Checks every promise in every bid, alone and together.' },

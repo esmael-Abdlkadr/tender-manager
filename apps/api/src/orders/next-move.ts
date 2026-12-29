@@ -26,6 +26,7 @@ const lookSchemas = [
     startsAfter: z.iso.date().nullable(),
   }),
   z.object({ tool: z.literal('findWinners'), words: z.string().min(2).max(60) }),
+  z.object({ tool: z.literal('findEnding'), words: z.string().max(60) }),
   z.object({ tool: z.literal('readBid'), bid: z.string() }),
 ] as const;
 
@@ -60,7 +61,7 @@ export type PlannedAction = AnswerMove['actions'][number];
 
 export const nextMove: Omit<AiTask<MoveInput, { move: Move }>, 'findProblems'> = {
   name: 'next-move',
-  version: 1,
+  version: 2,
   speed: 'quick',
   answerSchema: ({ looksLeft }) =>
     z.object({ move: looksLeft > 0 ? moveSchema : answerMoveSchema }),
@@ -73,6 +74,7 @@ Return one move:
 - tryFacts: change facts of the company on a copy, and see which bids break and how to save them. Use it always when the order says that something about the company is different or may be different. "value" is only the new value: a date like 2027-06-01, or a number without a unit. After it, all other moves use the copy.
 - searchTenders: search the open tenders. It shows new tenders with a name, for example "tender-4". It also shows tenders that already have a bid of us, and tenders that are not our work. "words": single words in lower case that such a tender can have in its title, with other words for the same thing. Use an empty list to see all. "maximumPounds" and "startsAfter" only if the order or a fact asks for it. Else null.
 - findWinners: see who won similar public contracts before, and at what price. "words": the kind of product or work in 1 to 3 words, as buyers write it, for example "finance system".
+- findEnding: see which contracts of other companies end in the next 12 months. The buyer may need a new contract, so this finds jobs before a tender is posted. "words": the kind of work in 1 to 3 words, or an empty text for all our kinds of work.
 - readBid: read one of our bids with its rules, answers and weak points.
 - answer: finish. "words": tell the person what you found and what you want to do. "actions": the plan. The person must say yes before anything happens.
 
@@ -81,6 +83,7 @@ How to work:
 - Think about what the order means for all bids, not only for one. If a fact changes, try it first.
 - If a bid breaks and has a way to save it, plan the first way that helps. If it has no way, plan to stop it, and search for another tender that fits the new facts.
 - If the order asks for one kind of work and nothing new of this kind fits, say that. If we already have a bid of this kind, name it. Do not offer another kind of work.
+- If the order asks about contracts that end, or about jobs that are not posted yet, use findEnding. We know only the last day of the old contract. Never say that the buyer will post a new tender. Say that the buyer may need a new contract.
 - Do not use the same move two times. Do not look at things that the order does not need.
 - You have "looksLeft" more looks before you must answer.
 

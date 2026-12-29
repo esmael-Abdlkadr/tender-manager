@@ -34,6 +34,8 @@ import {
   uuid,
 } from 'drizzle-orm/pg-core';
 
+export type EndingContractState = 'offered' | 'refused' | 'watched' | 'posted';
+
 export const appRole = pgRole('tender_app').existing();
 
 const bytea = customType<{ data: Buffer }>({ dataType: () => 'bytea' });
@@ -466,6 +468,27 @@ export const job = pgTable(
     uniqueIndex('one_open_job')
       .on(table.promiseId)
       .where(sql`${table.state} not in ('done', 'failed')`),
+    visibleToOwner(table.visitorId),
+  ],
+);
+
+export const endingContract = pgTable(
+  'ending_contract',
+  {
+    id: uuid().primaryKey().defaultRandom(),
+    visitorId: visitorId(),
+    noticeId: text().notNull(),
+    words: text().notNull(),
+    title: text().notNull(),
+    buyer: text().notNull(),
+    holder: text().notNull(),
+    price: jsonb().$type<Value>().notNull(),
+    endsAt: instant().notNull(),
+    state: text().$type<EndingContractState>().notNull().default('offered'),
+    createdAt: instant().notNull().defaultNow(),
+  },
+  (table) => [
+    unique('contract_once_for_each_visitor').on(table.visitorId, table.noticeId),
     visibleToOwner(table.visitorId),
   ],
 );

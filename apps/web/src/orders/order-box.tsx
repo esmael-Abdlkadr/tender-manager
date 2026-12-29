@@ -1,22 +1,27 @@
 import type { Morning } from '@tender/contract';
-import { ArrowUp, Mic, Square } from 'lucide-react';
+import { ArrowUp, Mic, Square, VolumeX } from 'lucide-react';
 import { type KeyboardEvent, type SubmitEvent, useId, useState } from 'react';
 import styles from './order-box.module.css';
 import { useSendOrder } from './use-orders';
 import { useSpeech } from './use-speech';
+import { useSpokenAnswers } from './use-spoken-answers';
 
 const longestOrder = 500;
 
 const examples = [
   'Our team is busy until June. What now?',
   'Find us a website job that starts after May.',
+  'Which website contracts end soon?',
   'Who wins GIS jobs, and at what price?',
 ];
 
 export function OrderBox({ morning }: { morning: Morning | undefined }) {
   const [words, setWords] = useState('');
+  const [isSpoken, setIsSpoken] = useState(false);
   const sendOrder = useSendOrder();
+  const voice = useSpokenAnswers(morning);
   const speech = useSpeech((spoken) => {
+    setIsSpoken(true);
     setWords(spoken.slice(0, longestOrder));
   });
   const fieldId = useId();
@@ -24,13 +29,15 @@ export function OrderBox({ morning }: { morning: Morning | undefined }) {
   const canSend = morning !== undefined && !isWorking && words.trim().length > 2;
   const problem = sendOrder.error?.message ?? speech.problem;
 
-  function send(order: string) {
+  function send(order: string, isSpokenOrder: boolean) {
     speech.cancel();
+    voice.talk(isSpokenOrder);
     sendOrder.mutate(
       { words: order },
       {
         onSuccess: () => {
           setWords('');
+          setIsSpoken(false);
         },
       },
     );
@@ -39,7 +46,7 @@ export function OrderBox({ morning }: { morning: Morning | undefined }) {
   function handleSubmit(event: SubmitEvent) {
     event.preventDefault();
     if (canSend) {
-      send(words);
+      send(words, isSpoken);
     }
   }
 
@@ -66,12 +73,25 @@ export function OrderBox({ morning }: { morning: Morning | undefined }) {
           value={words}
         />
         <div className={styles.buttons}>
+          {voice.isSpeaking && (
+            <button
+              aria-label="Stop the voice"
+              className={styles.speak}
+              onClick={voice.stop}
+              type="button"
+            >
+              <VolumeX aria-hidden size={17} />
+            </button>
+          )}
           {speech.canListen && (
             <button
               aria-label={speech.isListening ? 'Stop listening' : 'Speak'}
               aria-pressed={speech.isListening}
               className={styles.speak}
-              onClick={speech.toggle}
+              onClick={() => {
+                voice.stop();
+                speech.toggle();
+              }}
               type="button"
             >
               {speech.isListening ? (
@@ -97,7 +117,7 @@ export function OrderBox({ morning }: { morning: Morning | undefined }) {
             <button
               disabled={isWorking || !morning}
               onClick={() => {
-                send(example);
+                send(example, false);
               }}
               type="button"
             >

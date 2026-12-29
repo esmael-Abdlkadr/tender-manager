@@ -131,7 +131,7 @@ describe('the night work', () => {
   it('asks the buyer agent only about answers that code cannot compare', async () => {
     await workOnTheNewTender(answered({ objections: [] }));
 
-    const input = model.questions.at(-1)?.input ?? '';
+    const input = model.questions.at(-2)?.input ?? '';
     const ids = [...input.matchAll(/"id":\s*"([^"]+)"/g)].map(([, id]) => id);
     expect(ids).toEqual(['needs', 'rule-quality']);
   });
@@ -345,7 +345,9 @@ describe('the night work', () => {
 
     expect(bids).toHaveLength(2);
     expect(shift?.state).toBe('done');
-    expect(model.questions).toEqual([]);
+    expect(model.questions.map(({ input }) => Object.keys(JSON.parse(input) as object))).toEqual([
+      ['company'],
+    ]);
   });
 
   it('finishes the night when the AI and the tender site are down', async () => {

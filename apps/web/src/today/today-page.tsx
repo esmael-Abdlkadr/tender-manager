@@ -2,6 +2,7 @@ import { isQuestion, type Morning, type MorningDecision } from '@tender/contract
 import { describeNeeds, formatCount } from '@tender/text';
 import { DecisionList } from '../decisions/decision-list';
 import { useMorning } from '../decisions/use-morning';
+import { WatchedContracts } from '../ending-contracts/watched-contracts';
 import { LastAnswer } from '../orders/last-answer';
 import { OrderBox } from '../orders/order-box';
 import { useVisit } from '../visitor/use-visit';
@@ -41,6 +42,7 @@ export function TodayPage() {
               </section>
             )}
             <BidList bids={morning.bids} />
+            <WatchedContracts contracts={morning.watchedContracts} />
             <DateList dates={morning.dates} hasCalendar={morning.hasCalendar} />
             <p className={styles.quiet}>
               The tenders and the buyers’ notices are real. The company facts are test data.

@@ -55,7 +55,7 @@ export function comparePrice({ prices }: PastWinners, { pence }: Money): string 
   return `Our price is ${formatMoney(pence)}. ${cheaper} of the ${prices.length} winners were cheaper.`;
 }
 
-function hasAllWords(title: string, words: string): boolean {
+export function hasAllWords(title: string, words: string): boolean {
   const text = title.toLowerCase();
   return words
     .toLowerCase()
@@ -71,7 +71,7 @@ function countWinners(contracts: readonly PastContract[]): PastWinners['winners'
     .slice(0, 3);
 }
 
-function toCompany(name: string): string {
+export function toCompany(name: string): string {
   return name
     .toLowerCase()
     .replace(companyForms, '')

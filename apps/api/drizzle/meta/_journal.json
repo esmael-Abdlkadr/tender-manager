@@ -155,6 +155,20 @@
       "when": 1798575874749,
       "tag": "0021_orders_and_nights",
       "breakpoints": true
+    },
+    {
+      "idx": 22,
+      "version": "7",
+      "when": 1798579640745,
+      "tag": "0022_ending_contracts",
+      "breakpoints": true
+    },
+    {
+      "idx": 23,
+      "version": "7",
+      "when": 1798579641172,
+      "tag": "0023_ending_contracts_access",
+      "breakpoints": true
     }
   ]
 }

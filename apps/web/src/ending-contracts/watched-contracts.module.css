@@ -1,0 +1,29 @@
+.watched {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.watched header p {
+  color: var(--color-text-quiet);
+}
+
+.watched ul {
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-large);
+  overflow: clip;
+}
+
+.watched li {
+  display: grid;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-4);
+}
+
+.watched li:not(:last-child) {
+  border-bottom: 1px solid var(--color-line);
+}
+
+.posted {
+  color: var(--color-safe-text);
+  font-weight: 500;
+}

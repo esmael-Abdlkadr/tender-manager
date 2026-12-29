@@ -34,6 +34,10 @@ exports[`the night work > starts a bid, attacks it, fixes it, and asks for one y
     "guard",
     "If we win both, the team has two starts at the same time",
   ],
+  [
+    "researcher",
+    "I could not look for contracts that end soon",
+  ],
 ]
 `;
 
@@ -42,7 +46,7 @@ exports[`the night work > works once in the night for a person who said yes 1`] 
   {
     "body": "Good morning,
 
-I did 3 things while you were away. Nothing went to a buyer.
+I did 4 things while you were away. Nothing went to a buyer.
 
 I need your yes for this:
 - Put 2 ready sentences in 1 bid.

@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import { approvalListSchema, helperQuestionSchema, rescuePlanSchema } from './bids.js';
 import { bidDateSchema } from './dates.js';
+import { endingContractSchema, watchedContractSchema } from './ending-contracts.js';
 import { orderActionSchema } from './orders.js';
 import { shiftSchema } from './shifts.js';
 
@@ -50,6 +51,7 @@ export const decisionSchema = z.discriminatedUnion('kind', [
     laterStart: instantSchema,
     canAsk: z.boolean(),
   }),
+  z.object({ kind: z.literal('greet'), contracts: z.array(endingContractSchema).min(1) }),
 ]);
 
 export const bidSummarySchema = z.object({
@@ -71,6 +73,7 @@ export const morningSchema = z.object({
   shift: shiftSchema.nullable(),
   decisions: z.array(decisionSchema),
   bids: z.array(bidSummarySchema),
+  watchedContracts: z.array(watchedContractSchema),
   dates: z.array(bidDateSchema),
   hasCalendar: z.boolean(),
 });

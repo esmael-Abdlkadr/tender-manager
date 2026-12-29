@@ -1,5 +1,6 @@
 export * from './activity.js';
 export * from './bids.js';
+export * from './ending-contracts.js';
 export * from './fact-range.js';
 export * from './jobs.js';
 export * from './morning.js';
