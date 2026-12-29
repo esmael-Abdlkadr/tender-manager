@@ -26,7 +26,7 @@ import { CalendarService } from '../calendar/calendar.service.js';
 import { Database } from '../db/database.js';
 import { FirstDraftService } from '../first-draft/first-draft.service.js';
 import { insertObjections } from '../helpers/helpers.queries.js';
-import { findDrafted, reviewBid } from '../review/review-bid.js';
+import { findDrafted, findReviewable, reviewBid } from '../review/review-bid.js';
 import { chooseTenders, toChoiceInput } from '../scout/choose-tenders.js';
 import type { FoundTenderRow } from '../scout/found-tender.js';
 import type { Judgement } from '../scout/judge-tender.js';
@@ -229,7 +229,7 @@ export class NightWorkService {
 
   private async attackBid({ addStep, visitorId }: Worker, bidId: string): Promise<void> {
     const saved = await this.read(visitorId, bidId);
-    if (!saved || findDrafted(saved).length === 0 || isReviewed(saved)) {
+    if (!saved || findReviewable(saved).length === 0 || isReviewed(saved)) {
       return;
     }
     const title = shortenTitle(saved.tender.title);

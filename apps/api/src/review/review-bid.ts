@@ -11,10 +11,12 @@ import { fixAnswers } from './fix-answers.js';
 export type BidReview =
   { kind: 'reviewed'; objections: NewObjection[]; drafts: PromiseDraft[] } | AiFailure;
 
+const pricePromise = 'price';
+
 type DraftedPromise = SavedPromise & { draft: PromiseDraft };
 
 export async function reviewBid(ask: AskAi, saved: SavedBid): Promise<BidReview> {
-  const promises = findDrafted(saved);
+  const promises = findReviewable(saved);
   const review = await ask(findObjections, toObjectionsInput(saved, promises));
   if (review.kind !== 'answered') {
     return review;
@@ -46,6 +48,10 @@ export function findDrafted({ promises }: SavedBid): DraftedPromise[] {
   return promises.filter(
     (promise): promise is DraftedPromise => promise.approval === null && promise.draft !== null,
   );
+}
+
+export function findReviewable(saved: SavedBid): DraftedPromise[] {
+  return findDrafted(saved).filter(({ key }) => key !== pricePromise);
 }
 
 async function writeBetter(

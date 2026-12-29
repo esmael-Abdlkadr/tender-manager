@@ -111,6 +111,14 @@ describe('the night work', () => {
     expect(bid.facts.find(({ id }) => id === 'price')?.value).toEqual(money(219_997));
   });
 
+  it('does not ask the AI about the price, because code checks it', async () => {
+    await workOnTheNewTender(answered({ objections: [] }));
+
+    const input = model.questions.at(-1)?.input ?? '';
+    const ids = [...input.matchAll(/"id":\s*"([^"]+)"/g)].map(([, id]) => id);
+    expect(ids).toEqual(['needs', 'start', 'rule-quality', 'deadline']);
+  });
+
   it('approves everything that code can prove with one yes', async () => {
     const morning = await workOnTheNewTender(answered({ objections: [] }));
     const bidId = newBidOf(morning);
