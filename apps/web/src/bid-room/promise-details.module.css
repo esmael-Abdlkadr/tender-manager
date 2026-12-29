@@ -1,4 +1,5 @@
-.details {
+.details,
+.decision {
   display: grid;
   gap: var(--space-3);
 }

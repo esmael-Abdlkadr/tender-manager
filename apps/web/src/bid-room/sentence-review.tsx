@@ -67,37 +67,39 @@ export function SentenceReview({ now, promise, sources }: SentenceReviewProps) {
         />
       )}
 
-      <Evidence now={now} sources={sources} wording={wording} />
+      <div className={styles.decision}>
+        <Evidence now={now} sources={sources} wording={wording} />
 
-      {status.kind !== 'safe' && (
-        <ul className={styles.problems} role="status">
-          {status.reasons.map((reason) => (
-            <li key={JSON.stringify(reason)}>{formatReason(reason, sources)}</li>
-          ))}
-          <li>
-            <Link to="/facts">Open company facts</Link>
-          </li>
-        </ul>
-      )}
-      {approve.isError && (
-        <p className={styles.error} role="alert">
-          {approve.error.message}
-        </p>
-      )}
+        {status.kind !== 'safe' && (
+          <ul className={styles.problems} role="status">
+            {status.reasons.map((reason) => (
+              <li key={JSON.stringify(reason)}>{formatReason(reason, sources)}</li>
+            ))}
+            <li>
+              <Link to="/facts">Open company facts</Link>
+            </li>
+          </ul>
+        )}
+        {approve.isError && (
+          <p className={styles.error} role="alert">
+            {approve.error.message}
+          </p>
+        )}
 
-      <div className={styles.actions}>
-        <Button disabled={!canApprove} kind="main" onClick={handleApprove}>
-          {approve.isPending ? 'Saving' : 'Approve'}
-        </Button>
-        <Button
-          disabled={approve.isPending}
-          onClick={() => {
-            setEditedText(editedText === null ? plainText : null);
-          }}
-        >
-          {editedText === null && <Pencil aria-hidden size={14} />}
-          {editedText === null ? 'Edit' : 'Cancel'}
-        </Button>
+        <div className={styles.actions}>
+          <Button disabled={!canApprove} kind="main" onClick={handleApprove}>
+            {approve.isPending ? 'Saving' : 'Approve'}
+          </Button>
+          <Button
+            disabled={approve.isPending}
+            onClick={() => {
+              setEditedText(editedText === null ? plainText : null);
+            }}
+          >
+            {editedText === null && <Pencil aria-hidden size={14} />}
+            {editedText === null ? 'Edit' : 'Cancel'}
+          </Button>
+        </div>
       </div>
     </section>
   );

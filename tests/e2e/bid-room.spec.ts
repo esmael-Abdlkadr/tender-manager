@@ -127,3 +127,14 @@ test('an old answer from the server never hides a new approval', async ({ page }
 
   await expect(page.getByText('Not ready: 2 promises to check')).toBeVisible();
 });
+
+test('the approve button never covers the sentence', async ({ page }) => {
+  await page.setViewportSize({ width: 420, height: 560 });
+  await openBidRoom(page);
+  await openPromise(page, finance);
+
+  const sentence = await page.getByRole('blockquote').boundingBox();
+  const button = await page.getByRole('button', { name: 'Approve' }).boundingBox();
+
+  expect(button?.y).toBeGreaterThanOrEqual((sentence?.y ?? 0) + (sentence?.height ?? 0));
+});
