@@ -50,6 +50,20 @@
       "when": 1798541998243,
       "tag": "0006_bid_round",
       "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1798542720724,
+      "tag": "0007_emails",
+      "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1798542731456,
+      "tag": "0008_email_access",
+      "breakpoints": true
     }
   ]
 }

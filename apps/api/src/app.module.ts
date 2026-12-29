@@ -1,4 +1,5 @@
 import { Module } from '@nestjs/common';
+import { ActivityModule } from './activity/activity.module.js';
 import { BidsModule } from './bids/bids.module.js';
 import { CompanyModule } from './company/company.module.js';
 import { ConfigModule } from './config/config.module.js';
@@ -11,6 +12,7 @@ import { VisitorsModule } from './visitors/visitors.module.js';
 
 @Module({
   imports: [
+    ActivityModule,
     BidsModule,
     CompanyModule,
     ConfigModule,

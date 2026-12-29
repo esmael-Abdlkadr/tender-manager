@@ -5,6 +5,7 @@ import { AppModule } from '../app.module.js';
 import { LANGUAGE_MODELS, type LanguageModel } from '../ai/language-model.js';
 import { ENVIRONMENT, type Environment } from '../config/environment.js';
 import { configureApp } from '../configure-app.js';
+import { MAILER, type Mailer } from '../emails/mailer.js';
 import { FindTender } from '../tenders/find-tender.js';
 import { FakeFindTender } from './fake-find-tender.js';
 
@@ -14,6 +15,7 @@ type TestAppOptions = {
   databaseUrl?: string;
   models?: readonly LanguageModel[];
   findTender?: Pick<FindTender, 'readRecord'>;
+  mailer?: Mailer | null;
 };
 
 export type TestApp = { app: NestExpressApplication; url: string };
@@ -22,6 +24,7 @@ export async function startTestApp({
   databaseUrl = inject('databases').app,
   models = [],
   findTender = new FakeFindTender(),
+  mailer = null,
 }: TestAppOptions = {}): Promise<TestApp> {
   const environment: Environment = {
     NODE_ENV: 'test',
@@ -29,6 +32,7 @@ export async function startTestApp({
     DATABASE_URL: databaseUrl,
     COOKIE_SECRET: 'cookie-secret-that-is-only-for-tests',
     TIMER_SECRET: timerSecret,
+    APP_URL: 'https://tender.test',
   };
   const testingModule = await Test.createTestingModule({ imports: [AppModule] })
     .overrideProvider(ENVIRONMENT)
@@ -37,6 +41,8 @@ export async function startTestApp({
     .useValue(models)
     .overrideProvider(FindTender)
     .useValue(findTender)
+    .overrideProvider(MAILER)
+    .useValue(mailer)
     .compile();
 
   const app = testingModule.createNestApplication<NestExpressApplication>({ logger: false });

@@ -193,3 +193,18 @@ test('the approve button never covers the sentence', async ({ page }) => {
 
   expect(button?.y).toBeGreaterThanOrEqual((sentence?.y ?? 0) + (sentence?.height ?? 0));
 });
+
+test('the activity keeps every step and the email to the team', async ({ page }) => {
+  await openBidRoom(page);
+  await openPromise(page, price);
+  await approve(page);
+  await changeFact(page, 'Our yearly sales', '900000');
+  await page.goto('/bid/activity');
+
+  await expect(page.getByText(`You approved: ${price}`)).toBeVisible();
+  await expect(page.getByText('1,200,000 GBP → 900,000 GBP', { exact: true })).toBeVisible();
+  await expect(page.getByText('It was not sent. Email is not connected here.')).toBeVisible();
+
+  await page.getByText('1 promise broken: Finance system, The First Federation Trust').click();
+  await expect(page.getByText('Broken: Our yearly sales must be at least')).toBeVisible();
+});

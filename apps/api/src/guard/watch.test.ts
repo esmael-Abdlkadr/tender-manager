@@ -1,6 +1,7 @@
 import type { Bid } from '@tender/contract';
-import { afterEach, beforeEach, describe, expect, inject, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, inject, it, vi } from 'vitest';
 import { FakeFindTender } from '../testing/fake-find-tender.js';
+import { FakeMailer } from '../testing/fake-mailer.js';
 import { answered, FakeModel } from '../testing/fake-model.js';
 import { startTestApp, type TestApp, timerSecret } from '../testing/test-app.js';
 import { createTestDatabase, type TestDatabase } from '../testing/test-database.js';
@@ -35,6 +36,7 @@ const deadlineReading = answered({
 describe('watching a tender', () => {
   let database: TestDatabase;
   let findTender: FakeFindTender;
+  let mailer: FakeMailer;
   let model: FakeModel;
   let testApp: TestApp;
   let visitor: TestVisitor;
@@ -43,7 +45,13 @@ describe('watching a tender', () => {
     database = await createTestDatabase(inject('databases').template);
     findTender = new FakeFindTender();
     model = new FakeModel();
-    testApp = await startTestApp({ databaseUrl: database.app, findTender, models: [model] });
+    mailer = new FakeMailer();
+    testApp = await startTestApp({
+      databaseUrl: database.app,
+      findTender,
+      mailer,
+      models: [model],
+    });
     visitor = await TestVisitor.start(testApp.url);
   });
 
@@ -161,6 +169,29 @@ describe('watching a tender', () => {
     model.willReply(deadlineReading);
     expect(await runTimer()).toMatchObject({ failures: 0 });
     expect((await visitor.readBid()).watch.newerNotice?.isRead).toBe(true);
+  });
+
+  it('sends one email when it finds a notice and one when it understands it', async () => {
+    findTender.publish(earlierDeadline);
+    model.willReply({ kind: 'busy' }, { kind: 'busy' }, deadlineReading);
+
+    for (let run = 1; run <= 4; run += 1) {
+      await runTimer();
+      await vi.waitFor(() => {
+        expect(mailer.emails).toHaveLength(run < 3 ? 1 : 2);
+      });
+    }
+
+    const [found, understood] = mailer.emails;
+    expect(found?.subject).toBe(
+      'New notice from the buyer: Finance system, The First Federation Trust',
+    );
+    expect(found?.body).toContain('a new notice on 30 December.');
+    expect(found?.body).toContain('Please open it yourself.');
+    expect(understood?.body).toContain(
+      '- Last day to send: 22 January 2027, 12:00 → 20 January 2027, 12:00',
+    );
+    expect((await visitor.readActivity()).filter(({ kind }) => kind === 'email')).toEqual([]);
   });
 
   it('shows a notice that it cannot read', async () => {

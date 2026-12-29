@@ -51,6 +51,7 @@ export function BidRoom() {
           <NavLink to={{ pathname: '/bid/promises', search }}>
             Promises <span className={styles.count}>{bid.promises.length}</span>
           </NavLink>
+          <NavLink to={{ pathname: '/bid/activity', search }}>Activity</NavLink>
         </nav>
         <Fragment key={replayCount}>
           <Outlet context={view} />

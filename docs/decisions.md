@@ -125,3 +125,23 @@ The page shows the new notice and the bid is not ready. The bid moves only when 
 ## A changed file blocks the bid until a person reads it
 
 Often the real change is in a file behind the login of the buyer, and the agent cannot see it. So plain code looks for sentences about new or changed files in the message from the buyer. The bid is not ready until a person reads the file and writes what is different. In 90 real messages from December 2026, 22 had such a sentence. The words can miss a file, so this is a help and not a proof.
+
+## An email is saved together with its cause
+
+When a fact breaks a promise, or a notice opens promises again, the email is written in the same transaction as the change. So a change never loses its email, and an email never speaks about a change that was not saved. It is sent after the transaction.
+
+## Code writes the emails, not the AI
+
+An alert must be exact: the old value, the new value, the promises it hits and why. Code already knows all of this, so there is nothing to invent and no AI call to pay.
+
+## An email is never sent twice by itself
+
+Before sending, the email is marked as `sending`. If Gmail does not answer, or the server stops in the middle, nobody knows if it was sent. Then the page says so, and only a person can send it again. If Google clearly refused it, the page says that it was not sent.
+
+## Emails go to one test address
+
+The address is in the settings of the server and never comes from the page. A visitor can cause 5 emails a day and the app 30. The logs have the answer of Gmail, but no address and no text.
+
+## The activity is read, not written
+
+The activity page is built from the rows that already exist: approvals, versions of facts, jobs, file checks and emails. There is no second record that could say something else.

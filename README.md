@@ -14,7 +14,7 @@ pnpm db:migrate
 pnpm dev
 ```
 
-The app also works without `GEMINI_API_KEY`. Then it shows the saved AI answers and does not write new ones.
+The app also works without `GEMINI_API_KEY`. Then it shows the saved AI answers and does not write new ones. Without the four `GMAIL_` values it writes the emails and shows them, but does not send them.
 
 The page is on http://localhost:5173 and the API is on http://localhost:3000/api.
 

@@ -1,0 +1,41 @@
+import { z } from 'zod';
+
+export const emailStateSchema = z.enum([
+  'waiting',
+  'sending',
+  'sent',
+  'unsure',
+  'failed',
+  'limitReached',
+  'notConnected',
+]);
+
+const entrySchema = z.object({ id: z.string(), at: z.iso.datetime({ offset: true }) });
+
+const activityEntrySchema = z.discriminatedUnion('kind', [
+  entrySchema.extend({
+    kind: z.literal('notice'),
+    url: z.url(),
+    changedRules: z.array(z.string()),
+  }),
+  entrySchema.extend({
+    kind: z.literal('fact'),
+    title: z.string(),
+    before: z.string(),
+    after: z.string(),
+  }),
+  entrySchema.extend({ kind: z.literal('sentence'), promise: z.string(), isWritten: z.boolean() }),
+  entrySchema.extend({ kind: z.literal('approval'), promise: z.string(), sentence: z.string() }),
+  entrySchema.extend({ kind: z.literal('file'), note: z.string() }),
+  entrySchema.extend({
+    kind: z.literal('email'),
+    subject: z.string(),
+    body: z.string(),
+    state: emailStateSchema,
+  }),
+]);
+
+export const activitySchema = z.array(activityEntrySchema);
+
+export type EmailState = z.infer<typeof emailStateSchema>;
+export type ActivityEntry = z.infer<typeof activityEntrySchema>;

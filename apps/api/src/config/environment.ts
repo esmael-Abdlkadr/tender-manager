@@ -1,15 +1,39 @@
 import { z } from 'zod';
 
 const secretSchema = z.string().min(32);
+const optionalSchema = z
+  .string()
+  .trim()
+  .transform((value) => value || undefined)
+  .optional();
 
-const environmentSchema = z.object({
-  NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),
-  PORT: z.coerce.number().int().positive().default(3000),
-  DATABASE_URL: z.url({ protocol: /^postgres(ql)?$/ }),
-  COOKIE_SECRET: secretSchema,
-  TIMER_SECRET: secretSchema,
-  GEMINI_API_KEY: z.string().optional(),
-});
+const gmailNames = [
+  'GMAIL_CLIENT_ID',
+  'GMAIL_CLIENT_SECRET',
+  'GMAIL_REFRESH_TOKEN',
+  'GMAIL_RECIPIENT',
+] as const;
+
+const environmentSchema = z
+  .object({
+    NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),
+    PORT: z.coerce.number().int().positive().default(3000),
+    DATABASE_URL: z.url({ protocol: /^postgres(ql)?$/ }),
+    COOKIE_SECRET: secretSchema,
+    TIMER_SECRET: secretSchema,
+    GEMINI_API_KEY: optionalSchema,
+    GMAIL_CLIENT_ID: optionalSchema,
+    GMAIL_CLIENT_SECRET: optionalSchema,
+    GMAIL_REFRESH_TOKEN: optionalSchema,
+    GMAIL_RECIPIENT: z.email().or(z.literal('')).optional(),
+    APP_URL: z.url().default('http://localhost:5173'),
+  })
+  .superRefine((environment, context) => {
+    const missing = gmailNames.filter((name) => !environment[name]);
+    if (missing.length > 0 && missing.length < gmailNames.length) {
+      context.addIssue(`Gmail also needs ${missing.join(', ')}`);
+    }
+  });
 
 export type Environment = Readonly<z.infer<typeof environmentSchema>>;
 

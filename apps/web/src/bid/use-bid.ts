@@ -22,7 +22,7 @@ export type Approval = Pick<ApprovalRequest, 'round' | 'sentence' | 'sourceVersi
 };
 
 const firstBid = bidSchema.parse(firstBidFile);
-const bidKey = (bidId?: string) => (bidId ? ['bid', bidId] : ['bid']);
+export const bidKey = (bidId?: string) => (bidId ? ['bid', bidId] : ['bid']);
 
 function useBidQuery() {
   const { data: visit } = useVisit();

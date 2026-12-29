@@ -13,7 +13,16 @@ describe('readEnvironment', () => {
       ...complete,
       NODE_ENV: 'development',
       PORT: 3000,
+      APP_URL: 'http://localhost:5173',
     });
+  });
+
+  it('wants all values for Gmail or none', () => {
+    const empty = { GEMINI_API_KEY: '', GMAIL_CLIENT_ID: '', GMAIL_RECIPIENT: '' };
+    const read = () => readEnvironment({ ...complete, GMAIL_CLIENT_ID: 'client' });
+
+    expect(readEnvironment({ ...complete, ...empty }).GMAIL_CLIENT_ID).toBeUndefined();
+    expect(read).toThrow(/GMAIL_CLIENT_SECRET, GMAIL_REFRESH_TOKEN, GMAIL_RECIPIENT/);
   });
 
   it('names every variable that is wrong', () => {

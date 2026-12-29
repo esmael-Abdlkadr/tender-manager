@@ -1,4 +1,4 @@
-import type { Job, Passage, Quote } from '@tender/contract';
+import type { EmailState, Job, Passage, Quote } from '@tender/contract';
 import type { Check, Section, SourceVersions, Value } from '@tender/engine';
 import { type SQL, sql } from 'drizzle-orm';
 import {
@@ -94,15 +94,19 @@ export const aiAnswer = pgTable('ai_answer', {
   answeredAt: instant().notNull(),
 });
 
-export const aiUsage = pgTable(
-  'ai_usage',
-  {
-    day: date().notNull(),
-    spender: text().notNull(),
-    calls: integer().notNull(),
-  },
-  (table) => [primaryKey({ columns: [table.day, table.spender] })],
-);
+const dailyUsage = () => ({
+  day: date().notNull(),
+  spender: text().notNull(),
+  calls: integer().notNull(),
+});
+
+export const aiUsage = pgTable('ai_usage', dailyUsage(), (table) => [
+  primaryKey({ columns: [table.day, table.spender] }),
+]);
+
+export const emailUsage = pgTable('email_usage', dailyUsage(), (table) => [
+  primaryKey({ columns: [table.day, table.spender] }),
+]);
 
 export const visitor = pgTable(
   'visitor',
@@ -249,6 +253,31 @@ export const job = pgTable(
       .on(table.promiseId)
       .where(sql`${table.state} not in ('done', 'failed')`),
     visibleToOwner(table.visitorId),
+  ],
+);
+
+export const email = pgTable(
+  'email',
+  {
+    id: uuid().primaryKey().defaultRandom(),
+    visitorId: uuid().references(() => visitor.id, { onDelete: 'cascade' }),
+    bidId: uuid().references(() => bid.id, { onDelete: 'cascade' }),
+    topic: text().unique(),
+    subject: text().notNull(),
+    body: text().notNull(),
+    state: text().$type<EmailState>().notNull().default('waiting'),
+    createdAt: instant().notNull().defaultNow(),
+    touchedAt: instant().notNull().defaultNow(),
+  },
+  (table) => [
+    index().on(table.bidId),
+    visibleToOwner(table.visitorId),
+    pgPolicy('visible_to_guard', {
+      for: 'all',
+      to: appRole,
+      using: sql`${table.visitorId} is null`,
+      withCheck: sql`${table.visitorId} is null`,
+    }),
   ],
 );
 

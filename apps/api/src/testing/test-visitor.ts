@@ -1,4 +1,6 @@
 import {
+  type ActivityEntry,
+  activitySchema,
   type ApprovalRequest,
   type Bid,
   type BidPromise,
@@ -50,6 +52,11 @@ export class TestVisitor {
   async readBid(): Promise<Bid> {
     const response = await this.request(`bids/${this.bidId}`);
     return bidSchema.parse(await response.json());
+  }
+
+  async readActivity(): Promise<ActivityEntry[]> {
+    const response = await this.request(`bids/${this.bidId}/activity`);
+    return activitySchema.parse(await response.json());
   }
 
   approve(bid: Bid, promise: BidPromise, change: Partial<ApprovalRequest> = {}): Promise<Response> {

@@ -1,0 +1,38 @@
+.email {
+  display: grid;
+  gap: var(--space-2);
+  justify-items: start;
+}
+
+.state {
+  color: var(--color-open-text);
+}
+
+.state[data-state='sent'] {
+  color: var(--color-safe-text);
+}
+
+.letter {
+  width: 100%;
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius);
+  background: var(--color-canvas);
+}
+
+.letter summary {
+  padding: var(--space-3);
+  cursor: pointer;
+  font-weight: 500;
+}
+
+.body {
+  padding: var(--space-3);
+  border-top: 1px solid var(--color-line);
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
+.error {
+  color: var(--color-broken);
+}

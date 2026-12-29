@@ -1,12 +1,18 @@
-import { Injectable, Logger } from '@nestjs/common';
+import { Inject, Injectable, Logger } from '@nestjs/common';
+import { type AlertCause, writeNoticeAlert } from '@tender/text';
 import { AiService } from '../ai/ai.service.js';
-import { Database } from '../db/database.js';
+import { ENVIRONMENT, type Environment } from '../config/environment.js';
+import { Database, type Transaction } from '../db/database.js';
+import { insertGuardEmail } from '../emails/emails.queries.js';
+import { EmailsService } from '../emails/emails.service.js';
 import { FindTender } from '../tenders/find-tender.js';
-import { readNotice, readReleases, type Release } from '../tenders/notice-reader.js';
+import { noticeUrl, readNotice, readReleases, type Release } from '../tenders/notice-reader.js';
 import {
   insertNotice,
   listTenderIds,
+  type NoticeRow,
   readLatestTender,
+  type RuleVersionRow,
   saveTenderCheck,
 } from '../tenders/tenders.queries.js';
 import { currentRules, toChangeInput, toRuleVersions } from './changed-rules.js';
@@ -22,6 +28,8 @@ export class WatchService {
     private readonly database: Database,
     private readonly findTender: FindTender,
     private readonly ai: AiService,
+    private readonly emails: EmailsService,
+    @Inject(ENVIRONMENT) private readonly environment: Environment,
   ) {}
 
   async checkTenders(): Promise<WatchReport> {
@@ -37,6 +45,7 @@ export class WatchService {
         this.logger.warn(`Tender ${tenderId}: ${String(error)}`);
       }
     }
+    this.emails.sendWaiting('guard');
     return report;
   }
 
@@ -44,7 +53,12 @@ export class WatchService {
     const { notice: known } = await this.database.asSystem((tx) => readLatestTender(tx, tenderId));
     const newReleases = releases.filter(({ publishedAt }) => publishedAt > known.publishedAt);
     for (const release of newReleases) {
-      await this.readRelease(tenderId, release);
+      try {
+        await this.readRelease(tenderId, release);
+      } catch (error) {
+        await this.database.asSystem((tx) => this.saveAlert(tx, tenderId, release, null));
+        throw error;
+      }
     }
     return newReleases.length;
   }
@@ -56,7 +70,7 @@ export class WatchService {
     const input = toChangeInput(rules, latest.notice, notice);
 
     if (input.changedSections.length === 0) {
-      await this.database.asSystem((tx) => insertNotice(tx, notice, []));
+      await this.saveNotice(release, notice, [], rules);
       return;
     }
     const reading = await this.ai.ask('guard', readChange, input);
@@ -64,6 +78,40 @@ export class WatchService {
       throw new Error(`The change ${notice.id} was not read: ${reading.kind}`);
     }
     const changedRules = toRuleVersions(reading.answer, rules, notice);
-    await this.database.asSystem((tx) => insertNotice(tx, notice, changedRules));
+    await this.saveNotice(release, notice, changedRules, rules);
+  }
+
+  private saveNotice(
+    release: Release,
+    notice: NoticeRow,
+    changedRules: readonly RuleVersionRow[],
+    oldRules: readonly RuleVersionRow[],
+  ): Promise<void> {
+    const causes = changedRules.map(({ ruleId, title, value }) => ({
+      title,
+      before: oldRules.find((rule) => rule.ruleId === ruleId)?.value ?? null,
+      value,
+    }));
+    return this.database.asSystem(async (tx) => {
+      await insertNotice(tx, notice, changedRules);
+      await this.saveAlert(tx, notice.tenderId, release, causes);
+    });
+  }
+
+  private async saveAlert(
+    tx: Transaction,
+    tenderId: string,
+    { id, publishedAt }: Release,
+    causes: readonly AlertCause[] | null,
+  ): Promise<void> {
+    const { tender } = await readLatestTender(tx, tenderId);
+    const alert = writeNoticeAlert({
+      tender: `${tender.title}, ${tender.buyer}`,
+      publishedAt: publishedAt.toISOString(),
+      causes,
+      noticeUrl: noticeUrl(id),
+      bidUrl: new URL('/bid', this.environment.APP_URL).href,
+    });
+    await insertGuardEmail(tx, `${id}-${causes ? 'read' : 'unread'}`, alert);
   }
 }

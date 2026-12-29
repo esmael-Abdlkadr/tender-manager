@@ -1,6 +1,7 @@
 import { QueryClientProvider } from '@tanstack/react-query';
 import { createBrowserRouter, Navigate, RouterProvider } from 'react-router';
 import { BidRoom } from '../bid-room/bid-room';
+import { ActivityPage } from '../activity/activity-page';
 import { ImpactPage } from '../bid-room/impact-page';
 import { PromisesPage } from '../bid-room/promises-page';
 import { FactsPage } from '../company/facts-page';
@@ -21,6 +22,7 @@ const router = createBrowserRouter([
         children: [
           { index: true, element: <ImpactPage /> },
           { path: 'promises', element: <PromisesPage /> },
+          { path: 'activity', element: <ActivityPage /> },
         ],
       },
       { path: 'documents', element: <UploadsPage /> },

@@ -1,3 +1,4 @@
+export * from './activity.js';
 export * from './bids.js';
 export * from './jobs.js';
 export * from './health.js';

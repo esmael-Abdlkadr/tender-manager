@@ -1,0 +1,108 @@
+import type { EmailState } from '@tender/contract';
+import type { EmailText } from '@tender/text';
+import { and, desc, eq, inArray, isNull, lt, or, type SQL, sql } from 'drizzle-orm';
+import { takeOneOfToday } from '../db/daily-limit.js';
+import type { Transaction } from '../db/database.js';
+import { email, emailUsage } from '../db/schema.js';
+import type { VisitorId } from '../visitors/visitor-id.js';
+
+export type Sender = VisitorId | 'guard';
+
+export type TakenEmail = EmailText & { id: string };
+
+export type SavedEmail = TakenEmail & { state: EmailState; createdAt: Date };
+
+const emailsPerDay = { spender: 5, app: 30 };
+const isSilent = lt(email.touchedAt, sql`now() - interval '60 seconds'`);
+const isNotSent = or(
+  inArray(email.state, ['unsure', 'failed', 'limitReached', 'notConnected']),
+  and(inArray(email.state, ['waiting', 'sending']), isSilent),
+);
+
+export async function insertBidEmail(
+  tx: Transaction,
+  visitorId: VisitorId,
+  bidId: string,
+  text: EmailText,
+): Promise<void> {
+  await tx.insert(email).values({ ...text, visitorId, bidId });
+}
+
+export async function insertGuardEmail(
+  tx: Transaction,
+  topic: string,
+  text: EmailText,
+): Promise<void> {
+  await tx
+    .insert(email)
+    .values({ ...text, topic })
+    .onConflictDoNothing();
+}
+
+export function takeWaitingEmails(tx: Transaction, sender: Sender): Promise<TakenEmail[]> {
+  return takeEmails(tx, sender, eq(email.state, 'waiting'));
+}
+
+export async function takeUnsentEmail(
+  tx: Transaction,
+  sender: Sender,
+  emailId: string,
+): Promise<TakenEmail | null> {
+  const [taken] = await takeEmails(tx, sender, and(eq(email.id, emailId), isNotSent));
+  return taken ?? null;
+}
+
+export async function saveEmailState(
+  tx: Transaction,
+  sender: Sender,
+  emailId: string,
+  state: EmailState,
+): Promise<void> {
+  await tx
+    .update(email)
+    .set({ state, touchedAt: sql`now()` })
+    .where(and(isFrom(sender), eq(email.id, emailId), eq(email.state, 'sending')));
+}
+
+export function takeOneEmailOfToday(tx: Transaction, sender: Sender): Promise<boolean> {
+  return takeOneOfToday(tx, emailUsage, sender, emailsPerDay);
+}
+
+export async function listEmails(
+  tx: Transaction,
+  visitorId: VisitorId,
+  bidId: string,
+): Promise<SavedEmail[]> {
+  return tx
+    .select({
+      id: email.id,
+      subject: email.subject,
+      body: email.body,
+      createdAt: email.createdAt,
+      state: sql<EmailState>`
+        case
+          when ${email.state} = 'sending' and ${isSilent} then 'unsure'
+          when ${email.state} = 'waiting' and ${isSilent} then 'failed'
+          else ${email.state}
+        end`,
+    })
+    .from(email)
+    .where(and(isFrom(visitorId), eq(email.bidId, bidId)))
+    .orderBy(desc(email.createdAt));
+}
+
+function takeEmails(
+  tx: Transaction,
+  sender: Sender,
+  condition: SQL | undefined,
+): Promise<TakenEmail[]> {
+  return tx
+    .update(email)
+    .set({ state: 'sending', touchedAt: sql`now()` })
+    .where(and(isFrom(sender), condition))
+    .returning({ id: email.id, subject: email.subject, body: email.body });
+}
+
+function isFrom(sender: Sender): SQL {
+  return sender === 'guard' ? isNull(email.visitorId) : eq(email.visitorId, sender);
+}
