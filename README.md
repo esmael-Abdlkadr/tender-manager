@@ -29,10 +29,17 @@ To check a live address: `BASE_URL=https://... TIMER_SECRET=... pnpm test:e2e`
 
 ## Where things are
 
-| Folder              | What is inside                           |
-| ------------------- | ---------------------------------------- |
-| `apps/web`          | The page: React, Vite, TanStack Query    |
-| `apps/api`          | The API: NestJS, Drizzle, PostgreSQL     |
-| `packages/contract` | The data that the page and the API share |
-| `tests/e2e`         | Browser tests                            |
-| `docs`              | Decisions and their reasons              |
+| Folder              | What is inside                                                      |
+| ------------------- | ------------------------------------------------------------------- |
+| `apps/web`          | The page: React, Vite, TanStack Query                               |
+| `apps/api`          | The API: NestJS, Drizzle, PostgreSQL                                |
+| `packages/engine`   | The rules of the product: checks, promise status, comparing notices |
+| `packages/contract` | The data that the page and the API share                            |
+| `packages/demo`     | The demo bid: rules from a real tender, facts of a test company     |
+| `fixtures`          | Real notices, never edited                                          |
+| `tests/e2e`         | Browser tests                                                       |
+| `docs`              | Decisions and their reasons                                         |
+
+## Where the data comes from
+
+The tender is real: [Provision of Financial Management System](https://www.find-tender.service.gov.uk/Notice/118818-2026), First Federation Trust. It contains public sector information licensed under the [Open Government Licence v3.0](https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/). The company facts are test data.

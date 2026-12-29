@@ -21,3 +21,35 @@ The page is a static site and does not sleep. It sends `/api` to the API service
 ## A failed query never shows its values
 
 Drizzle adds the values of a query to the error message. `Database` removes them, because errors go to the logs.
+
+## One function decides if a promise is safe
+
+`promiseStatus` in `packages/engine` is the only place that decides. The API uses it to show a bid and to accept an approval, and the page can use the same code. If something is missing or cannot be compared, the answer is "check again", never "safe".
+
+## An approval is a copy, not a mark
+
+An approval keeps the exact sentence, its checks and the version of every rule and fact behind it. It is never changed. The app role has no right to update that table. A new approval is a new row.
+
+## A person approves only what they saw
+
+The page sends the versions that the person had on the screen. If a rule or a fact changed after that, the API answers 409 and nothing is saved. The visitor row is locked first, so two approvals cannot pass at the same time.
+
+## A sentence has places, not numbers
+
+A sentence says `{price}`, not 230,000. A number that a person or the AI types has no fact behind it, so the promise cannot become safe.
+
+## Spaces are not a change
+
+In the real change of 15 December, the finance section of the notice differs only in spaces. The new finance limits are in the message from the buyer. So sections are compared without extra spaces, and the message is a section too.
+
+## Every rule quotes the notice
+
+Each version of a rule keeps the exact words it comes from. A test checks these words in the real notice. If a section changed and no rule quotes it, the bid shows it in `unexplainedChanges`.
+
+## The demo bid lives at the time of its notice
+
+Statuses use the time when the notice was published, not the time now. If not, the demo would break after the last day of the tender, 22 January 2027.
+
+## Code that shares a transaction is a function
+
+One transaction can touch the visitor, the facts and the bid. So queries are plain functions that take the transaction, and another module can call them.
