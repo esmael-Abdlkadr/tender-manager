@@ -19,6 +19,7 @@
     "@tender/engine": "workspace:*",
     "@tender/text": "workspace:*",
     "cookie-parser": "^1.4.7",
+    "docx": "^9.22.0",
     "drizzle-orm": "^0.45.4",
     "helmet": "^9.0.0",
     "pg": "^8.23.1",
@@ -34,6 +35,7 @@
     "@types/node": "catalog:",
     "@types/pg": "^8.23.1",
     "drizzle-kit": "^0.31.11",
+    "fflate": "^0.8.4",
     "typescript": "catalog:"
   }
 }

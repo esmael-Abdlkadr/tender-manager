@@ -145,3 +145,7 @@ The address is in the settings of the server and never comes from the page. A vi
 ## The activity is read, not written
 
 The activity page is built from the rows that already exist: approvals, versions of facts, jobs, file checks and emails. There is no second record that could say something else.
+
+## The Word file is only for the buyer
+
+The file has the approved sentences and nothing else. Our checks, the notes of the team and private facts stay in the app. The API makes the file only when the bid is ready, and calculates this again for every download.

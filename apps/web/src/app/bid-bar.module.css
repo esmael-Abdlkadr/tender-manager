@@ -54,6 +54,10 @@
   vertical-align: 0.0625rem;
 }
 
+.download {
+  margin-left: auto;
+}
+
 .readiness[data-is-ready='true'] {
   background: var(--color-safe-soft);
 }
@@ -84,5 +88,10 @@
     padding: 0;
     border: 0;
     color: var(--color-text-quiet);
+  }
+
+  .download {
+    margin-block: var(--space-2) 0;
+    margin-left: 0;
   }
 }

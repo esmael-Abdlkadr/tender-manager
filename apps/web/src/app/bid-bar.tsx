@@ -1,11 +1,12 @@
 import type { Bid } from '@tender/contract';
 import { formatCount, formatDateTime } from '@tender/text';
-import { Clock, Folder } from 'lucide-react';
+import { Clock, Download, Folder } from 'lucide-react';
 import { useBid } from '../bid/use-bid';
+import { ButtonLink } from '../ui/button-link';
 import styles from './bid-bar.module.css';
 
 export function BidBar() {
-  const { buyer, notice, readiness, title } = useBid();
+  const { buyer, id, notice, readiness, title } = useBid();
 
   return (
     <div className={styles.bar}>
@@ -22,6 +23,14 @@ export function BidBar() {
       <p aria-live="polite" className={styles.readiness} data-is-ready={readiness.isReady}>
         {describeReadiness(readiness)}
       </p>
+      {readiness.isReady && (
+        <div className={styles.download}>
+          <ButtonLink download href={`/api/bids/${id}/word`}>
+            <Download aria-hidden size={15} />
+            Download Word file
+          </ButtonLink>
+        </div>
+      )}
     </div>
   );
 }

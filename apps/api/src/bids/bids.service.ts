@@ -20,12 +20,16 @@ import {
 } from './bids.queries.js';
 import { insertDemoBid } from './demo-bid.js';
 import { toBid } from './saved-bid.js';
+import { type WordFile, writeWordFile } from './word-file.js';
 
 export type ApproveResult =
   | { kind: 'approved' }
   | { kind: 'notFound' }
   | { kind: 'tooLate' }
   | { kind: 'notSafe'; status: PromiseStatus };
+
+export type WordFileResult =
+  { kind: 'written'; file: WordFile } | { kind: 'notFound' } | { kind: 'notReady' };
 
 export type BidChangeResult = 'saved' | 'notFound' | 'tooLate';
 
@@ -43,6 +47,16 @@ export class BidsService {
       const saved = await readBid(tx, visitorId, bidId);
       return saved && toBid(saved);
     });
+  }
+
+  async writeWordFile(visitorId: VisitorId, bidId: string): Promise<WordFileResult> {
+    const bid = await this.find(visitorId, bidId);
+    if (!bid) {
+      return { kind: 'notFound' };
+    }
+    return bid.readiness.isReady
+      ? { kind: 'written', file: await writeWordFile(bid) }
+      : { kind: 'notReady' };
   }
 
   async replay(visitorId: VisitorId, bidId: string): Promise<boolean> {

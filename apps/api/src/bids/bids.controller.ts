@@ -9,6 +9,8 @@ import {
   Param,
   ParseUUIDPipe,
   Post,
+  Res,
+  StreamableFile,
   UnprocessableEntityException,
   UseGuards,
 } from '@nestjs/common';
@@ -21,6 +23,7 @@ import {
   type NoticeChoice,
   noticeChoiceSchema,
 } from '@tender/contract';
+import type { Response } from 'express';
 import type { VisitorId } from '../visitors/visitor-id.js';
 import { CurrentVisitorId, VisitorGuard } from '../visitors/visitor.guard.js';
 import { type BidChangeResult, BidsService } from './bids.service.js';
@@ -40,6 +43,24 @@ export class BidsController {
       throw new NotFoundException('This bid does not exist');
     }
     return bid;
+  }
+
+  @Get(':id/word')
+  async readWordFile(
+    @CurrentVisitorId() visitorId: VisitorId,
+    @Param('id', ParseUUIDPipe) bidId: string,
+    @Res({ passthrough: true }) response: Response,
+  ): Promise<StreamableFile> {
+    const result = await this.bids.writeWordFile(visitorId, bidId);
+    switch (result.kind) {
+      case 'written':
+        response.attachment(result.file.name);
+        return new StreamableFile(result.file.content);
+      case 'notFound':
+        throw new NotFoundException('This bid does not exist');
+      case 'notReady':
+        throw new ConflictException('This bid is not ready to send');
+    }
   }
 
   @Post(':id/replay')

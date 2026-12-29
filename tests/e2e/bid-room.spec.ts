@@ -33,6 +33,11 @@ test('a person answers the change of 15 December and replays it', async ({ page 
 
   await page.reload();
   await expect(page.getByText('Ready to send')).toBeVisible();
+  const download = page.waitForEvent('download');
+  await page.getByRole('link', { name: 'Download Word file' }).click();
+  expect((await download).suggestedFilename()).toBe(
+    'Finance system, The First Federation Trust.docx',
+  );
 
   await page.goto('/');
   await page.getByRole('button', { name: 'Replay change' }).click();
