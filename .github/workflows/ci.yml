@@ -44,6 +44,9 @@ jobs:
     needs: check
     runs-on: ubuntu-latest
     timeout-minutes: 5
+    env:
+      DATABASE_OWNER_URL: ${{ secrets.DATABASE_OWNER_URL }}
+      DATABASE_URL: ${{ secrets.DATABASE_URL }}
     steps:
       - uses: actions/checkout@v7
       - uses: pnpm/action-setup@v6
@@ -53,6 +56,4 @@ jobs:
           cache: pnpm
       - run: pnpm install --frozen-lockfile
       - run: pnpm db:migrate
-        env:
-          DATABASE_OWNER_URL: ${{ secrets.DATABASE_OWNER_URL }}
-          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+        if: env.DATABASE_OWNER_URL != ''
