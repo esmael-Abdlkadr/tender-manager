@@ -21,7 +21,7 @@ type Read<T> = { value: T } | { problem: string };
 
 const innerNames = /\b(bid|way|tender)-\d+/;
 const saysDone =
-  /\b(have|has|was|were) (now |already )?(added|asked|changed|deleted|limited|lowered|removed|saved|set|started|stopped|updated)\b/i;
+  /\b(have|has|was|were) (now |already )?(added|asked|changed|deleted|limited|lowered|noted|remembered|removed|saved|set|started|stopped|updated)\b/i;
 const asksToStop = /\b(stop|drop|cancel|quit|close|delete|remove|leave|withdraw|end)\b/i;
 
 export function findMoveProblems(
