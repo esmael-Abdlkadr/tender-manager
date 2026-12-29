@@ -8,8 +8,8 @@ import { findFirstDraft, type SavedFirstDraft } from '../first-draft/first-draft
 import { type FileRuleRow, listFileRules } from '../file-rules/file-rules.queries.js';
 import { withFileRules } from '../file-rules/with-file-rules.js';
 import {
-  findLatestNotice,
-  type LatestNotice,
+  findNextNotice,
+  type NoticeTime,
   readTenderAt,
   type TenderAtNotice,
 } from '../tenders/tenders.queries.js';
@@ -44,7 +44,7 @@ export type BidStart = { id: string; round: number };
 export type SavedBid = TenderAtNotice & {
   id: string;
   round: number;
-  latestNotice: LatestNotice;
+  nextNotice: NoticeTime | null;
   firstDraft: SavedFirstDraft | null;
   fileRules: FileRuleRow[];
   fileCheck: SavedFileCheck | null;
@@ -67,18 +67,19 @@ export async function readBid(
   }
   const current = await readTenderAt(tx, row.noticeId);
   const fileRules = await listFileRules(tx, visitorId, bidId);
+  const firstDraft = await findFirstDraft(tx, visitorId, bidId);
   return {
     ...current,
     id: row.id,
     round: row.round,
     ruleVersions: withFileRules(current.ruleVersions, fileRules),
     fileRules,
-    latestNotice: await findLatestNotice(tx, current.tender.id),
-    firstDraft: await findFirstDraft(tx, visitorId, bidId),
+    nextNotice: await findNextNotice(tx, current.notice),
+    firstDraft,
     fileCheck: await findFileCheck(tx, visitorId, bidId, row.noticeId),
     buyerQuestion: await findBuyerQuestion(tx, visitorId, { bidId, noticeId: row.noticeId }),
     facts: await listFacts(tx, visitorId),
-    promises: await listPromises(tx, visitorId, bidId),
+    promises: await listPromises(tx, visitorId, bidId, firstDraft),
   };
 }
 
@@ -216,7 +217,9 @@ async function listPromises(
   tx: Transaction,
   visitorId: VisitorId,
   bidId: string,
+  firstDraft: SavedFirstDraft | null,
 ): Promise<SavedPromise[]> {
+  const draftedAt = firstDraft?.state === 'done' ? firstDraft.touchedAt : null;
   const latestApproval = tx
     .selectDistinctOn([approval.promiseId])
     .from(approval)
@@ -247,13 +250,15 @@ async function listPromises(
     outline: row.bid_promise.outline,
     approval: row.latest_approval,
     draft: row.draft,
-    job: isNewer(row.latest_job, row.latest_approval) ? row.latest_job : null,
+    job: isAfter(row.latest_job, [row.latest_approval?.approvedAt, draftedAt])
+      ? row.latest_job
+      : null,
   }));
 }
 
-function isNewer(
+function isAfter(
   latestJob: { createdAt: Date } | null,
-  latestApproval: { approvedAt: Date } | null,
+  times: readonly (Date | null | undefined)[],
 ): boolean {
-  return latestJob !== null && (!latestApproval || latestJob.createdAt > latestApproval.approvedAt);
+  return latestJob !== null && times.every((time) => !time || latestJob.createdAt > time);
 }

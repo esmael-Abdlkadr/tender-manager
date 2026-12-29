@@ -1,11 +1,11 @@
-import type { Bid, BidPromise, FirstDraft, Job } from '@tender/contract';
+import type { Bid, BidPromise, Job } from '@tender/contract';
 import { toPlainText } from '@tender/text';
 import { ArrowLeft, ArrowRight } from 'lucide-react';
 import { useEffect, useRef } from 'react';
 import { Link } from 'react-router';
 import { readSources } from '../bid/bid-sources';
 import { type BuyerChange, isSafe } from '../bid/buyer-change';
-import { isAtFirstDraft, readHeading } from '../bid/first-draft';
+import { isFirstDraftOpen, readHeading } from '../bid/first-draft';
 import { isOpenJob } from '../bid/open-job';
 import { useJob } from '../bid/use-agent';
 import glassRing from '../ui/glass-ring.webp';
@@ -27,8 +27,7 @@ export function AgentPanel({ bid, change, chosenId, nextOpen, promise }: AgentPa
   const sources = readSources(bid);
   const panel = useRef<HTMLElement>(null);
   const job = useJob(promise);
-  const firstDraft = isAtFirstDraft(bid) ? bid.firstDraft : null;
-  const isDrafting = isOpenJob(firstDraft);
+  const isDrafting = isOpenJob(bid.firstDraft);
   const isWriting = isDrafting || isOpenJob(job);
   const now = new Date(bid.notice.publishedAt);
 
@@ -47,12 +46,9 @@ export function AgentPanel({ bid, change, chosenId, nextOpen, promise }: AgentPa
       <header className={styles.agent}>
         <img alt="" className={styles.picture} height={720} src={glassRing} width={960} />
         <h2>Bid agent</h2>
-        <p role="status">{describeWork(firstDraft, job)}</p>
+        <p role="status">{describeWork(bid, job)}</p>
       </header>
-      <AgentSteps
-        key={isWriting ? 'writing' : 'review'}
-        steps={readSteps(bid, change, firstDraft, job)}
-      />
+      <AgentSteps key={isWriting ? 'writing' : 'review'} steps={readSteps(bid, change, job)} />
 
       {!isDrafting && (
         <div className={styles.answer}>
@@ -75,11 +71,15 @@ export function AgentPanel({ bid, change, chosenId, nextOpen, promise }: AgentPa
           {promise && isSafe(promise) && (
             <>
               <SafePromise now={now} promise={promise} sources={sources} />
-              {nextOpen && (
+              {nextOpen ? (
                 <Link className={styles.next} preventScrollReset to={`?promise=${nextOpen.id}`}>
                   Next: {toPlainText(readHeading(nextOpen), sources)}
                   <ArrowRight aria-hidden size={15} />
                 </Link>
+              ) : (
+                <section>
+                  <NextStep readiness={bid.readiness} />
+                </section>
               )}
             </>
           )}
@@ -89,27 +89,25 @@ export function AgentPanel({ bid, change, chosenId, nextOpen, promise }: AgentPa
   );
 }
 
-function describeWork(firstDraft: FirstDraft | null, job: Job | null): string {
+function describeWork(bid: Bid, job: Job | null): string {
   if (isOpenJob(job)) {
     return 'Writing a new sentence';
   }
-  if (firstDraft?.state === 'failed') {
+  if (!isFirstDraftOpen(bid)) {
+    return 'Review complete';
+  }
+  if (bid.firstDraft?.state === 'failed') {
     return 'The first draft is not written';
   }
-  return isOpenJob(firstDraft) ? 'Writing the first draft' : 'Review complete';
+  return isOpenJob(bid.firstDraft) ? 'Writing the first draft' : 'First draft complete';
 }
 
-function readSteps(
-  bid: Bid,
-  change: BuyerChange,
-  firstDraft: FirstDraft | null,
-  job: Job | null,
-): AgentStep[] {
+function readSteps(bid: Bid, change: BuyerChange, job: Job | null): AgentStep[] {
   if (isOpenJob(job)) {
     return readWritingSteps(job);
   }
-  return firstDraft
-    ? readFirstDraftSteps(firstDraft.state, bid.readiness)
+  return bid.firstDraft
+    ? readFirstDraftSteps(bid.firstDraft.state, bid.readiness)
     : readReviewSteps(bid, change);
 }
 

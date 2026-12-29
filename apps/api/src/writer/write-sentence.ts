@@ -93,7 +93,7 @@ function findProblems(
         ),
       )
       .map(({ limitId, factId }) => `The fact "${factId}" does not measure "${limitId}".`),
-    ...findMadeUpNumbers(meaning, input),
+    ...findMeaningProblems(meaning, input),
     ...(sentence.trim() === rejectedSentence
       ? ['The person did not like this sentence. Write a different one.']
       : []),
@@ -111,11 +111,14 @@ export function findWrongPlaces(sentence: string, sources: readonly Named[]): st
   ];
 }
 
-export function findMadeUpNumbers(meaning: string, input: object): string[] {
+export function findMeaningProblems(meaning: string, input: object): string[] {
   const givenNumbers = new Set(numbersIn(JSON.stringify(input).replaceAll(timeMark, ' ')));
-  return numbersIn(meaning)
-    .filter((number) => !givenNumbers.has(number))
-    .map((number) => `The number ${number} in the meaning is not in the input.`);
+  return [
+    ...sourcesOfSentence(meaning).map((id) => `Do not write the place "${id}" in the meaning.`),
+    ...numbersIn(meaning)
+      .filter((number) => !givenNumbers.has(number))
+      .map((number) => `The number ${number} in the meaning is not in the input.`),
+  ];
 }
 
 function isOtherUnit(limit: { text: string } | undefined, fact: Named | undefined): boolean {

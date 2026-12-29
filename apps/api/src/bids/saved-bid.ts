@@ -11,11 +11,11 @@ import {
 } from '@tender/engine';
 import { type EmailText, writeBuyerQuestion } from '@tender/text';
 import { messageSectionId, noticeUrl, questionDaySectionId } from '../tenders/notice-reader.js';
-import type { LatestNotice, TenderAtNotice } from '../tenders/tenders.queries.js';
+import type { TenderAtNotice } from '../tenders/tenders.queries.js';
 import type { SavedBid, SavedPromise } from './bids.queries.js';
 
 export function toBid(saved: SavedBid): Bid {
-  const { id, round, tender, notice, facts, firstDraft } = saved;
+  const { id, round, tender, notice, facts } = saved;
   const sources = readSources(saved);
   const rules = readRules(saved);
   const promises = saved.promises.map((promise) =>
@@ -35,7 +35,7 @@ export function toBid(saved: SavedBid): Bid {
       publishedAt: notice.publishedAt.toISOString(),
       closesAt: notice.closesAt.toISOString(),
     },
-    firstDraft: firstDraft && { state: firstDraft.state, failure: firstDraft.failure },
+    firstDraft: readFirstDraft(saved),
     readiness: bidReadiness({
       promises,
       ruleIds: rules.map((rule) => rule.id),
@@ -52,20 +52,27 @@ export function toBid(saved: SavedBid): Bid {
   };
 }
 
+function readFirstDraft({ firstDraft, previousNotice }: SavedBid): Bid['firstDraft'] {
+  return firstDraft && !previousNotice
+    ? { state: firstDraft.state, failure: firstDraft.failure }
+    : null;
+}
+
 function findNewerNotice({
+  nextNotice,
   notice,
-  latestNotice,
   tender: { latestNoticeId, latestNoticeAt },
 }: SavedBid): Bid['watch']['newerNotice'] {
-  const onSite: LatestNotice =
-    latestNoticeId && latestNoticeAt
-      ? { id: latestNoticeId, publishedAt: latestNoticeAt }
-      : latestNotice;
-  const isRead = onSite.publishedAt <= latestNotice.publishedAt;
-  const { id, publishedAt } = isRead ? latestNotice : onSite;
+  const id = nextNotice?.id ?? latestNoticeId;
+  const publishedAt = nextNotice?.publishedAt ?? latestNoticeAt;
 
-  return publishedAt > notice.publishedAt
-    ? { id, url: noticeUrl(id), publishedAt: publishedAt.toISOString(), isRead }
+  return id && publishedAt && publishedAt > notice.publishedAt
+    ? {
+        id,
+        url: noticeUrl(id),
+        publishedAt: publishedAt.toISOString(),
+        isRead: nextNotice !== null,
+      }
     : null;
 }
 

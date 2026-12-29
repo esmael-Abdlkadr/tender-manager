@@ -47,6 +47,14 @@ describe('an email about a broken promise', () => {
     return from.request(`emails/${id}/send`, { method: 'POST' });
   }
 
+  it('says nothing about a question that nobody answered yet', async () => {
+    expect((await visitor.writeFirstDraft()).status).toBe(202);
+
+    expect((await changeSales(1, 900_000)).status).toBe(200);
+
+    expect(await readEmails(0)).toEqual([]);
+  });
+
   it('says what changed, what is broken and why', async () => {
     await changeSales(1, 900_000);
 

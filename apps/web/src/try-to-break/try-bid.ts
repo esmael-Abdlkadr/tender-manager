@@ -5,7 +5,7 @@ import {
   money,
   number,
   promiseStatus,
-  type PromiseStatus,
+  type Reason,
   runCheck,
   type SourceId,
   sourcesOf,
@@ -16,6 +16,7 @@ import {
 } from '@tender/engine';
 import { formatDateTime, formatValue, toPlainText } from '@tender/text';
 import { type BidSources, readSources } from '../bid/bid-sources';
+import type { AnswerStatus } from '../bid/first-draft';
 
 export type Moves = Readonly<Record<SliderId, number>>;
 
@@ -35,7 +36,8 @@ export type TriedSlider = {
 export type TriedPromise = {
   id: string;
   title: string;
-  status: PromiseStatus;
+  kind: AnswerStatus;
+  reasons: readonly Reason[];
   otherWay: string | null;
 };
 
@@ -165,15 +167,19 @@ function tryPromise(
   { sendsAt, sources }: Trial,
   { rules }: Bid,
 ): TriedPromise {
-  const status = promiseStatus({ wording, isApproved: true }, sources, sendsAt);
+  const tried = { id, title: toPlainText(title, sources) };
+  if (wording.sentence === '') {
+    return { ...tried, kind: 'notWritten', reasons: [], otherWay: null };
+  }
+  const { kind, reasons } = promiseStatus({ wording, isApproved: true }, sources, sendsAt);
   const usedRules = rules.filter((rule) => sourcesOf(wording).includes(rule.id));
   const otherWay = usedRules.find((rule) => rule.otherWay !== null)?.otherWay?.text ?? null;
 
   return {
-    id,
-    title: toPlainText(title, sources),
-    status,
-    otherWay: status.kind === 'broken' ? otherWay : null,
+    ...tried,
+    kind,
+    reasons: kind === 'safe' ? [] : reasons,
+    otherWay: kind === 'broken' ? otherWay : null,
   };
 }
 

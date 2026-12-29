@@ -46,6 +46,8 @@ describe('writeAnswers', () => {
       [{ ...team, sentence: 'From {contract-start}.' }, start],
       'team: There is no fact or rule with the id "contract-start"',
     ],
+    ['an empty sentence', [{ ...team, sentence: ' ' }, start], 'Too small'],
+    ['a place in the meaning', [{ ...team, meaning: 'We are {team-size}.' }, start], 'the place'],
     ['a made up number', [{ ...team, meaning: 'It is worth 9%.' }, start], '9 in the meaning'],
     ['an unknown question', [team, { ...start, questionId: 'price' }], 'Invalid option'],
   ])('refuses %s', (_, answers, problem) => {

@@ -1,4 +1,4 @@
-import { and, asc, desc, eq, lte, sql } from 'drizzle-orm';
+import { and, asc, desc, eq, gt, lte, sql } from 'drizzle-orm';
 import type { Transaction } from '../db/database.js';
 import { notice, ruleVersion, tender } from '../db/schema.js';
 import type { Release } from './notice-reader.js';
@@ -8,7 +8,7 @@ export type TenderRow = typeof tender.$inferSelect;
 export type RuleVersionRow = typeof ruleVersion.$inferSelect;
 export type SavedRule = Omit<RuleVersionRow, 'tenderId'>;
 
-export type LatestNotice = Pick<NoticeRow, 'id' | 'publishedAt'>;
+export type NoticeTime = Pick<NoticeRow, 'id' | 'publishedAt'>;
 
 export type TenderAtNotice = {
   tender: TenderRow;
@@ -52,7 +52,7 @@ export async function listTenderIds(tx: Transaction): Promise<string[]> {
   return rows.map(({ id }) => id);
 }
 
-export async function findLatestNotice(tx: Transaction, tenderId: string): Promise<LatestNotice> {
+export async function findLatestNotice(tx: Transaction, tenderId: string): Promise<NoticeTime> {
   const [latest] = await tx
     .select({ id: notice.id, publishedAt: notice.publishedAt })
     .from(notice)
@@ -63,6 +63,19 @@ export async function findLatestNotice(tx: Transaction, tenderId: string): Promi
     throw new Error(`The tender ${tenderId} has no notice`);
   }
   return latest;
+}
+
+export async function findNextNotice(
+  tx: Transaction,
+  { tenderId, publishedAt }: NoticeRow,
+): Promise<NoticeTime | null> {
+  const [next] = await tx
+    .select({ id: notice.id, publishedAt: notice.publishedAt })
+    .from(notice)
+    .where(and(eq(notice.tenderId, tenderId), gt(notice.publishedAt, publishedAt)))
+    .orderBy(asc(notice.publishedAt))
+    .limit(1);
+  return next ?? null;
 }
 
 export async function readLatestTender(tx: Transaction, tenderId: string): Promise<TenderAtNotice> {

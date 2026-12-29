@@ -16,8 +16,6 @@ export function TryPage() {
   const [moves, setMoves] = useState(noMoves);
   const { promises, sliders, sources } = tryBid(bid, moves);
   const brokenCount = countOf(promises, 'broken');
-  const checkCount = countOf(promises, 'checkAgain');
-  const safeCount = countOf(promises, 'safe');
 
   return (
     <div className={styles.page}>
@@ -57,9 +55,7 @@ export function TryPage() {
           }
           tone={brokenCount > 0 ? 'bad' : 'good'}
         >
-          {checkCount > 0
-            ? `${formatCount(checkCount, 'promise')} to check again, ${safeCount} safe`
-            : `${safeCount} of ${formatCount(promises.length, 'promise')} safe`}
+          {describeOthers(promises)}
         </Verdict>
         <TriedPromises promises={promises} sources={sources} />
       </aside>
@@ -67,6 +63,19 @@ export function TryPage() {
   );
 }
 
-function countOf(promises: readonly TriedPromise[], kind: TriedPromise['status']['kind']): number {
-  return promises.filter(({ status }) => status.kind === kind).length;
+function describeOthers(promises: readonly TriedPromise[]): string {
+  const unwrittenCount = countOf(promises, 'notWritten');
+  const checkCount = countOf(promises, 'checkAgain');
+  const safeCount = countOf(promises, 'safe');
+
+  if (unwrittenCount > 0) {
+    return `${formatCount(unwrittenCount, 'question')} without an answer, ${safeCount} safe`;
+  }
+  return checkCount > 0
+    ? `${formatCount(checkCount, 'promise')} to check again, ${safeCount} safe`
+    : `${safeCount} of ${formatCount(promises.length, 'promise')} safe`;
+}
+
+function countOf(promises: readonly TriedPromise[], kind: TriedPromise['kind']): number {
+  return promises.filter((promise) => promise.kind === kind).length;
 }

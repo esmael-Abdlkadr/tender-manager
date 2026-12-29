@@ -2,7 +2,7 @@ import { NotebookPen, RotateCcw } from 'lucide-react';
 import { Fragment, useState } from 'react';
 import { NavLink, Outlet, useLocation, useNavigate, useSearchParams } from 'react-router';
 import { isSafe, readBuyerChange } from '../bid/buyer-change';
-import { isAtFirstDraft, isFirstDraftOpen } from '../bid/first-draft';
+import { isFirstDraftOpen } from '../bid/first-draft';
 import { useBid, useReplay, useWriteFirstDraft } from '../bid/use-bid';
 import { Button } from '../ui/button';
 import { SplitPage } from '../ui/split-page';
@@ -42,7 +42,7 @@ export function BidRoom() {
       action={
         <div className={styles.starts}>
           <Button
-            disabled={isStarting}
+            disabled={isStarting || isFirstDraftOpen(bid)}
             onClick={() => {
               startWith(writeFirstDraft);
             }}
@@ -82,7 +82,7 @@ export function BidRoom() {
       )}
       <nav aria-label="Bid room" className={styles.tabs}>
         <NavLink end to={{ pathname: '/bid', search }}>
-          {isAtFirstDraft(bid) ? 'First draft' : 'Impact map'}
+          {bid.firstDraft ? 'First draft' : 'Impact map'}
         </NavLink>
         <NavLink to={{ pathname: '/bid/promises', search }}>
           Promises <span className={styles.count}>{bid.promises.length}</span>

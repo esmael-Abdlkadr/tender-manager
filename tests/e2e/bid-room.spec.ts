@@ -23,7 +23,7 @@ test('a person answers the change of 15 December and replays it', async ({ page 
   await approve(page);
   await expect(page.getByText('Not ready: new buyer file to read')).toBeVisible();
 
-  await page.getByRole('link', { name: 'Buyer documents' }).click();
+  await page.getByRole('link', { name: 'Open buyer documents' }).click();
   await expect(page.getByRole('list').getByText('An updated version of Document 1')).toBeVisible();
   await expect(page.getByRole('button', { name: 'I read the new file' })).toBeDisabled();
   await page.getByRole('textbox', { name: 'What is different?' }).fill('Only the marks.');
@@ -231,9 +231,12 @@ test('a person approves a question to the buyer', async ({ page }) => {
 
 test('a person writes the first draft when the agent is not there', async ({ page }) => {
   await openBidRoom(page);
+  await changeFact(page, 'Our yearly sales', '1250000');
+  await returnToBidRoom(page);
   await page.getByRole('button', { name: 'Write first draft' }).click();
 
   await expect(page.getByRole('heading', { name: 'First draft' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Write first draft' })).toBeDisabled();
   await expect(page.getByText('You can write the answers yourself.')).toBeVisible();
   await expect(page.getByText('Not ready: 8 answers to approve')).toBeVisible();
   await expect(page.getByText('The buyer published a new notice')).toBeHidden();
@@ -243,14 +246,18 @@ test('a person writes the first draft when the agent is not there', async ({ pag
   await expect(page.getByRole('button', { name: 'Approve' })).toBeDisabled();
   await sentence.fill('We ask 199,000 GBP.');
   await expect(page.getByText('“199,000” is typed by hand')).toBeVisible();
-  await sentence.fill('We ask 230,000 GBP.');
+  await sentence.fill('We ask £230,000, and our team of 6 is included.');
   await approve(page);
   await expect(page.getByText('Not ready: 7 answers to approve')).toBeVisible();
 
   await page.goto('/bid');
   await page.getByRole('button', { name: 'Try again' }).click();
   await expect(page.getByText('Not ready: 7 answers to approve')).toBeVisible();
-  await expect(page.getByText('We ask 230,000 GBP.')).toBeVisible();
+  await expect(page.getByText('We ask 230,000 GBP, and our team of 6 is included.')).toBeVisible();
+
+  await page.getByRole('link', { name: 'Try to break it' }).click();
+  await expect(page.getByText('7 questions without an answer, 1 safe')).toBeVisible();
+  await returnToBidRoom(page);
 
   await page.getByRole('button', { name: 'Replay change' }).click();
   await expect(page.getByText('Not ready: 3 promises to check')).toBeVisible();
@@ -259,6 +266,8 @@ test('a person writes the first draft when the agent is not there', async ({ pag
 
 test('the buyer changes the rules after a person approved every answer', async ({ page }) => {
   await openBidRoom(page);
+  await changeFact(page, 'Our yearly sales', '1260000');
+  await returnToBidRoom(page);
   await page.getByRole('button', { name: 'Write first draft' }).click();
   await expect(page.getByText('Not ready: 8 answers to approve')).toBeVisible();
 
@@ -274,6 +283,10 @@ test('the buyer changes the rules after a person approved every answer', async (
   await page.getByRole('textbox', { name: 'Your sentence' }).fill('Yes, we send it on time.');
   await approve(page);
   await expect(page.getByText('Not ready: new notice from the buyer')).toBeVisible();
+  await expect(page.getByText('Review complete')).toBeVisible();
+  await expect(
+    page.getByRole('complementary', { name: 'Bid agent' }).getByText('a new notice'),
+  ).toBeVisible();
 
   await page.goto('/bid');
   await page.getByRole('button', { name: 'Use it in this bid' }).click();

@@ -114,8 +114,8 @@ describe('the rules in a file of the buyer', () => {
 
   function answerRule(sentence: string, version = 1): Promise<Response> {
     return visitor.sendJson('POST', `bids/${visitor.bidId}/rules/rule-old-data/answer`, {
-      version,
       sentence,
+      sourceVersions: { 'rule-old-data': version, 'cyber-insurance': 1 },
     });
   }
 
@@ -232,6 +232,29 @@ describe('the rules in a file of the buyer', () => {
     expect((await visitor.readActivity()).filter(({ kind }) => kind === 'approval')).toHaveLength(
       1,
     );
+  });
+
+  it('accepts a company fact in the answer to a new rule only while the fact is the same', async () => {
+    await useRules(await readFileOfBuyer(), ['rule-old-data']);
+    const sentence = 'Our insurance of {cyber-insurance} covers the move.';
+    const value = { kind: 'money', pence: 300_000_000 };
+
+    await visitor.sendJson('PUT', 'facts/cyber-insurance', { version: 1, value });
+    expect((await answerRule(sentence)).status).toBe(409);
+    expect((await answerRule('We move all old data in March.')).status).toBe(204);
+  });
+
+  it('keeps the first draft open when a person uses a file of the buyer', async () => {
+    await visitor.writeFirstDraft();
+    await vi.waitFor(async () => {
+      expect((await visitor.readBid()).firstDraft?.state).toBe('failed');
+    });
+
+    expect((await useRules(await readFileOfBuyer(), ['insurance-limit'])).status).toBe(204);
+
+    const bid = await visitor.readBid();
+    expect(bid.firstDraft).toEqual({ state: 'failed', failure: 'noAnswer' });
+    expect(bid.rules.find(({ id }) => id === 'insurance-limit')?.before).not.toBeNull();
   });
 
   it('answers a new rule with a limit only after somebody checked the limit', async () => {

@@ -1,7 +1,6 @@
 import { formatDay } from '@tender/text';
 import { ArrowLeftRight, ShieldAlert, ShieldCheck } from 'lucide-react';
 import { isSafe } from '../bid/buyer-change';
-import { isAtFirstDraft } from '../bid/first-draft';
 import { FirstDraft } from './first-draft';
 import { ImpactMap } from './impact-map';
 import styles from './impact-page.module.css';
@@ -11,8 +10,13 @@ import { useBidRoom } from './use-bid-room';
 
 export function ImpactPage() {
   const { bid, change, selectedId } = useBidRoom();
-  if (isAtFirstDraft(bid)) {
-    return <FirstDraft bid={bid} selectedId={selectedId} />;
+  if (bid.firstDraft) {
+    return (
+      <>
+        <FirstDraft bid={bid} selectedId={selectedId} />
+        <NewRules bid={bid} />
+      </>
+    );
   }
   const areOthersSafe = change.otherPromises.every(isSafe);
   const ShieldIcon = areOthersSafe ? ShieldCheck : ShieldAlert;

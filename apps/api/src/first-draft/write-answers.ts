@@ -1,7 +1,7 @@
 import { z } from 'zod';
 import type { AiTask } from '../ai/ai-task.js';
 import {
-  findMadeUpNumbers,
+  findMeaningProblems,
   findWrongPlaces,
   type Named,
   sentenceRules,
@@ -22,7 +22,7 @@ function answerSchema({ questions }: AnswersInput) {
       z.object({
         questionId: z.enum(questions.map(({ id }) => id)),
         meaning: z.string().max(300),
-        sentence: z.string().min(1).max(600),
+        sentence: z.string().trim().min(1).max(600),
       }),
     ),
   });
@@ -45,7 +45,7 @@ Return one entry in "answers" for each question, with the id of the question in 
 ${sentenceRules}
 - Name each fact that proves the answer, with its place. The buyer gives marks for proof.
 - If no fact answers the question, say only what the facts prove. Do not fill the gap with a promise.
-- meaning: tell the company in 1 short sentence what the buyer looks at here and why this answer fits. Talk about "we" and "our", not "you". Do not repeat the sentence.
+- meaning: tell the company in 1 short sentence what the buyer looks at here and why this answer fits. Talk about "we" and "our", not "you". Do not repeat the sentence, and do not write a place here.
 
 If the input has "problems", your last answer was wrong for these reasons. Correct them.`,
 };
@@ -60,7 +60,7 @@ function findProblems({ answers }: WrittenAnswers, input: AnswersInput): string[
     }
     return [
       ...findWrongPlaces(answer.sentence, [...facts, ...rules]),
-      ...findMadeUpNumbers(answer.meaning, input),
+      ...findMeaningProblems(answer.meaning, input),
     ].map((problem) => `${id}: ${problem}`);
   });
 }

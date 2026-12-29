@@ -8,6 +8,7 @@ import type { BidSources } from '../bid/bid-sources';
 import { SentenceText } from '../bid/sentence-text';
 import { readHeading } from '../bid/first-draft';
 import { isOpenJob } from '../bid/open-job';
+import { listPlaces } from '../bid/places';
 import { failureMessages, useAskAgent } from '../bid/use-agent';
 import { useApprove } from '../bid/use-bid';
 import { Button } from '../ui/button';
@@ -28,15 +29,13 @@ function runsAnotherWay({ checks }: Wording): boolean {
   return checks.some((check) => check.kind === 'comparison' && check.isExcused);
 }
 
-function placesOf({ sourceVersions }: Wording): string {
-  return Object.keys(sourceVersions)
-    .map((sourceId) => `{${sourceId}}`)
-    .join(' ');
-}
-
 export function SentenceReview({ job, now, promise, round, sources }: SentenceReviewProps) {
   const suggested = promise.draft ?? promise.wording;
   const isBlank = suggested.sentence === '';
+  const knownPlaces =
+    promise.approvalVersion === 0
+      ? `${suggested.sentence} ${listPlaces(Object.keys(suggested.sourceVersions), sources)}`
+      : suggested.sentence;
   const [editedText, setEditedText] = useState<string | null>(isBlank ? '' : null);
   const approve = useApprove();
   const askAgent = useAskAgent();
@@ -44,11 +43,7 @@ export function SentenceReview({ job, now, promise, round, sources }: SentenceRe
   const sentence =
     editedText === null
       ? suggested.sentence
-      : restorePlaces(
-          editedText.trim(),
-          isBlank ? placesOf(suggested) : suggested.sentence,
-          sources,
-        );
+      : restorePlaces(editedText.trim(), knownPlaces, sources);
   const wording = reword(suggested, sentence, sources, now);
   const status = promiseStatus({ wording, isApproved: true }, sources, now);
   const hasLostExcuse =

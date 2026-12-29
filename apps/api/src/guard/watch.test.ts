@@ -110,6 +110,33 @@ describe('watching a tender', () => {
     expect((await useNotice(earlierDeadline.id)).status).toBe(409);
   });
 
+  it('brings the notices one after the other after the first draft', async () => {
+    findTender.publish(earlierDeadline);
+    model.willReply(deadlineReading);
+    await testApp.runTimer();
+    await visitor.writeFirstDraft();
+    const draft = await vi.waitFor(async () => {
+      const bid = await visitor.readBid();
+      expect(bid.firstDraft?.state).toBe('failed');
+      return bid;
+    });
+    for (const promise of draft.promises) {
+      const sentence = 'Yes, we can do this.';
+      expect((await visitor.approve(draft, promise, { sentence })).status).toBe(204);
+    }
+
+    expect((await visitor.readBid()).watch.newerNotice).toMatchObject({ id: '118818-2026' });
+    expect((await useNotice(earlierDeadline.id)).status).toBe(409);
+    expect((await useNotice('118818-2026')).status).toBe(204);
+
+    const change = await visitor.readBid();
+    expect(change.firstDraft).toBeNull();
+    expect(openPromises(change)).toEqual(['price', 'functions', 'finance']);
+    expect(change.watch.newerNotice).toMatchObject({ id: earlierDeadline.id, isRead: true });
+    expect((await useNotice(earlierDeadline.id)).status).toBe(204);
+    expect((await visitor.readBid()).watch.newerNotice).toBeNull();
+  });
+
   it('never accepts an old sentence for a limit that nobody checked', async () => {
     const quote = 'Tenderers must hold a credit score above 70.';
     findTender.publish({ ...earlierDeadline, tender: { amendments: [{ description: quote }] } });

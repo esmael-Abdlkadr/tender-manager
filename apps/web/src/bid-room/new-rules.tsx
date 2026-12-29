@@ -4,6 +4,7 @@ import { formatReason, formatValue, restorePlaces } from '@tender/text';
 import { FilePlus2 } from 'lucide-react';
 import { type SubmitEvent, useState } from 'react';
 import { type BidSources, readSources } from '../bid/bid-sources';
+import { listPlaces } from '../bid/places';
 import { useAnswerRule } from '../bid/use-bid';
 import { Button } from '../ui/button';
 import styles from './new-rules.module.css';
@@ -43,7 +44,7 @@ function NewRule({ now, rule, sources }: NewRuleProps) {
   const answerRule = useAnswerRule();
   const { id, quotes, title, value, version } = rule;
 
-  const sentence = restorePlaces(text.trim(), `{${id}}`, sources);
+  const sentence = restorePlaces(text.trim(), listPlaces([id], sources), sources);
   const wording = withCurrentVersions(
     { sentence, checks: [], sourceVersions: { [id]: version } },
     sources,
@@ -53,7 +54,7 @@ function NewRule({ now, rule, sources }: NewRuleProps) {
 
   function handleSubmit(event: SubmitEvent) {
     event.preventDefault();
-    answerRule.mutate({ ruleId: id, version, sentence });
+    answerRule.mutate({ ruleId: id, sentence, sourceVersions: wording.sourceVersions });
   }
 
   return (

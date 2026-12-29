@@ -9,12 +9,12 @@ const bid = bidSchema.parse(firstBidFile);
 const at = (time: string) => Date.parse(time);
 
 function statusOf(promiseId: string, moves: Moves, from: Bid = bid) {
-  return tryBid(from, moves).promises.find(({ id }) => id === promiseId)?.status.kind;
+  return tryBid(from, moves).promises.find(({ id }) => id === promiseId)?.kind;
 }
 
 function brokenBy(moves: Moves): string[] {
   return tryBid(bid, moves)
-    .promises.filter(({ status }) => status.kind === 'broken')
+    .promises.filter(({ kind }) => kind === 'broken')
     .map(({ id }) => id);
 }
 
@@ -34,7 +34,8 @@ describe('try to break it', () => {
     const { promises } = tryBid(bid, {});
 
     expect(promises).toHaveLength(8);
-    expect(promises.every(({ status }) => status.kind === 'safe')).toBe(true);
+    expect(promises.every(({ kind }) => kind === 'safe')).toBe(true);
+    expect(promises.flatMap(({ reasons }) => reasons)).toEqual([]);
   });
 
   it.each([
@@ -93,11 +94,22 @@ describe('try to break it', () => {
   it('explains a date in the words that people use for dates', () => {
     const { promises, sources } = tryBid(bid, { 'team-free-from': at('2027-04-10T00:00:00Z') });
     const start = promises.find(({ id }) => id === 'start');
-    const reasons = start?.status.kind === 'broken' ? start.status.reasons : [];
 
-    expect(reasons.map((reason) => formatReason(reason, sources))).toEqual([
+    expect(start?.kind).toBe('broken');
+    expect(start?.reasons.map((reason) => formatReason(reason, sources))).toEqual([
       'Contract start must be on or after 10 April 2027.',
     ]);
+  });
+
+  it('never calls a question safe or broken before somebody answers it', () => {
+    const promises = bid.promises.map((promise) => ({
+      ...promise,
+      wording: { ...promise.wording, sentence: '' },
+      draft: null,
+    }));
+
+    expect(statusOf('price', {}, { ...bid, promises })).toBe('notWritten');
+    expect(statusOf('price', { price: 300_000 }, { ...bid, promises })).toBe('notWritten');
   });
 
   it('writes the tried value into the title', () => {

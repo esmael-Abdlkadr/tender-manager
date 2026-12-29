@@ -81,7 +81,7 @@ function createBid(
   return {
     ...tender,
     ...start,
-    latestNotice: tender.notice,
+    nextNotice: null,
     firstDraft: null,
     fileRules: [],
     fileCheck: null,

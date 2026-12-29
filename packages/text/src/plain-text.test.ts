@@ -24,6 +24,8 @@ describe('a sentence that a person edits', () => {
 
   it.each([
     ['We ask 230,000 GBP in total.', 'We ask {price} in total.'],
+    ['We ask £230,000 in total.', 'We ask {price} in total.'],
+    ['We ask £230,000.50 in total.', 'We ask £230,000.50 in total.'],
     ['Our score is 65.', 'Our score is 65.'],
     ['Our score is 62.5.', 'Our score is 62.5.'],
     ['Our score is 162.', 'Our score is 162.'],

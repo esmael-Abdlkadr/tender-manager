@@ -1,4 +1,5 @@
 import { splitSentence, sourcesOfSentence } from '@tender/engine';
+import { formatAmount } from './format.js';
 import { formatValue, type TitledSources } from './format-value.js';
 
 export function toPlainText(sentence: string, sources: TitledSources): string {
@@ -17,11 +18,18 @@ export function restorePlaces(text: string, original: string, sources: TitledSou
     .map((sourceId) => ({ sourceId, words: formatPlace(sourceId, sources) }))
     .toSorted((left, right) => right.words.length - left.words.length)
     .reduce(
-      (sentence, { sourceId, words }) => sentence.replace(wholeWords(words), `{${sourceId}}`),
+      (sentence, { sourceId, words }) =>
+        sentence.replace(wholeWords([words, ...otherWords(sourceId, sources)]), `{${sourceId}}`),
       text,
     );
 }
 
-function wholeWords(words: string): RegExp {
-  return new RegExp(`(?<![\\w{]|\\d[.,])${RegExp.escape(words)}(?![\\w}]|[.,]\\d)`);
+function otherWords(sourceId: string, sources: TitledSources): string[] {
+  const value = sources.get(sourceId)?.value;
+  return value?.kind === 'money' ? [`£${formatAmount(value.pence)}`] : [];
+}
+
+function wholeWords(spellings: readonly string[]): RegExp {
+  const words = spellings.map((spelling) => RegExp.escape(spelling)).join('|');
+  return new RegExp(`(?<![\\w{£]|\\d[.,])(?:${words})(?![\\w}]| GBP|[.,]\\d)`);
 }

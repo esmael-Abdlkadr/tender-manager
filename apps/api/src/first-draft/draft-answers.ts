@@ -67,7 +67,7 @@ function readAnswer({ answers }: WrittenAnswers, saved: SavedBid, promise: Saved
   return answers
     .filter(({ questionId }) => questionId === promise.key)
     .map(({ meaning, sentence }) => ({
-      ...reword(currentWording(promise), sentence.trim(), sources, saved.notice.publishedAt),
+      ...reword(currentWording(promise), sentence, sources, saved.notice.publishedAt),
       meaning,
       promise,
     }));

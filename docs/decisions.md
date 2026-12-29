@@ -116,7 +116,7 @@ The notice shows only the titles of the questions, so the demo has example quest
 
 ## The demo goes back to the day of the first notice
 
-"Write first draft" starts the bid again at the notice of 10 December. The page does not show the change of 15 December before every answer is approved, and it says so. If the agent fails, "Try again" asks only for the answers that nobody approved.
+"Write first draft" starts the bid again at the notice of 10 December. The page does not show the change of 15 December before every answer is approved, and it says so. If the agent fails, "Try again" asks only for the answers that nobody approved. While answers wait for a person, the button is off, so nobody loses an approved answer by mistake. If the buyer publishes more than one notice, the bid takes them one after the other.
 
 ## An old explanation is not shown
 

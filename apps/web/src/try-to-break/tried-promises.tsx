@@ -10,14 +10,14 @@ type TriedPromisesProps = { promises: readonly TriedPromise[]; sources: BidSourc
 export function TriedPromises({ promises, sources }: TriedPromisesProps) {
   return (
     <ul className={styles.list}>
-      {promises.map(({ id, otherWay, status, title }) => (
-        <li className={styles.promise} data-status={status.kind} key={id}>
+      {promises.map(({ id, kind, otherWay, reasons, title }) => (
+        <li className={styles.promise} data-status={kind} key={id}>
           <PromiseIcon promiseId={id} />
           <h3>{title}</h3>
-          <StatusLabel kind={status.kind} />
-          {status.kind !== 'safe' && (
+          <StatusLabel kind={kind} />
+          {reasons.length > 0 && (
             <div className={styles.why}>
-              {status.reasons.map((reason) => (
+              {reasons.map((reason) => (
                 <p key={JSON.stringify(reason)}>{formatReason(reason, sources)}</p>
               ))}
               {otherWay && (

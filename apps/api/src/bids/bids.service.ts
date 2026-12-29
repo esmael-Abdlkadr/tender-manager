@@ -91,9 +91,7 @@ export class BidsService {
       if (!saved) {
         return 'notFound';
       }
-      const { latestNotice, notice } = saved;
-      const isNews = latestNotice.id === noticeId && latestNotice.id !== notice.id;
-      if (!isNews || isFirstDraftOpen(saved)) {
+      if (saved.nextNotice?.id !== noticeId || isFirstDraftOpen(saved)) {
         return 'tooLate';
       }
       await moveBid(tx, visitorId, bidId, noticeId);

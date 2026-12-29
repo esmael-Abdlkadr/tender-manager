@@ -6,6 +6,7 @@ import { deleteBid, readBid, type SavedBid, saveDrafts } from '../bids/bids.quer
 import { insertBlankBid } from '../bids/demo-bid.js';
 import { isFirstDraftOpen } from '../bids/saved-bid.js';
 import { Database, type Transaction } from '../db/database.js';
+import { closeOpenJobs } from '../jobs/jobs.queries.js';
 import type { VisitorId } from '../visitors/visitor-id.js';
 import { lockVisitor } from '../visitors/visitors.queries.js';
 import { type AnswersResult, draftAnswers } from './draft-answers.js';
@@ -32,10 +33,12 @@ export class FirstDraftService implements OnModuleDestroy {
     const started = await this.database.asVisitor(visitorId, async (tx) => {
       await lockVisitor(tx, visitorId);
       const saved = await readBid(tx, visitorId, bidId);
-      if (!saved || isBeingWritten(saved)) {
+      if (!saved || isBeingWritten(saved) || waitsForPerson(saved)) {
         return { isFound: saved !== null, work: null };
       }
-      if (saved.firstDraft?.state !== 'failed' || !isFirstDraftOpen(saved)) {
+      if (isFirstDraftOpen(saved)) {
+        await closeOpenJobs(tx, visitorId, bidId);
+      } else {
         await deleteBid(tx, visitorId, bidId);
         await insertBlankBid(tx, visitorId, { id: bidId, round: saved.round + 1 });
       }
@@ -107,6 +110,10 @@ async function saveResult(
 
 function isBeingWritten({ firstDraft }: SavedBid): boolean {
   return firstDraft !== null && firstDraft.state !== 'done' && firstDraft.state !== 'failed';
+}
+
+function waitsForPerson(saved: SavedBid): boolean {
+  return saved.firstDraft?.state === 'done' && isFirstDraftOpen(saved);
 }
 
 function whatTheAiSaw({ facts, notice, ruleVersions }: SavedBid) {

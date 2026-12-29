@@ -1,4 +1,4 @@
-import type { ActivityEntry, Bid, BidPromise } from '@tender/contract';
+import { type ActivityEntry, type Bid, type BidPromise, jobSchema } from '@tender/contract';
 import { demoPromises } from '@tender/demo';
 import { sql } from 'drizzle-orm';
 import { afterAll, beforeAll, beforeEach, describe, expect, inject, it, vi } from 'vitest';
@@ -227,6 +227,83 @@ describe('the agent writes the first draft', () => {
       wording: { sentence: '{team-size} people help you.' },
     });
     expect(findPromise(bid, 'price').draft?.sentence).toBe('Our price is {price}.');
+  });
+
+  it('keeps the answers when a person asks for a first draft again too early', async () => {
+    model.willReply(writtenAnswers('Good morning.'), nothingUnproven);
+    await start();
+    const draft = await finish();
+    expect((await visitor.approve(draft, findPromise(draft, 'team'))).status).toBe(204);
+    const before = await visitor.readBid();
+
+    await start();
+
+    expect(await visitor.readBid()).toEqual(before);
+    expect(model.questions).toHaveLength(2);
+  });
+
+  it('starts from the beginning after a person approved every answer', async () => {
+    model.willReply(writtenAnswers('Good evening.'), nothingUnproven);
+    await start();
+    const approved = await approveAll(await finish());
+
+    await start();
+    const bid = await finish();
+
+    expect(bid.round).toBe(approved.round + 1);
+    expect(bid.promises.every(({ approvalVersion }) => approvalVersion === 0)).toBe(true);
+  });
+
+  it('forgets an old error under one answer after the next try works', async () => {
+    await start();
+    await finish();
+    expect((await visitor.askAgent('team')).status).toBe(202);
+    await vi.waitFor(async () => {
+      expect(findPromise(await visitor.readBid(), 'team').job?.state).toBe('failed');
+    });
+
+    model.willReply(writtenAnswers('Hi there.'), nothingUnproven);
+    await start();
+
+    expect(findPromise(await finish(), 'team').job).toBeNull();
+  });
+
+  it('stops the work on one answer when the whole first draft starts again', async () => {
+    const reply = Promise.withResolvers<Reply>();
+    await start();
+    await finish();
+    model.willReply(reply.promise, writtenAnswers('Hello all.'), nothingUnproven);
+    const oldJob = jobSchema.parse(await (await visitor.askAgent('team')).json());
+    await vi.waitFor(() => {
+      expect(model.questions).toHaveLength(1);
+    });
+
+    await start();
+    const bid = await finish();
+    expect(await visitor.readJob(oldJob.id)).toMatchObject({ state: 'failed', failure: 'tooLate' });
+    reply.resolve({ kind: 'busy' });
+
+    expect(findPromise(bid, 'team')).toMatchObject({
+      job: null,
+      draft: { sentence: 'Hello all. Our team of {team-size} supports you.' },
+    });
+  });
+
+  it('asks for one answer with the question of the buyer', async () => {
+    model.willReply(writtenAnswers('Hello you.'), nothingUnproven);
+    await start();
+    await finish();
+
+    await visitor.askAgent('team');
+
+    await vi.waitFor(() => {
+      expect(model.questions.length).toBeGreaterThan(2);
+    });
+    expect(JSON.parse(model.questions[2]?.input ?? '')).toMatchObject({
+      promise: 'Who will support us?',
+      approvedSentence: '',
+      rejectedSentence: 'Hello you. Our team of {team-size} supports you.',
+    });
   });
 
   it('never saves answers that come after a fact changed', async () => {

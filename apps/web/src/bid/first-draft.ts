@@ -3,10 +3,6 @@ import type { PromiseStatus } from '@tender/engine';
 
 export type AnswerStatus = PromiseStatus['kind'] | 'notWritten';
 
-export function isAtFirstDraft({ firstDraft, rules }: Pick<Bid, 'firstDraft' | 'rules'>): boolean {
-  return firstDraft !== null && rules.every(({ before }) => before === null);
-}
-
 export function isFirstDraftOpen({ promises }: Pick<Bid, 'promises'>): boolean {
   return promises.some(isUnanswered);
 }

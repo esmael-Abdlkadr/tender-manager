@@ -5,9 +5,9 @@
 }
 
 .checks li {
-  display: grid;
-  grid-template-columns: auto 1fr auto;
-  gap: var(--space-2);
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: var(--space-2);
   align-items: baseline;
 }
 
@@ -24,7 +24,8 @@
   color: var(--color-open);
 }
 
-.checks span {
+.checks span,
+.checks small {
   white-space: nowrap;
 }
 
@@ -36,5 +37,5 @@
 .checks small {
   color: var(--color-text-quiet);
   font-size: var(--text-tiny);
-  text-align: right;
+  margin-left: auto;
 }

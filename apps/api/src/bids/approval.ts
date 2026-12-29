@@ -52,14 +52,18 @@ export function decideFirstAnswer(
   answer: FirstAnswer,
 ): ApprovalDecision {
   const { unansweredRules } = toBid(saved).readiness;
-  if (answer.version !== version || !unansweredRules.includes(ruleId)) {
-    return { kind: 'tooLate' };
-  }
   const sources = readSources(saved);
   const wording = withCurrentVersions(
     { sentence: answer.sentence, checks: [], sourceVersions: { [ruleId]: version } },
     sources,
   );
+  if (
+    !unansweredRules.includes(ruleId) ||
+    !hasSeen(answer.sourceVersions, wording.sourceVersions)
+  ) {
+    return { kind: 'tooLate' };
+  }
+
   const status = promiseStatus({ wording, isApproved: true }, sources, saved.notice.publishedAt);
   return canStart(status) ? { kind: 'approved', version: 1, wording } : { kind: 'notSafe', status };
 }

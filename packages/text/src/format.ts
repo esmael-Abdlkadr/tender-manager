@@ -65,7 +65,11 @@ export function formatCount(count: number, noun: string): string {
 }
 
 export function formatMoney(pence: number): string {
-  return `${poundsFormat.format(pence / 100)} GBP`;
+  return `${formatAmount(pence)} GBP`;
+}
+
+export function formatAmount(pence: number): string {
+  return poundsFormat.format(pence / 100);
 }
 
 export function formatFileSize(byteSize: number): string {

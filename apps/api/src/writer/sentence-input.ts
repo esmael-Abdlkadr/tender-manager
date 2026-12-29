@@ -22,12 +22,12 @@ export type RuleLimit = { id: string; text: string; limit: Limit };
 const operatorWords = { above: 'above', atLeast: 'at least', atMost: 'at most' };
 
 export function toSentenceInput(saved: SavedBid, promise: SavedPromise): SentenceInput {
-  const approved = currentWording(promise);
+  const { approval, draft, outline, title } = promise;
 
   return {
-    promise: promise.title,
-    approvedSentence: approved.sentence,
-    rejectedSentence: promise.draft?.sentence ?? null,
+    promise: approval ? title : (outline?.question ?? title),
+    approvedSentence: approval?.sentence ?? '',
+    rejectedSentence: draft?.sentence ?? null,
     rules: answeredRules(saved, promise).map((rule) => ({
       ...toNamed(rule),
       oldValue: rule.before && writeValue(rule.before),
@@ -35,7 +35,7 @@ export function toSentenceInput(saved: SavedBid, promise: SavedPromise): Sentenc
       limits: limitsOf(rule).map(({ id, text }) => ({ id, text })),
       otherWay: rule.otherWay?.text ?? null,
     })),
-    failedChecks: findChecks(promise.draft ?? approved, saved, ['failed', 'excused']),
+    failedChecks: findChecks(draft ?? currentWording(promise), saved, ['failed', 'excused']),
     facts: publicFacts(saved).map(toNamed),
   };
 }

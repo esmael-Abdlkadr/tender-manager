@@ -1,5 +1,5 @@
 import type { Job } from '@tender/contract';
-import { and, eq, lt, notInArray, sql } from 'drizzle-orm';
+import { and, eq, inArray, lt, notInArray, sql } from 'drizzle-orm';
 import type { Transaction } from '../db/database.js';
 import { bidPromise, job } from '../db/schema.js';
 import type { VisitorId } from '../visitors/visitor-id.js';
@@ -51,6 +51,21 @@ export async function updateJob(
     .update(job)
     .set({ ...change, touchedAt: sql`now()` })
     .where(and(eq(job.visitorId, visitorId), eq(job.id, jobId), isOpen));
+}
+
+export async function closeOpenJobs(
+  tx: Transaction,
+  visitorId: VisitorId,
+  bidId: string,
+): Promise<void> {
+  const promiseIds = tx
+    .select({ id: bidPromise.id })
+    .from(bidPromise)
+    .where(and(eq(bidPromise.visitorId, visitorId), eq(bidPromise.bidId, bidId)));
+  await tx
+    .update(job)
+    .set({ state: 'failed', failure: 'tooLate', touchedAt: sql`now()` })
+    .where(and(eq(job.visitorId, visitorId), inArray(job.promiseId, promiseIds), isOpen));
 }
 
 export async function takeSilentJob(

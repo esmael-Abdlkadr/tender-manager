@@ -169,9 +169,9 @@ export const approvalRequestSchema = z.object({
   sourceVersions: sourceVersionsSchema,
 });
 
-export const firstAnswerSchema = z.object({
-  version: versionSchema,
-  sentence: writtenTextSchema.max(2000),
+export const firstAnswerSchema = approvalRequestSchema.pick({
+  sentence: true,
+  sourceVersions: true,
 });
 
 export const noticeChoiceSchema = z.object({ noticeId: z.string() });
