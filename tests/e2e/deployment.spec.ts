@@ -7,7 +7,7 @@ const notice = {
 };
 
 async function openPage(page: Page): Promise<void> {
-  await page.goto('/');
+  await page.goto('/documents');
   await expect(page.getByRole('status')).toHaveText('Server is ready');
 }
 
@@ -54,8 +54,8 @@ test('the page works while the server is still waking up', async ({ page }) => {
     await route.continue();
   });
 
-  await page.goto('/');
-  await expect(page.getByRole('heading', { name: 'Files from the buyer' })).toBeVisible();
+  await page.goto('/documents');
+  await expect(page.getByRole('heading', { name: 'Buyer documents' })).toBeVisible();
   await expect(page.getByRole('status')).toContainText('Waking up the server');
 
   awake.resolve(undefined);
