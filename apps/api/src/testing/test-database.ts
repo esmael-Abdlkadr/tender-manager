@@ -1,7 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import { Client } from 'pg';
 import type { TestProject } from 'vitest/node';
-import { runMigrations } from '../db/migrations.js';
+import { prepareDatabase } from '../db/prepare-database.js';
 
 export type DatabaseUrls = { owner: string; app: string; empty: string };
 
@@ -20,7 +20,7 @@ export default async function setup(project: TestProject): Promise<() => Promise
   };
 
   await asOwner(`create database "${migrated}"`, `create database "${empty}"`);
-  await runMigrations(databaseUrls.owner, databaseUrls.app);
+  await prepareDatabase(databaseUrls.owner, databaseUrls.app);
   project.provide('databaseUrls', databaseUrls);
 
   return () =>

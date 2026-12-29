@@ -1,18 +1,72 @@
-import type { Upload } from '@tender/contract';
+import {
+  type ApprovalRequest,
+  type Bid,
+  type BidPromise,
+  bidSchema,
+  type Upload,
+  uploadListSchema,
+  visitorSchema,
+} from '@tender/contract';
+import { type VisitorId, visitorIdSchema } from '../visitors/visitor-id.js';
 
 export class TestVisitor {
   private constructor(
     private readonly baseUrl: string,
     readonly cookie: string,
+    readonly bidId: string,
   ) {}
+
+  get id(): VisitorId {
+    const [, signedId = ''] = decodeURIComponent(this.cookie).split('=s:');
+    return visitorIdSchema.parse(signedId.split('.', 1)[0]);
+  }
 
   static async start(baseUrl: string): Promise<TestVisitor> {
     const response = await fetch(`${baseUrl}/api/visitors`, { method: 'POST' });
-    return new TestVisitor(baseUrl, readCookie(response));
+    const { bidId } = visitorSchema.parse(await response.json());
+    return new TestVisitor(baseUrl, readCookie(response), bidId);
+  }
+
+  static async startAfterBuyerChange(baseUrl: string): Promise<TestVisitor> {
+    const visitor = await TestVisitor.start(baseUrl);
+    await visitor.replay();
+    return visitor;
   }
 
   request(path: string, init: RequestInit = {}): Promise<Response> {
-    return fetch(`${this.baseUrl}/api/${path}`, { ...init, headers: { cookie: this.cookie } });
+    const headers = new Headers(init.headers);
+    headers.set('cookie', this.cookie);
+    return fetch(`${this.baseUrl}/api/${path}`, { ...init, headers });
+  }
+
+  sendJson(method: 'POST' | 'PUT', path: string, body: unknown): Promise<Response> {
+    return this.request(path, {
+      method,
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify(body),
+    });
+  }
+
+  replay(bidId = this.bidId): Promise<Response> {
+    return this.request(`bids/${bidId}/replay`, { method: 'POST' });
+  }
+
+  async readBid(): Promise<Bid> {
+    const response = await this.request(`bids/${this.bidId}`);
+    return bidSchema.parse(await response.json());
+  }
+
+  approve(bid: Bid, promise: BidPromise, change: Partial<ApprovalRequest> = {}): Promise<Response> {
+    const versions = [...bid.rules, ...bid.facts].map(({ id, version }): [string, number] => [
+      id,
+      version,
+    ]);
+    return this.sendJson('POST', `promises/${promise.id}/approve`, {
+      approvalVersion: promise.approvalVersion,
+      sentence: (promise.draft ?? promise.wording).sentence,
+      sourceVersions: Object.fromEntries(versions),
+      ...change,
+    });
   }
 
   upload(file: File): Promise<Response> {
@@ -23,7 +77,7 @@ export class TestVisitor {
 
   async listUploads(): Promise<Upload[]> {
     const response = await this.request('uploads');
-    return (await response.json()) as Upload[];
+    return uploadListSchema.parse(await response.json());
   }
 }
 

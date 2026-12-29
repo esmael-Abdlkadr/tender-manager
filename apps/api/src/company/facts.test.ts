@@ -1,0 +1,58 @@
+import type { BidPromise } from '@tender/contract';
+import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
+import { startTestApp, type TestApp } from '../testing/test-app.js';
+import { TestVisitor } from '../testing/test-visitor.js';
+
+function pounds(amount: number) {
+  return { version: 1, value: { kind: 'money', pence: amount * 100 } };
+}
+
+describe('PUT /api/facts/:id', () => {
+  let testApp: TestApp;
+  let visitor: TestVisitor;
+
+  beforeAll(async () => {
+    testApp = await startTestApp();
+  });
+
+  beforeEach(async () => {
+    visitor = await TestVisitor.start(testApp.url);
+  });
+
+  afterAll(() => testApp.app.close());
+
+  async function readPricePromise(): Promise<BidPromise | undefined> {
+    const { promises } = await visitor.readBid();
+    return promises.find(({ title }) => title === 'Our price is {price}');
+  }
+
+  it.each([
+    [240_000, 'checkAgain'],
+    [240_001, 'broken'],
+  ])('with a price of %i pounds the promise is %s', async (amount, kind) => {
+    expect((await visitor.sendJson('PUT', 'facts/price', pounds(amount))).status).toBe(200);
+
+    expect((await readPricePromise())?.status.kind).toBe(kind);
+  });
+
+  it('touches no other promise', async () => {
+    await visitor.sendJson('PUT', 'facts/price', pounds(240_001));
+
+    const { readiness } = await visitor.readBid();
+    expect(readiness.openPromises).toEqual([(await readPricePromise())?.id]);
+  });
+
+  it('refuses a change to an old version', async () => {
+    await visitor.sendJson('PUT', 'facts/price', pounds(235_000));
+
+    expect((await visitor.sendJson('PUT', 'facts/price', pounds(200_000))).status).toBe(409);
+  });
+
+  it.each([
+    ['another kind of value', 'price', { version: 1, value: { kind: 'number', amount: 5 } }, 422],
+    ['half a penny', 'price', { version: 1, value: { kind: 'money', pence: 0.5 } }, 400],
+    ['a fact that does not exist', 'nothing', pounds(1), 404],
+  ])('refuses %s', async (_, factId, change, status) => {
+    expect((await visitor.sendJson('PUT', `facts/${factId}`, change)).status).toBe(status);
+  });
+});

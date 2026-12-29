@@ -1,3 +1,4 @@
+import { StandardSchemaValidationPipe } from '@nestjs/common';
 import type { NestExpressApplication } from '@nestjs/platform-express';
 import cookieParser from 'cookie-parser';
 import type { NextFunction, Request, Response } from 'express';
@@ -8,6 +9,7 @@ export function configureApp(app: NestExpressApplication): Environment {
   const environment = app.get<Environment>(ENVIRONMENT);
   app.setGlobalPrefix('api');
   app.use(helmet(), neverCache, cookieParser(environment.COOKIE_SECRET));
+  app.useGlobalPipes(new StandardSchemaValidationPipe());
   app.enableShutdownHooks();
   return environment;
 }

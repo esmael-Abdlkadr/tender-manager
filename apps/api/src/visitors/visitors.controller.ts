@@ -22,6 +22,6 @@ export class VisitorsController {
     writeVisitorCookie(response, visitor.id, {
       secure: this.environment.NODE_ENV === 'production',
     });
-    return { startedAt: visitor.startedAt.toISOString() };
+    return { bidId: visitor.bidId, startedAt: visitor.startedAt.toISOString() };
   }
 }

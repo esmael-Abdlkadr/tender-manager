@@ -2,16 +2,19 @@ import { join } from 'node:path';
 import { drizzle } from 'drizzle-orm/node-postgres';
 import { migrate } from 'drizzle-orm/node-postgres/migrator';
 import { Client } from 'pg';
+import { saveDemoTender } from '../tenders/demo-tender.js';
 import { appRole } from './schema.js';
 
 const migrationsFolder = join(import.meta.dirname, '../../drizzle');
 
-export async function runMigrations(ownerUrl: string, appUrl: string): Promise<void> {
+export async function prepareDatabase(ownerUrl: string, appUrl: string): Promise<void> {
   const owner = new Client({ connectionString: ownerUrl });
   await owner.connect();
   try {
     await ensureAppRole(owner, new URL(appUrl));
-    await migrate(drizzle({ client: owner }), { migrationsFolder });
+    const db = drizzle({ client: owner, casing: 'snake_case' });
+    await migrate(db, { migrationsFolder });
+    await saveDemoTender(db);
   } finally {
     await owner.end();
   }

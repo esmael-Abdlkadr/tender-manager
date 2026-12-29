@@ -4,7 +4,7 @@ import { startTestApp, type TestApp } from '../testing/test-app.js';
 import { visitorIdSchema } from '../visitors/visitor-id.js';
 import { insertVisitor } from '../visitors/visitors.queries.js';
 import { Database } from './database.js';
-import { upload, visitor } from './schema.js';
+import { approval, upload, visitor } from './schema.js';
 
 const newVisitorId = () => visitorIdSchema.parse(randomUUID());
 
@@ -52,6 +52,12 @@ describe('row security', () => {
 
     const error: unknown = await write.catch((reason: unknown) => reason);
     expect(String(error)).not.toContain('private');
+  });
+
+  it('never lets the app change an old approval', async () => {
+    const change = database.asVisitor(alice, (tx) => tx.update(approval).set({ sentence: 'New' }));
+
+    await expect(change).rejects.toThrow('permission denied');
   });
 
   it('stops the app when the database user can skip it', async () => {

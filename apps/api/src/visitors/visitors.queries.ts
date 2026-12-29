@@ -1,20 +1,28 @@
 import { eq } from 'drizzle-orm';
 import type { Transaction } from '../db/database.js';
-import { visitor } from '../db/schema.js';
+import { bid, visitor } from '../db/schema.js';
 import type { VisitorId } from './visitor-id.js';
-
-export type VisitorRow = typeof visitor.$inferSelect;
 
 export async function findVisitor(
   tx: Transaction,
   visitorId: VisitorId,
-): Promise<VisitorRow | undefined> {
-  const [row] = await tx.select().from(visitor).where(eq(visitor.id, visitorId));
-  return row;
+): Promise<{ bidId: string; startedAt: Date } | null> {
+  const [row] = await tx
+    .select({ bidId: bid.id, startedAt: visitor.startedAt })
+    .from(visitor)
+    .innerJoin(bid, eq(bid.visitorId, visitor.id))
+    .where(eq(visitor.id, visitorId));
+  return row ?? null;
 }
 
-export async function insertVisitor(tx: Transaction, visitorId: VisitorId): Promise<VisitorRow> {
-  const [row] = await tx.insert(visitor).values({ id: visitorId }).returning();
+export async function insertVisitor(
+  tx: Transaction,
+  visitorId: VisitorId,
+): Promise<{ startedAt: Date }> {
+  const [row] = await tx
+    .insert(visitor)
+    .values({ id: visitorId })
+    .returning({ startedAt: visitor.startedAt });
   if (!row) {
     throw new Error('The new visitor was not returned');
   }
