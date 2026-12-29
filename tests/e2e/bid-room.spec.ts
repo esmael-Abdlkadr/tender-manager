@@ -3,15 +3,21 @@ import { expect, type Page, test } from '@playwright/test';
 const price = 'Our price is 230,000 GBP';
 const functions = 'Our software has all needed functions';
 const finance = 'We pass the finance check';
+const insurance = 'We have the cyber insurance';
 
 async function openBidRoom(page: Page): Promise<void> {
   await page.goto('/');
-  await expect(page.getByRole('status')).toHaveText('Server is ready');
+  await expect(page.getByText('Server is ready')).toBeVisible();
 }
 
 async function openPromise(page: Page, title: string): Promise<void> {
   await page.getByRole('link', { name: title }).click();
   await expect(page.getByRole('heading', { name: title })).toBeVisible();
+}
+
+async function returnToBidRoom(page: Page): Promise<void> {
+  await page.getByRole('link', { name: 'Bid room' }).click();
+  await expect(page.getByRole('heading', { name: 'Bid room' })).toBeVisible();
 }
 
 async function approve(page: Page): Promise<void> {
@@ -65,10 +71,40 @@ test('a changed fact breaks the promise that uses it', async ({ page }) => {
   await page.getByRole('button', { name: 'Save' }).click();
   await expect(page.getByText('900,000 GBP')).toBeVisible();
 
-  await page.getByRole('link', { name: 'Bid room' }).click();
+  await returnToBidRoom(page);
   await openPromise(page, price);
   await expect(page.getByText('Our yearly sales must be at least 5 × 230,000 GBP.')).toBeVisible();
   await expect(page.getByRole('button', { name: 'Approve' })).toBeDisabled();
+});
+
+test('the agent finds an honest answer for insurance below the limit', async ({ page }) => {
+  await openBidRoom(page);
+  await page.getByRole('link', { name: 'Company facts' }).click();
+  await page.getByRole('button', { name: 'Change Our cyber insurance' }).click();
+  await page.getByRole('spinbutton', { name: 'Our cyber insurance' }).fill('500000');
+  await page.getByRole('button', { name: 'Save' }).click();
+  await expect(page.getByText('500,000 GBP')).toBeVisible();
+
+  await returnToBidRoom(page);
+  await openPromise(page, insurance);
+  await expect(page.getByRole('button', { name: 'Approve' })).toBeDisabled();
+  await page.getByRole('button', { name: 'Write a new one' }).click();
+
+  await expect(page.getByRole('blockquote')).toContainText('prior to the award of the contract');
+  await expect(page.getByText('another way is allowed')).toBeVisible();
+  await expect(page.getByText(/^Saved answer of gemini/)).toBeVisible();
+  await approve(page);
+});
+
+test('the page says when the agent cannot write', async ({ page }) => {
+  await openBidRoom(page);
+  await openPromise(page, price);
+
+  await page.getByRole('button', { name: 'Write a new one' }).click();
+
+  await expect(page.getByText('The agent is not connected here.')).toBeVisible();
+  await expect(page.getByRole('blockquote')).toContainText('230,000 GBP');
+  await approve(page);
 });
 
 test('two tabs approve the same promise only once', async ({ context, page }) => {

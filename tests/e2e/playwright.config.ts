@@ -16,7 +16,7 @@ export default defineConfig({
   outputDir: join(projectRoot, 'test-results'),
   forbidOnly: Boolean(process.env.CI),
   fullyParallel: true,
-  timeout: 120_000,
+  timeout: liveUrl ? 120_000 : 30_000,
   expect: { timeout: liveUrl ? 90_000 : 10_000 },
   use: { baseURL: liveUrl ?? localUrl, channel: 'chrome', trace: 'retain-on-failure' },
   projects: [
@@ -29,6 +29,7 @@ export default defineConfig({
         {
           command: 'pnpm db:migrate && pnpm --filter @tender/api start',
           cwd: projectRoot,
+          env: { GEMINI_API_KEY: '' },
           url: 'http://localhost:3000/api/health',
         },
         {
