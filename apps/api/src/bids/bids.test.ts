@@ -127,6 +127,7 @@ describe('bids', () => {
     ['a number that no fact gives', 'Our price is 199,000 GBP.', 'numberWithoutSource'],
     ['our private lowest price', 'We could ask {lowest-price}.', 'privateSource'],
     ['a fact that does not exist', 'Our price is {secret-price}.', 'sourceMissing'],
+    ['a place that is written wrong', 'Our price is {our price}.', 'sourceMissing'],
   ])('refuses %s', async (_, sentence, reason) => {
     const visitor = await TestVisitor.start(testApp.url);
     const bid = await visitor.readBid();
@@ -183,6 +184,46 @@ describe('bids', () => {
     expect((await visitor.approve(bid, promise)).status).toBe(409);
   });
 
+  it('refuses an approval from before a replay, even with the same versions', async () => {
+    const visitor = await TestVisitor.start(testApp.url);
+    const priceOf = (pounds: number) => ({
+      version: 1,
+      value: { kind: 'money', pence: pounds * 100 },
+    });
+    await visitor.sendJson('PUT', 'facts/price', priceOf(235_000));
+    const oldTab = await visitor.readBid();
+
+    await visitor.replay();
+    await visitor.sendJson('PUT', 'facts/price', priceOf(215_000));
+
+    expect((await visitor.approve(oldTab, findPromise(oldTab, 'price'))).status).toBe(409);
+  });
+
+  it('refuses an approval of a suggestion that the person did not see', async () => {
+    const visitor = await TestVisitor.start(testApp.url);
+    const bid = await visitor.readBid();
+    const finance = findPromise(bid, 'finance');
+
+    for (const draftAnsweredAt of [null, '2026-12-01T10:00:00.000Z']) {
+      expect((await visitor.approve(bid, finance, { draftAnsweredAt })).status).toBe(409);
+    }
+    expect((await visitor.approve(bid, finance)).status).toBe(204);
+  });
+
+  it('checks the limits of the buyer for every sentence', async () => {
+    const visitor = await TestVisitor.start(testApp.url);
+    const newScore = { version: 1, value: { kind: 'number', amount: 40 } };
+    await visitor.sendJson('PUT', 'facts/credit-score', newScore);
+    const bid = await visitor.readBid();
+    const finance = findPromise(bid, 'finance');
+
+    for (const sentence of [finance.wording.sentence, 'We meet all five limits.']) {
+      const response = await visitor.approve(bid, finance, { sentence });
+      expect(response.status).toBe(422);
+      expect(await response.json()).toMatchObject({ status: { kind: 'broken' } });
+    }
+  });
+
   it('starts the story again, with the first facts', async () => {
     const visitor = await TestVisitor.start(testApp.url);
     const bid = await visitor.readBid();
@@ -193,7 +234,7 @@ describe('bids', () => {
 
     await visitor.replay();
 
-    expect(await visitor.readBid()).toEqual(bid);
+    expect(await visitor.readBid()).toEqual({ ...bid, round: 2 });
   });
 
   it('never shows or changes the bid of another visitor', async () => {

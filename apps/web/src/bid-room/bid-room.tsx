@@ -1,6 +1,6 @@
 import { RotateCcw } from 'lucide-react';
 import { Fragment, useState } from 'react';
-import { NavLink, Outlet, useSearchParams } from 'react-router';
+import { NavLink, Outlet, useLocation, useSearchParams } from 'react-router';
 import { isSafe, readBuyerChange } from '../bid/buyer-change';
 import { useBid, useReplay } from '../bid/use-bid';
 import { Button } from '../ui/button';
@@ -14,6 +14,7 @@ export function BidRoom() {
   const replay = useReplay();
   const [replayCount, setReplayCount] = useState(0);
   const [searchParams, setSearchParams] = useSearchParams();
+  const { search } = useLocation();
 
   const change = readBuyerChange(bid);
   const chosen = bid.promises.find(({ id }) => id === searchParams.get('promise'));
@@ -44,10 +45,10 @@ export function BidRoom() {
           </p>
         )}
         <nav aria-label="Bid room" className={styles.tabs}>
-          <NavLink end to="/bid">
+          <NavLink end to={{ pathname: '/bid', search }}>
             Impact map
           </NavLink>
-          <NavLink to="/bid/promises">
+          <NavLink to={{ pathname: '/bid/promises', search }}>
             Promises <span className={styles.count}>{bid.promises.length}</span>
           </NavLink>
         </nav>

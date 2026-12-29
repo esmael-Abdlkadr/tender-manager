@@ -1,9 +1,11 @@
-import type { SourceId, Sources, Value } from './sources.js';
+import type { Operator, SourceId, Sources, Value } from './sources.js';
+
+const londonDay = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Europe/London' });
 
 export type Comparison = {
   kind: 'comparison';
   left: SourceId;
-  operator: 'above' | 'atLeast' | 'atMost';
+  operator: Operator;
   right: SourceId | Value;
   times: number;
   isExcused: boolean;
@@ -13,17 +15,11 @@ export type Deadline = { kind: 'deadline'; deadline: SourceId };
 
 export type Check = Comparison | Deadline;
 
-export type Limit = {
-  subject: string;
-  operator: Comparison['operator'];
-  amount: number;
-};
-
 export type CheckResult = 'passed' | 'excused' | 'failed' | 'cannotCompare';
 
 export function compare(
   left: SourceId,
-  operator: Comparison['operator'],
+  operator: Operator,
   right: SourceId | Value,
   times = 1,
 ): Comparison {
@@ -88,7 +84,7 @@ function toNumber(value: Value): number {
     case 'money':
       return value.pence;
     case 'instant':
-      return Date.parse(value.time);
+      return Date.parse(dayInLondon(value.time));
     case 'number':
       return value.amount;
     case 'text':
@@ -98,4 +94,9 @@ function toNumber(value: Value): number {
 
 function toResult(hasPassed: boolean): CheckResult {
   return hasPassed ? 'passed' : 'failed';
+}
+
+function dayInLondon(time: string): string {
+  const parsed = new Date(time);
+  return Number.isNaN(parsed.getTime()) ? time : londonDay.format(parsed);
 }

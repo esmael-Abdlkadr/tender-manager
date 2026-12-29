@@ -6,11 +6,20 @@ export type Value =
   | { kind: 'number'; amount: number }
   | { kind: 'text'; text: string };
 
+export type Operator = 'above' | 'atLeast' | 'atMost';
+
+export type Limit = {
+  subject: string;
+  operator: Operator;
+  amount: number;
+};
+
 export type Source = {
   id: SourceId;
   version: number;
   value: Value;
   isPrivate?: boolean;
+  quotes?: readonly { limit: Limit | null }[];
 };
 
 export type Sources = ReadonlyMap<SourceId, Source>;

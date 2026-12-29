@@ -58,7 +58,9 @@ export class TestVisitor {
       version,
     ]);
     return this.sendJson('POST', `bids/${bid.id}/promises/${promise.id}/approve`, {
+      round: bid.round,
       approvalVersion: promise.approvalVersion,
+      draftAnsweredAt: promise.draft?.answeredAt ?? null,
       sentence: (promise.draft ?? promise.wording).sentence,
       sourceVersions: Object.fromEntries(versions),
       ...change,

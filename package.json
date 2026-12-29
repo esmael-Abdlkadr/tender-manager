@@ -21,6 +21,7 @@
   "devDependencies": {
     "@eslint/js": "^10.0.0",
     "@playwright/test": "^1.66.1",
+    "@tender/contract": "workspace:*",
     "@types/node": "catalog:",
     "@vitejs/plugin-react": "catalog:",
     "eslint": "^10.17.0",

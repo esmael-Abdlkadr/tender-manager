@@ -29,6 +29,9 @@ importers:
       '@playwright/test':
         specifier: ^1.66.1
         version: 1.66.1
+      '@tender/contract':
+        specifier: workspace:*
+        version: link:packages/contract
       '@types/node':
         specifier: 'catalog:'
         version: 26.6.12

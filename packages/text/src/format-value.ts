@@ -38,8 +38,10 @@ export function formatReason(reason: Reason, sources: TitledSources): string {
       return `There is no fact with the name “${reason.sourceId}”.`;
     case 'sourceChanged':
       return `${sources.get(reason.sourceId)?.title ?? reason.sourceId} changed.`;
+    case 'limitNotChecked':
+      return `${sources.get(reason.sourceId)?.title ?? reason.sourceId} has limits that nobody checked yet. Ask the agent to write a new sentence.`;
     case 'numberWithoutSource':
-      return `${reason.number} is not in your company facts.`;
+      return `“${reason.number}” is typed by hand, so no company fact stands behind it.`;
     case 'privateSource':
       return `${sources.get(reason.sourceId)?.title ?? reason.sourceId} is private. The buyer must not see it.`;
     case 'notApproved':

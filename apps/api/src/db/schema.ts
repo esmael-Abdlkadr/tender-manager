@@ -160,6 +160,7 @@ export const bid = pgTable(
     noticeId: text()
       .notNull()
       .references(() => notice.id),
+    round: integer().notNull().default(1),
   },
   (table) => [index().on(table.visitorId), visibleToOwner(table.visitorId)],
 );

@@ -67,7 +67,7 @@ async function readStory(): Promise<SavedBid> {
   }
   const ruleVersions = [...firstRules, ...toRuleVersions(reading.answer, firstRules, change)];
   return createDemoBid(
-    randomUUID(),
+    { id: randomUUID(), round: 1 },
     { tender, notice: first, previousNotice: null, ruleVersions: firstRules },
     { tender, notice: change, previousNotice: first, ruleVersions },
   );

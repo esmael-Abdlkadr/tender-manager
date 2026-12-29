@@ -26,6 +26,7 @@ export function AgentPanel({ bid, change, chosenId, nextOpen, promise }: AgentPa
   const panel = useRef<HTMLElement>(null);
   const job = useJob(promise);
   const isWriting = isOpenJob(job);
+  const now = new Date(bid.notice.publishedAt);
 
   useEffect(() => {
     if (chosenId) {
@@ -35,7 +36,7 @@ export function AgentPanel({ bid, change, chosenId, nextOpen, promise }: AgentPa
 
   return (
     <aside aria-label="Bid agent" className={styles.panel} data-is-writing={isWriting} ref={panel}>
-      <Link className={styles.back} to=".">
+      <Link className={styles.back} to={{ search: '' }}>
         <ArrowLeft aria-hidden size={16} />
         All promises
       </Link>
@@ -60,14 +61,15 @@ export function AgentPanel({ bid, change, chosenId, nextOpen, promise }: AgentPa
           <SentenceReview
             job={job}
             key={`${promise.id}-${promise.approvalVersion}-${promise.draft?.answeredAt ?? ''}`}
-            now={new Date(bid.notice.publishedAt)}
+            now={now}
             promise={promise}
+            round={bid.round}
             sources={sources}
           />
         )}
         {promise && isSafe(promise) && (
           <>
-            <SafePromise promise={promise} sources={sources} />
+            <SafePromise now={now} promise={promise} sources={sources} />
             {nextOpen && (
               <Link className={styles.next} preventScrollReset to={`?promise=${nextOpen.id}`}>
                 Next: {toPlainText(nextOpen.title, sources)}

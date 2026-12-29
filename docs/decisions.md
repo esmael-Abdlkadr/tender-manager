@@ -20,7 +20,7 @@ The page is a static site and does not sleep. It sends `/api` to the API service
 
 ## A failed query never shows its values
 
-Drizzle adds the values of a query to the error message. `Database` removes them, because errors go to the logs.
+Drizzle adds the values of a query to the error message, and PostgreSQL can repeat them in the details. `Database` removes both, because errors go to the logs.
 
 ## One function decides if a promise is safe
 
@@ -32,11 +32,11 @@ An approval keeps the exact sentence, its checks and the version of every rule a
 
 ## A person approves only what they saw
 
-The page sends the versions that the person had on the screen. If a rule or a fact changed after that, the API answers 409 and nothing is saved. The visitor row is locked first, so two approvals cannot pass at the same time.
+The page sends the versions that the person had on the screen, the time of the suggested sentence and the round of the bid. A replay starts a new round. If anything changed after that, the API answers 409 and nothing is saved. The visitor row is locked first, so two approvals cannot pass at the same time.
 
 ## A sentence has places, not numbers
 
-A sentence says `{price}`, not 230,000. A number that a person or the AI types has no fact behind it, so the promise cannot become safe.
+A sentence says `{price}`, not 230,000. A number that a person or the AI types has no fact behind it, so the promise cannot become safe. The words hundred, thousand and million count as numbers too. Small counts like "five" are allowed, and the second AI question looks at them.
 
 ## Spaces are not a change
 
@@ -74,6 +74,10 @@ Gemini reads the change and writes sentences. It never writes a number: it write
 
 After a sentence is written, a second question asks which words no fact proves. The page shows these words, and a person decides. They do not block the approval, because the AI can be wrong about them.
 
+## Dates are days in London
+
+A rule says "1 April 2027, 00:00 in London" and a person writes "1 April 2027". Both mean the same day, so code compares days in London. Only the last moment to send the tender is exact.
+
 ## Private facts stay inside
 
 A fact can be private, for example our lowest price. Code still compares with it, but it is never sent to the AI, and a sentence that shows it cannot become safe.
@@ -94,13 +98,21 @@ A visitor has 10 calls a day and the app has 40. Tries that fail count too. The 
 
 An answer can take a minute, so the page gets a job and asks for its state every second. A promise has at most one open job. The AI is called outside of a transaction. After the answer, the visitor is locked and everything that the AI saw is compared again. If something changed, the answer is thrown away.
 
+## An old explanation is not shown
+
+A suggested sentence keeps the versions of the rules and facts behind it. If a fact changes, the sentence and its checks stay, because its places show the new values and code compares them. But the explanation of the AI can be wrong now, so the page hides it.
+
+## A limit without a check is never safe
+
+If a rule has limits, each limit needs a check before a promise can be safe. So nobody can approve the old sentence "We pass the finance check" for limits that are new.
+
 ## A stopped job continues when its person looks
 
-If the server stops, the job stays open. When the page asks for it and nothing happened for 150 seconds, the API takes it again, at most three times. The timer does not do this, because the app role sees only one visitor at a time and a sentence helps only the person who waits for it.
+If the server stops, the job stays open. When the page asks for it and nothing happened for 150 seconds, the API takes it again. A job runs at most three times. The timer does not do this, because the app role sees only one visitor at a time and a sentence helps only the person who waits for it.
 
 ## The buyer can accept another way
 
-If a check fails and the buyer wrote what happens then, the sentence can follow these words, for example "we will have the insurance before the award". The check is then excused, not passed, and the page says so. Without such words from the buyer, the promise stays broken.
+If a check fails and the buyer wrote what happens then, the sentence can follow these words, for example "we will have the insurance before the award". The check is then excused, not passed, and the page says so. Without such words from the buyer, the promise stays broken. An excuse belongs to one failed check and to the exact sentence that explains it. If a person changes the sentence, or the check passes again, the excuse is gone.
 
 ## The timer asks the real tender site
 
@@ -108,7 +120,7 @@ Every 30 minutes the timer reads each tender from the public API of Find a Tende
 
 ## A new notice never moves a bid by itself
 
-The page shows the new notice and the bid is not ready. The bid moves only when its person says so, because the move opens promises again and removes suggested sentences.
+The page shows the new notice and the bid is not ready. The bid moves only when its person says so, because the move can open promises again and removes suggested sentences.
 
 ## A changed file blocks the bid until a person reads it
 

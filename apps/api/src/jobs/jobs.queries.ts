@@ -50,7 +50,7 @@ export async function updateJob(
   await tx
     .update(job)
     .set({ ...change, touchedAt: sql`now()` })
-    .where(and(eq(job.visitorId, visitorId), eq(job.id, jobId)));
+    .where(and(eq(job.visitorId, visitorId), eq(job.id, jobId), isOpen));
 }
 
 export async function takeSilentJob(

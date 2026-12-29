@@ -42,18 +42,18 @@ describe('readChange', () => {
     ]);
   });
 
-  it('finds a limit that is not the number of the buyer', () => {
+  it.each([0, 49])('finds a limit of %i that is not the number of the buyer', (amount) => {
     const problems = problemsOf((rules) =>
       rules.map((rule) => ({
         ...rule,
         quotes: rule.quotes.map((quote) => ({
           ...quote,
-          limit: quote.limit && { ...quote.limit, amount: 49 },
+          limit: quote.limit && { ...quote.limit, amount },
         })),
       })),
     );
 
-    expect(problems).toHaveLength(5);
+    expect(problems).toHaveLength(amount === 0 ? 3 : 5);
     expect(problems[0]).toMatch(/^The limit is not the number in/);
   });
 
@@ -61,6 +61,21 @@ describe('readChange', () => {
     expect(problemsOf((rules) => [...rules, ...rules.slice(0, 1)])).toEqual([
       expect.stringMatching(/two times/),
     ]);
+  });
+
+  it.each([
+    ['a known rule as a new one', 'Finance check'],
+    ['the id of a known rule as a new title', 'finance-check'],
+  ])('refuses %s', (_, title) => {
+    expect(withFirstRule({ ruleId: 'new', title })).toContain(
+      `"${title}" is a known rule. Use its id.`,
+    );
+  });
+
+  it('refuses empty words of the buyer', () => {
+    const otherWay = { sectionId: 'message', text: ' ' };
+
+    expect(withFirstRule({ otherWay })).toEqual(['" " is not in the section "message".']);
   });
 
   it('refuses a rule that does not exist', () => {

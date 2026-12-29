@@ -3,6 +3,7 @@ import type { Job } from '@tender/contract';
 import { findPromiseId } from '../bids/bids.queries.js';
 import { Database } from '../db/database.js';
 import type { VisitorId } from '../visitors/visitor-id.js';
+import { lockVisitor } from '../visitors/visitors.queries.js';
 import { WriterService } from '../writer/writer.service.js';
 import {
   findJob,
@@ -31,6 +32,7 @@ export class JobsService implements OnModuleDestroy {
 
   async start(visitorId: VisitorId, bidId: string, promiseKey: string): Promise<Job | null> {
     const started = await this.database.asVisitor(visitorId, async (tx) => {
+      await lockVisitor(tx, visitorId);
       const promiseId = await findPromiseId(tx, visitorId, bidId, promiseKey);
       if (!promiseId) {
         return null;
@@ -69,7 +71,10 @@ export class JobsService implements OnModuleDestroy {
 
   private async run(visitorId: VisitorId, job: SavedJob): Promise<void> {
     const save = (change: Pick<Job, 'state' | 'failure'>) =>
-      this.database.asVisitor(visitorId, (tx) => updateJob(tx, visitorId, job.id, change));
+      this.database.asVisitor(visitorId, async (tx) => {
+        await lockVisitor(tx, visitorId);
+        await updateJob(tx, visitorId, job.id, change);
+      });
 
     if (job.tries > maxTries) {
       await save({ state: 'failed', failure: 'noAnswer' });

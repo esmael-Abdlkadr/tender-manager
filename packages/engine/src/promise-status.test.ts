@@ -66,6 +66,26 @@ describe('promiseStatus', () => {
     expect(reasons).toContainEqual({ kind: 'sourceMissing', sourceId: 'yearly-sales' });
   });
 
+  it('is never safe while a limit of a rule has no check', () => {
+    const rule: Source = {
+      id: 'quality-and-price',
+      version: 1,
+      value: text('Two limits'),
+      quotes: ['Yearly sales', 'Profit'].map((subject) => ({
+        limit: { subject, operator: 'above', amount: 0 },
+      })),
+    };
+    const sources = new Map([...priceSources(), [rule.id, rule]]);
+    const checkSales = compare('yearly-sales', 'above', money(0));
+    const reasons = [{ kind: 'limitNotChecked', sourceId: rule.id }];
+
+    expect(statusOf(sources)).toEqual({ kind: 'checkAgain', reasons });
+    expect(statusOf(sources, { checks: [checkSales] })).toEqual({ kind: 'checkAgain', reasons });
+    expect(
+      statusOf(sources, { checks: [checkSales, compare('price', 'above', money(0))] }).kind,
+    ).toBe('safe');
+  });
+
   it('is never safe with a number that no fact gives', () => {
     expect(statusOf(priceSources(), { sentence: 'Our price is 230,000 GBP.' })).toEqual({
       kind: 'checkAgain',

@@ -14,7 +14,7 @@ import type { LatestNotice, TenderAtNotice } from '../tenders/tenders.queries.js
 import type { PromiseApproval, PromiseDraft, SavedBid, SavedPromise } from './bids.queries.js';
 
 export function toBid(saved: SavedBid): Bid {
-  const { id, tender, notice, facts } = saved;
+  const { id, round, tender, notice, facts } = saved;
   const sources = readSources(saved);
   const rules = readRules(saved);
   const promises = saved.promises.map((promise) =>
@@ -25,6 +25,7 @@ export function toBid(saved: SavedBid): Bid {
 
   return {
     id,
+    round,
     title: tender.title,
     buyer: tender.buyer,
     notice: {
@@ -83,7 +84,12 @@ export function readSources({
   facts,
   ruleVersions,
 }: Pick<SavedBid, 'facts' | 'ruleVersions'>): Sources {
-  const rules = ruleVersions.map(({ ruleId, version, value }) => ({ id: ruleId, version, value }));
+  const rules = ruleVersions.map(({ ruleId, version, value, quotes }) => ({
+    id: ruleId,
+    version,
+    value,
+    quotes,
+  }));
   return new Map([...rules, ...facts].map((source): [string, Source] => [source.id, source]));
 }
 

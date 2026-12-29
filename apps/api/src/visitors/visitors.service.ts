@@ -25,7 +25,7 @@ export class VisitorsService {
     const bidId = randomUUID();
     return this.database.asVisitor(visitorId, async (tx) => {
       const { startedAt } = await insertVisitor(tx, visitorId);
-      await insertDemoBid(tx, visitorId, bidId);
+      await insertDemoBid(tx, visitorId, { id: bidId, round: 1 });
       return { id: visitorId, bidId, startedAt };
     });
   }

@@ -1,5 +1,5 @@
-import { useVisit } from './use-visit';
-import styles from './visit-status.module.css';
+import { useServerStatus } from '../bid/use-bid';
+import styles from './server-status.module.css';
 
 const messages = {
   pending: 'Waking up the server. This can take a minute.',
@@ -7,8 +7,8 @@ const messages = {
   success: 'Server is ready',
 };
 
-export function VisitStatus() {
-  const { status } = useVisit();
+export function ServerStatus() {
+  const status = useServerStatus();
 
   return (
     <p className={styles.status} data-status={status} role="status">

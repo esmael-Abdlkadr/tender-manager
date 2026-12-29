@@ -7,7 +7,7 @@ import {
 } from '@nestjs/common';
 import { DrizzleQueryError, sql } from 'drizzle-orm';
 import { drizzle } from 'drizzle-orm/node-postgres';
-import { Pool } from 'pg';
+import { DatabaseError, Pool } from 'pg';
 import { ENVIRONMENT, type Environment } from '../config/environment.js';
 import type { VisitorId } from '../visitors/visitor-id.js';
 import { assertRowSecurity } from './row-security.js';
@@ -59,5 +59,13 @@ export class Database implements OnModuleInit, OnApplicationShutdown {
 }
 
 function withoutQueryValues(error: unknown): unknown {
-  return error instanceof DrizzleQueryError ? (error.cause ?? new Error('Query failed')) : error;
+  if (!(error instanceof DrizzleQueryError)) {
+    return error;
+  }
+  const { cause } = error;
+  if (cause instanceof DatabaseError) {
+    cause.detail = undefined;
+    cause.where = undefined;
+  }
+  return cause ?? new Error('Query failed');
 }

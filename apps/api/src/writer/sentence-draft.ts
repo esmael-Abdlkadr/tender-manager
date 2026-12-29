@@ -6,9 +6,9 @@ import {
   type Limit,
   money,
   number,
+  reword,
   type Source,
   type Sources,
-  withCurrentVersions,
   type Wording,
 } from '@tender/engine';
 import type { AiFailure, AskAi } from '../ai/ai.service.js';
@@ -56,17 +56,15 @@ export function toWording(answer: SentenceAnswer, saved: SavedBid, promise: Save
   const rules = answeredRules(saved, promise);
   const { checks } = currentWording(promise);
 
-  return withCurrentVersions(
-    {
-      sentence: answer.sentence,
-      checks: [
-        ...checks.flatMap((check) => keepCheck(check, answer, rules)),
-        ...rules.flatMap((rule) => toLimitChecks(rule, answer, sources)),
-      ],
-      sourceVersions: Object.fromEntries(rules.map(({ id, version }) => [id, version])),
-    },
-    sources,
-  );
+  const wording: Wording = {
+    sentence: answer.sentence.trim(),
+    checks: [
+      ...checks.flatMap((check) => keepCheck(check, answer, rules)),
+      ...rules.flatMap((rule) => toLimitChecks(rule, answer, sources)),
+    ],
+    sourceVersions: Object.fromEntries(rules.map(({ id, version }) => [id, version])),
+  };
+  return reword(wording, wording.sentence, sources, saved.notice.publishedAt);
 }
 
 function keepCheck(check: Check, answer: SentenceAnswer, rules: readonly Rule[]): Check[] {

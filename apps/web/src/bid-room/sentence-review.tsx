@@ -1,5 +1,5 @@
 import type { BidPromise, Job } from '@tender/contract';
-import { promiseStatus, withCurrentVersions } from '@tender/engine';
+import { isUpToDate, promiseStatus, reword, type Wording } from '@tender/engine';
 import { formatReason, restorePlaces, toPlainText } from '@tender/text';
 import { Pencil } from 'lucide-react';
 import { useState } from 'react';
@@ -18,10 +18,15 @@ type SentenceReviewProps = {
   job: Job | null;
   now: Date;
   promise: BidPromise;
+  round: number;
   sources: BidSources;
 };
 
-export function SentenceReview({ job, now, promise, sources }: SentenceReviewProps) {
+function runsAnotherWay({ checks }: Wording): boolean {
+  return checks.some((check) => check.kind === 'comparison' && check.isExcused);
+}
+
+export function SentenceReview({ job, now, promise, round, sources }: SentenceReviewProps) {
   const [editedText, setEditedText] = useState<string | null>(null);
   const approve = useApprove();
   const askAgent = useAskAgent();
@@ -31,14 +36,18 @@ export function SentenceReview({ job, now, promise, sources }: SentenceReviewPro
     editedText === null
       ? suggested.sentence
       : restorePlaces(editedText.trim(), suggested.sentence, sources);
-  const wording = withCurrentVersions({ ...suggested, sentence }, sources);
+  const wording = reword(suggested, sentence, sources, now);
   const status = promiseStatus({ wording, isApproved: true }, sources, now);
+  const hasLostExcuse =
+    status.kind === 'broken' && runsAnotherWay(suggested) && !runsAnotherWay(wording);
   const explanation =
-    promise.draft?.meaning ??
-    promise.status.reasons
-      .filter(({ kind }) => kind === 'sourceChanged')
-      .map((reason) => formatReason(reason, sources))
-      .join(' ');
+    promise.draft && isUpToDate(promise.draft, sources)
+      ? promise.draft.meaning
+      : promise.status.reasons
+          .filter(({ kind }) => kind === 'sourceChanged')
+          .map((reason) => formatReason(reason, sources))
+          .join(' ');
+  const reasons = new Set(status.reasons.map((reason) => formatReason(reason, sources)));
   const plainText = toPlainText(sentence, sources);
   const isWriting = askAgent.isPending || isOpenJob(job);
   const isBusy = isWriting || approve.isPending;
@@ -52,7 +61,13 @@ export function SentenceReview({ job, now, promise, sources }: SentenceReviewPro
     (job?.failure ? failureMessages[job.failure] : null);
 
   function handleApprove() {
-    approve.mutate({ promise, sentence, sourceVersions: wording.sourceVersions });
+    askAgent.reset();
+    approve.mutate({ round, promise, sentence, sourceVersions: wording.sourceVersions });
+  }
+
+  function handleAskAgent() {
+    approve.reset();
+    askAgent.mutate(promise.id);
   }
 
   return (
@@ -90,9 +105,10 @@ export function SentenceReview({ job, now, promise, sources }: SentenceReviewPro
 
         {status.kind !== 'safe' && (
           <ul className={styles.problems} role="status">
-            {status.reasons.map((reason) => (
-              <li key={JSON.stringify(reason)}>{formatReason(reason, sources)}</li>
+            {[...reasons].map((reason) => (
+              <li key={reason}>{reason}</li>
             ))}
+            {hasLostExcuse && <li>Another way is allowed only with the suggested words.</li>}
             <li>
               <Link to="/facts">Open company facts</Link>
             </li>
@@ -116,12 +132,7 @@ export function SentenceReview({ job, now, promise, sources }: SentenceReviewPro
             {approve.isPending ? 'Saving' : 'Approve'}
           </Button>
           {editedText === null && (
-            <Button
-              disabled={isBusy}
-              onClick={() => {
-                askAgent.mutate(promise.id);
-              }}
-            >
+            <Button disabled={isBusy} onClick={handleAskAgent}>
               {isWriting ? 'Writing' : 'Write a new one'}
             </Button>
           )}

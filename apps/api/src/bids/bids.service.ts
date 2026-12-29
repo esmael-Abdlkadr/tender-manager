@@ -31,6 +31,7 @@ export class BidsService {
 
   find(visitorId: VisitorId, bidId: string): Promise<Bid | null> {
     return this.database.asVisitor(visitorId, async (tx) => {
+      await lockVisitor(tx, visitorId);
       const saved = await readBid(tx, visitorId, bidId);
       return saved && toBid(saved);
     });
@@ -39,11 +40,12 @@ export class BidsService {
   replay(visitorId: VisitorId, bidId: string): Promise<boolean> {
     return this.database.asVisitor(visitorId, async (tx) => {
       await lockVisitor(tx, visitorId);
-      if (!(await deleteBid(tx, visitorId, bidId))) {
+      const old = await deleteBid(tx, visitorId, bidId);
+      if (!old) {
         return false;
       }
       await deleteFacts(tx, visitorId);
-      await insertDemoBid(tx, visitorId, bidId);
+      await insertDemoBid(tx, visitorId, { id: bidId, round: old.round + 1 });
       return true;
     });
   }

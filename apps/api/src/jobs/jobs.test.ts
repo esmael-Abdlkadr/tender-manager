@@ -1,13 +1,17 @@
+import { setTimeout } from 'node:timers/promises';
 import type { Bid, BidPromise, Job } from '@tender/contract';
 import { eq, sql } from 'drizzle-orm';
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { Reply } from '../ai/language-model.js';
-import { findPromiseId } from '../bids/bids.queries.js';
+import { deleteBid, findPromiseId } from '../bids/bids.queries.js';
+import { insertDemoBid } from '../bids/demo-bid.js';
+import { deleteFacts } from '../company/company.queries.js';
 import { Database } from '../db/database.js';
 import { job as jobTable } from '../db/schema.js';
 import { answered, FakeModel } from '../testing/fake-model.js';
 import { startTestApp, type TestApp } from '../testing/test-app.js';
 import { TestVisitor } from '../testing/test-visitor.js';
+import { lockVisitor } from '../visitors/visitors.queries.js';
 import { insertJob } from './jobs.queries.js';
 
 const nothingUnproven = answered({ unproven: [] });
@@ -59,8 +63,8 @@ describe('the agent writes a sentence', () => {
     });
   }
 
-  function changeFact(id: string, pence: number): Promise<Response> {
-    return visitor.sendJson('PUT', `facts/${id}`, { version: 1, value: { kind: 'money', pence } });
+  function changeFact(id: string, pence: number, version = 1): Promise<Response> {
+    return visitor.sendJson('PUT', `facts/${id}`, { version, value: { kind: 'money', pence } });
   }
 
   it('saves the new sentence, and a person can approve it', async () => {
@@ -168,6 +172,63 @@ describe('the agent writes a sentence', () => {
     expect(promise.draft).toMatchObject({ isSavedAnswer: true, checks: [{ isExcused: true }] });
     expect((await visitor.approve(bid, promise)).status).toBe(204);
     expect(findPromise(await visitor.readBid(), 'insurance').status.kind).toBe('safe');
+  });
+
+  it('forgets another way when the fact is good again', async () => {
+    const original = findPromise(await visitor.readBid(), 'insurance').wording.sentence;
+    await changeFact('cyber-insurance', 50_000_000);
+    await finish(await start('insurance'));
+    await changeFact('cyber-insurance', 100_000_000, 2);
+
+    const good = await visitor.readBid();
+    const promise = findPromise(good, 'insurance');
+    expect((await visitor.approve(good, promise, { sentence: original })).status).toBe(204);
+
+    await changeFact('cyber-insurance', 50_000_000, 3);
+    const bad = await visitor.readBid();
+    expect(findPromise(bad, 'insurance').status.kind).toBe('broken');
+    expect((await visitor.approve(bad, findPromise(bad, 'insurance'))).status).toBe(422);
+  });
+
+  it('allows another way only with the words that say so', async () => {
+    const original = findPromise(await visitor.readBid(), 'insurance').wording.sentence;
+    await changeFact('cyber-insurance', 50_000_000);
+    await finish(await start('insurance'));
+
+    const bid = await visitor.readBid();
+    const promise = findPromise(bid, 'insurance');
+    expect((await visitor.approve(bid, promise, { sentence: original })).status).toBe(422);
+    expect((await visitor.approve(bid, promise)).status).toBe(204);
+  });
+
+  it('forgets a failed try after the approval', async () => {
+    model.willReply({ kind: 'busy' });
+    await changeFact('price', 21_700_000);
+    await finish(await start('price'));
+    const bid = await visitor.readBid();
+    expect(findPromise(bid, 'price').job?.failure).toBe('busy');
+
+    expect((await visitor.approve(bid, findPromise(bid, 'price'))).status).toBe(204);
+
+    expect(findPromise(await visitor.readBid(), 'price').job).toBeNull();
+  });
+
+  it('waits for a replay that is running', async () => {
+    const { id, bidId } = visitor;
+
+    const { asked } = await testApp.app.get(Database).asVisitor(id, async (tx) => {
+      await lockVisitor(tx, id);
+      const waiting = visitor.askAgent('price');
+      await Promise.race([waiting, setTimeout(200)]);
+      await deleteBid(tx, id, bidId);
+      await deleteFacts(tx, id);
+      await insertDemoBid(tx, id, { id: bidId, round: 2 });
+      return { asked: waiting };
+    });
+
+    const response = await asked;
+    expect(response.status).toBe(202);
+    await finish((await response.json()) as Job);
   });
 
   it.each([

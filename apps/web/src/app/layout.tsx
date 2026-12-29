@@ -1,11 +1,13 @@
 import { Building2, FileText, Layers } from 'lucide-react';
-import { Link, NavLink, Outlet } from 'react-router';
-import { VisitStatus } from '../visitor/visit-status';
+import { Link, NavLink, Outlet, useLocation } from 'react-router';
 import { BidBar } from './bid-bar';
 import styles from './layout.module.css';
 import { Logo } from './logo';
+import { ServerStatus } from './server-status';
 
 export function Layout() {
+  const [, section] = useLocation().pathname.split('/');
+
   return (
     <div className={styles.app}>
       <header className={styles.menu}>
@@ -28,11 +30,11 @@ export function Layout() {
           </NavLink>
         </nav>
         <div className={styles.status}>
-          <VisitStatus />
+          <ServerStatus />
         </div>
       </header>
       <BidBar />
-      <main className={styles.main}>
+      <main className={styles.main} key={section}>
         <Outlet />
       </main>
     </div>

@@ -11,8 +11,16 @@ export class ApiError extends Error {
   }
 }
 
+export class NetworkError extends Error {
+  override readonly name = 'NetworkError';
+
+  constructor() {
+    super('The server cannot be reached. Check your internet and try again.');
+  }
+}
+
 export function isTemporary(error: Error): boolean {
   return error instanceof ApiError
     ? temporaryStatuses.has(error.status)
-    : error instanceof TypeError;
+    : error instanceof NetworkError;
 }

@@ -1,6 +1,10 @@
 import { numbersIn, sourcesOfSentence, typedNumbers, type Value } from '@tender/engine';
 import { z } from 'zod';
 import type { AiTask } from '../ai/ai-task.js';
+import { repeatedIn } from '../ai/repeated-in.js';
+
+const timeMark = /(?<=\d)T(?=\d)/g;
+const moneyWords = /£|\bGBP\b|\bpounds?\b/i;
 
 type Named = { id: string; title: string; kind: Value['kind']; value: string };
 
@@ -67,10 +71,11 @@ function findProblems(
   { limitFacts, meaning, sentence, usesOtherWay }: SentenceAnswer,
   input: SentenceInput,
 ): string[] {
-  const { facts, failedChecks, rules } = input;
+  const { facts, failedChecks, rejectedSentence, rules } = input;
   const places = new Set([...facts, ...rules].map(({ id }) => id));
-  const limitIds = rules.flatMap(({ limits }) => limits.map(({ id }) => id));
-  const givenNumbers = new Set(numbersIn(JSON.stringify(input)));
+  const limits = rules.flatMap((rule) => rule.limits);
+  const measuredFacts = limitFacts.map(({ factId }) => factId).filter((id) => id !== 'none');
+  const givenNumbers = new Set(numbersIn(JSON.stringify(input).replaceAll(timeMark, ' ')));
   const hasOtherWay = failedChecks.length > 0 && rules.some(({ otherWay }) => otherWay !== null);
 
   return [
@@ -78,12 +83,32 @@ function findProblems(
     ...sourcesOfSentence(sentence)
       .filter((id) => !places.has(id))
       .map((id) => `There is no fact or rule with the id "${id}".`),
-    ...limitIds
+    ...limits
+      .map(({ id }) => id)
       .filter((id) => limitFacts.filter(({ limitId }) => limitId === id).length !== 1)
       .map((id) => `The limit "${id}" must be in limitFacts one time.`),
+    ...repeatedIn(measuredFacts).map((id) => `The fact "${id}" cannot measure two limits.`),
+    ...limitFacts
+      .filter(({ limitId, factId }) =>
+        isOtherUnit(
+          limits.find(({ id }) => id === limitId),
+          facts.find(({ id }) => id === factId),
+        ),
+      )
+      .map(({ limitId, factId }) => `The fact "${factId}" does not measure "${limitId}".`),
     ...numbersIn(meaning)
       .filter((number) => !givenNumbers.has(number))
       .map((number) => `The number ${number} in the meaning is not in the input.`),
+    ...(sentence.trim() === rejectedSentence
+      ? ['The person did not like this sentence. Write a different one.']
+      : []),
     ...(usesOtherWay && !hasOtherWay ? ['The buyer does not accept another way here.'] : []),
   ];
+}
+
+function isOtherUnit(limit: { text: string } | undefined, fact: Named | undefined): boolean {
+  if (!limit || !fact || numbersIn(limit.text).length === 0) {
+    return false;
+  }
+  return moneyWords.test(limit.text) !== (fact.kind === 'money');
 }

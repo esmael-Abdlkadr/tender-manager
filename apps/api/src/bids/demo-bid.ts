@@ -9,6 +9,7 @@ import { readTenderAt, type TenderAtNotice } from '../tenders/tenders.queries.js
 import type { VisitorId } from '../visitors/visitor-id.js';
 import { writeDraft } from '../writer/sentence-draft.js';
 import {
+  type BidStart,
   insertApprovals,
   insertBid,
   insertPromises,
@@ -21,15 +22,15 @@ import { readSources, toBid } from './saved-bid.js';
 export async function insertDemoBid(
   tx: Transaction,
   visitorId: VisitorId,
-  bidId: string,
+  start: BidStart,
 ): Promise<void> {
   const before = await readTenderAt(tx, demoTender.firstNoticeId);
   const after = await readTenderAt(tx, demoTender.changeNoticeId);
-  const saved = createDemoBid(bidId, before, after);
+  const saved = createDemoBid(start, before, after);
 
   await insertFacts(tx, visitorId, saved.facts);
-  await insertBid(tx, visitorId, bidId, after.notice.id);
-  await insertPromises(tx, visitorId, bidId, saved.promises);
+  await insertBid(tx, visitorId, start, after.notice.id);
+  await insertPromises(tx, visitorId, start.id, saved.promises);
   await insertApprovals(
     tx,
     visitorId,
@@ -38,12 +39,16 @@ export async function insertDemoBid(
   await saveDrafts(tx, visitorId, await readSavedDrafts(tx, saved));
 }
 
-export function createDemoBid(id: string, before: TenderAtNotice, after: TenderAtNotice): SavedBid {
+export function createDemoBid(
+  start: BidStart,
+  before: TenderAtNotice,
+  after: TenderAtNotice,
+): SavedBid {
   const facts = [...demoFacts];
   const sources = readSources({ facts, ruleVersions: before.ruleVersions });
   return {
     ...after,
-    id,
+    ...start,
     latestNotice: after.notice,
     fileCheck: null,
     facts,

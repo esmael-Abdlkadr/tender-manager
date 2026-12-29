@@ -35,6 +35,18 @@ describe('runCheck', () => {
   });
 
   it.each([
+    ['2027-04-01T00:00:00Z', 'passed'],
+    ['2027-04-02T00:00:00Z', 'failed'],
+  ])('a team that is free at %s has %s for a start on 1 April in London', (time, result) => {
+    const dates: Sources = new Map([
+      ['free-from', { id: 'free-from', version: 1, value: instant(time) }],
+      ['start', { id: 'start', version: 1, value: instant('2027-04-01T00:00:00+01:00') }],
+    ]);
+
+    expect(runCheck(compare('free-from', 'atMost', 'start'), dates, now)).toBe(result);
+  });
+
+  it.each([
     ['money with a number', compare('profit', 'atLeast', 'credit-score')],
     ['one text with another', compare('certificate', 'atLeast', text('ISO 9001'))],
     ['something that is not there', compare('profit', 'atLeast', 'net-assets')],

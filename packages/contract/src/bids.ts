@@ -13,13 +13,21 @@ import { jobSchema } from './jobs.js';
 
 const instantSchema = z.iso.datetime({ offset: true });
 const versionSchema = z.int().positive();
+const writtenTextSchema = z
+  .string()
+  .trim()
+  .min(1)
+  .refine(
+    (text) => text.isWellFormed() && !text.includes('\0'),
+    'This text has a broken character',
+  );
 const operatorSchema = z.enum(['above', 'atLeast', 'atMost']);
 
 export const valueSchema = z.discriminatedUnion('kind', [
   z.object({ kind: z.literal('money'), pence: z.int() }),
   z.object({ kind: z.literal('instant'), time: instantSchema }),
   z.object({ kind: z.literal('number'), amount: z.number() }),
-  z.object({ kind: z.literal('text'), text: z.string().trim().min(1).max(500) }),
+  z.object({ kind: z.literal('text'), text: writtenTextSchema.max(500) }),
 ]) satisfies z.ZodType<Value>;
 
 const checkSchema = z.discriminatedUnion('kind', [
@@ -39,6 +47,7 @@ const reasonSchema = z.discriminatedUnion('kind', [
   z.object({ kind: z.literal('cannotCompare'), check: checkSchema }),
   z.object({ kind: z.literal('sourceMissing'), sourceId: z.string() }),
   z.object({ kind: z.literal('sourceChanged'), sourceId: z.string() }),
+  z.object({ kind: z.literal('limitNotChecked'), sourceId: z.string() }),
   z.object({ kind: z.literal('numberWithoutSource'), number: z.string() }),
   z.object({ kind: z.literal('privateSource'), sourceId: z.string() }),
   z.object({ kind: z.literal('notApproved') }),
@@ -109,6 +118,7 @@ const noticeSchema = z.object({
 
 export const bidSchema = z.object({
   id: z.uuid(),
+  round: versionSchema,
   title: z.string(),
   buyer: z.string(),
   notice: noticeSchema.extend({ closesAt: instantSchema }),
@@ -143,8 +153,10 @@ export const bidSchema = z.object({
 });
 
 export const approvalRequestSchema = z.object({
+  round: versionSchema,
   approvalVersion: z.int().nonnegative(),
-  sentence: z.string().trim().min(1).max(2000),
+  draftAnsweredAt: instantSchema.nullable(),
+  sentence: writtenTextSchema.max(2000),
   sourceVersions: sourceVersionsSchema,
 });
 
@@ -152,7 +164,7 @@ export const noticeChoiceSchema = z.object({ noticeId: z.string() });
 
 export const fileCheckSchema = z.object({
   noticeId: z.string(),
-  note: z.string().trim().min(1).max(1000),
+  note: writtenTextSchema.max(1000),
 });
 
 export const factChangeSchema = z.object({

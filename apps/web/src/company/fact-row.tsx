@@ -4,7 +4,7 @@ import { LockKeyhole, Pencil } from 'lucide-react';
 import { type SubmitEvent, useState } from 'react';
 import { Link } from 'react-router';
 import { Button } from '../ui/button';
-import { inputKinds, readInputText, toInputText } from './fact-input';
+import { inputRules, readInputText, toInputText } from './fact-input';
 import styles from './fact-row.module.css';
 import { useChangeFact } from './use-change-fact';
 
@@ -18,13 +18,19 @@ export function FactRow({ fact, usedIn }: FactRowProps) {
 
   function handleSubmit(event: SubmitEvent) {
     event.preventDefault();
-    if (typedValue) {
-      changeFact.mutate(typedValue, {
-        onSuccess: () => {
-          setTypedText(null);
-        },
-      });
+    if (!typedValue) {
+      return;
     }
+    if (typedText === toInputText(fact.value)) {
+      closeForm();
+      return;
+    }
+    changeFact.mutate(typedValue, { onSuccess: closeForm });
+  }
+
+  function closeForm() {
+    setTypedText(null);
+    changeFact.reset();
   }
 
   return (
@@ -56,24 +62,19 @@ export function FactRow({ fact, usedIn }: FactRowProps) {
         ) : (
           <form className={styles.form} onSubmit={handleSubmit}>
             <input
+              {...inputRules[kind]}
               aria-label={fact.title}
               autoFocus
               className={styles.input}
               onChange={({ currentTarget }) => {
                 setTypedText(currentTarget.value);
               }}
-              step="any"
-              type={inputKinds[kind]}
               value={typedText}
             />
             <Button disabled={!typedValue || changeFact.isPending} kind="main" type="submit">
               {changeFact.isPending ? 'Saving' : 'Save'}
             </Button>
-            <Button
-              onClick={() => {
-                setTypedText(null);
-              }}
-            >
+            <Button disabled={changeFact.isPending} onClick={closeForm}>
               Cancel
             </Button>
           </form>

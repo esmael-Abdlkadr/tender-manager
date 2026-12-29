@@ -2,8 +2,8 @@ import type { SourceId } from './sources.js';
 
 export type SentencePart = { kind: 'text'; text: string } | { kind: 'source'; sourceId: SourceId };
 
-const place = /\{([\w-]+)\}/;
-const typedNumber = /\d+(?:[.,:/]\d+)*/g;
+const place = /\{([^{}]*)\}/;
+const typedNumber = /\p{N}+(?:[.,:/]\p{N}+)*|\b(?:hundred|thousand|million|billion)s?\b/giu;
 
 export function splitSentence(sentence: string): SentencePart[] {
   return sentence

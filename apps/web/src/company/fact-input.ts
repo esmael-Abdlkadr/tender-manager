@@ -1,13 +1,12 @@
 import type { Value } from '@tender/engine';
+import type { ComponentProps } from 'react';
 
-export type InputKind = 'number' | 'date' | 'text';
-
-export const inputKinds: Record<Value['kind'], InputKind> = {
-  money: 'number',
-  number: 'number',
-  instant: 'date',
-  text: 'text',
-};
+export const inputRules = {
+  money: { type: 'number', step: '0.01' },
+  number: { type: 'number', step: 'any' },
+  instant: { type: 'date', max: '9999-12-31' },
+  text: { type: 'text', maxLength: 500 },
+} satisfies Record<Value['kind'], ComponentProps<'input'>>;
 
 export function toInputText(value: Value): string {
   switch (value.kind) {

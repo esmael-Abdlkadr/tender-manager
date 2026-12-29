@@ -2,6 +2,7 @@ import { compareSections } from '@tender/engine';
 import { readValue, writeValue } from '../ai/value-text.js';
 import type { NoticeRow, RuleVersionRow } from '../tenders/tenders.queries.js';
 import type { ChangeInput, ChangeReading } from './read-change.js';
+import { toRuleId } from './rule-id.js';
 
 type Sections = Pick<NoticeRow, 'sections'>;
 
@@ -48,11 +49,4 @@ export function toRuleVersions(
       otherWay,
     };
   });
-}
-
-function toRuleId(title: string): string {
-  return title
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, '-')
-    .replace(/^-|-$/g, '');
 }

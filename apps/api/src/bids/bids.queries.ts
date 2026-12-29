@@ -33,8 +33,11 @@ export type SavedPromise = {
 
 export type SavedFileCheck = { note: string; checkedAt: Date };
 
+export type BidStart = { id: string; round: number };
+
 export type SavedBid = TenderAtNotice & {
   id: string;
+  round: number;
   latestNotice: LatestNotice;
   fileCheck: SavedFileCheck | null;
   facts: Fact[];
@@ -47,7 +50,7 @@ export async function readBid(
   bidId: string,
 ): Promise<SavedBid | null> {
   const [row] = await tx
-    .select({ id: bid.id, noticeId: bid.noticeId })
+    .select({ id: bid.id, round: bid.round, noticeId: bid.noticeId })
     .from(bid)
     .where(and(eq(bid.visitorId, visitorId), eq(bid.id, bidId)));
   if (!row) {
@@ -57,6 +60,7 @@ export async function readBid(
   return {
     ...current,
     id: row.id,
+    round: row.round,
     latestNotice: await findLatestNotice(tx, current.tender.id),
     fileCheck: await findFileCheck(tx, visitorId, bidId, row.noticeId),
     facts: await listFacts(tx, visitorId),
@@ -67,21 +71,22 @@ export async function readBid(
 export async function insertBid(
   tx: Transaction,
   visitorId: VisitorId,
-  bidId: string,
+  { id, round }: BidStart,
   noticeId: string,
 ): Promise<void> {
-  await tx.insert(bid).values({ id: bidId, visitorId, noticeId });
+  await tx.insert(bid).values({ id, round, visitorId, noticeId });
 }
 
 export async function deleteBid(
   tx: Transaction,
   visitorId: VisitorId,
   bidId: string,
-): Promise<boolean> {
-  const { rowCount } = await tx
+): Promise<BidStart | null> {
+  const [row] = await tx
     .delete(bid)
-    .where(and(eq(bid.visitorId, visitorId), eq(bid.id, bidId)));
-  return rowCount === 1;
+    .where(and(eq(bid.visitorId, visitorId), eq(bid.id, bidId)))
+    .returning({ id: bid.id, round: bid.round });
+  return row ?? null;
 }
 
 export async function moveBid(
@@ -221,6 +226,13 @@ async function listPromises(
     title: row.bid_promise.title,
     approval: row.latest_approval,
     draft: row.draft,
-    job: row.latest_job,
+    job: isNewer(row.latest_job, row.latest_approval) ? row.latest_job : null,
   }));
+}
+
+function isNewer(
+  latestJob: { createdAt: Date } | null,
+  latestApproval: { approvedAt: Date } | null,
+): boolean {
+  return latestJob !== null && (!latestApproval || latestJob.createdAt > latestApproval.approvedAt);
 }

@@ -51,7 +51,22 @@ describe('PUT /api/facts/:id', () => {
     expect((await visitor.sendJson('PUT', 'facts/price', pounds(200_000))).status).toBe(409);
   });
 
+  it('changes nothing when the value is the same', async () => {
+    const before = await visitor.readBid();
+
+    const response = await visitor.sendJson('PUT', 'facts/price', pounds(230_000));
+
+    expect(await response.json()).toMatchObject({ id: 'price', version: 1 });
+    expect(await visitor.readBid()).toEqual(before);
+  });
+
   it.each([
+    [
+      'a broken character',
+      'past-project',
+      { version: 1, value: { kind: 'text', text: 'A\0B' } },
+      400,
+    ],
     ['another kind of value', 'price', { version: 1, value: { kind: 'number', amount: 5 } }, 422],
     ['half a penny', 'price', { version: 1, value: { kind: 'money', pence: 0.5 } }, 400],
     ['a fact that does not exist', 'nothing', pounds(1), 404],

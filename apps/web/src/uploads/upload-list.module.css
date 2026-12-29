@@ -20,3 +20,8 @@
 .empty {
   color: var(--color-text-quiet);
 }
+
+.error {
+  margin-bottom: var(--space-2);
+  color: var(--color-broken);
+}

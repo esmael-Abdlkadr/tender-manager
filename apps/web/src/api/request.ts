@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { ApiError } from './api-error';
+import { ApiError, NetworkError } from './api-error';
 
 const errorBodySchema = z.object({ message: z.string() });
 
@@ -13,7 +13,9 @@ export async function request<T>(
 }
 
 export async function send(path: string, init?: RequestInit): Promise<Response> {
-  const response = await fetch(`/api/${path}`, init);
+  const response = await fetch(`/api/${path}`, init).catch(() => {
+    throw new NetworkError();
+  });
   if (!response.ok) {
     throw new ApiError(response.status, await readMessage(response));
   }

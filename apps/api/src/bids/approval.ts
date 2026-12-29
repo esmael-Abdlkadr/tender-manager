@@ -2,8 +2,8 @@ import type { ApprovalRequest } from '@tender/contract';
 import {
   promiseStatus,
   type PromiseStatus,
+  reword,
   type SourceVersions,
-  withCurrentVersions,
   type Wording,
 } from '@tender/engine';
 import type { SavedBid, SavedPromise } from './bids.queries.js';
@@ -21,14 +21,18 @@ export function decideApproval(
 ): ApprovalDecision {
   const sources = readSources(saved);
   const approvalVersion = promise.approval?.version ?? 0;
-  const { checks, sourceVersions } = promise.draft ?? currentWording(promise);
-  const wording = withCurrentVersions(
-    { sentence: request.sentence, checks, sourceVersions },
+  const { draft } = promise;
+  const wording = reword(
+    draft ?? currentWording(promise),
+    request.sentence,
     sources,
+    saved.notice.publishedAt,
   );
 
   if (
+    request.round !== saved.round ||
     request.approvalVersion !== approvalVersion ||
+    request.draftAnsweredAt !== (draft?.answeredAt.toISOString() ?? null) ||
     !hasSeen(request.sourceVersions, wording.sourceVersions)
   ) {
     return { kind: 'tooLate' };

@@ -17,28 +17,46 @@ import { request, send, sendJson } from '../api/request';
 import { useVisit, visitQuery } from '../visitor/use-visit';
 import firstBidFile from './first-bid.json';
 
-export type Approval = Omit<ApprovalRequest, 'approvalVersion'> & { promise: BidPromise };
+export type Approval = Pick<ApprovalRequest, 'round' | 'sentence' | 'sourceVersions'> & {
+  promise: BidPromise;
+};
 
 const firstBid = bidSchema.parse(firstBidFile);
 const bidKey = (bidId?: string) => (bidId ? ['bid', bidId] : ['bid']);
 
-export function useBid(): Bid {
+function useBidQuery() {
   const { data: visit } = useVisit();
-  const { data: bid } = useQuery({
+  return useQuery({
     queryKey: bidKey(visit?.bidId),
     queryFn: visit ? () => request(bidSchema, `bids/${visit.bidId}`) : skipToken,
   });
-  return bid ?? firstBid;
+}
+
+export function useBid(): Bid {
+  return useBidQuery().data ?? firstBid;
+}
+
+export function useServerStatus(): 'pending' | 'error' | 'success' {
+  const visit = useVisit();
+  const bid = useBidQuery();
+  if (visit.isError || bid.isError) {
+    return 'error';
+  }
+  return bid.isSuccess ? 'success' : 'pending';
 }
 
 export function useApprove() {
   const queryClient = useQueryClient();
 
   return useMutation({
-    mutationFn: async ({ promise, sentence, sourceVersions }: Approval) => {
+    mutationFn: async ({ promise, ...seen }: Approval) => {
       const { bidId } = await queryClient.query(visitQuery);
-      const { approvalVersion, id } = promise;
-      const body: ApprovalRequest = { approvalVersion, sentence, sourceVersions };
+      const { approvalVersion, draft, id } = promise;
+      const body: ApprovalRequest = {
+        ...seen,
+        approvalVersion,
+        draftAnsweredAt: draft?.answeredAt ?? null,
+      };
       await sendJson('POST', `bids/${bidId}/promises/${id}/approve`, body);
     },
     onSettled: () => refreshBid(queryClient),
@@ -77,7 +95,11 @@ export function useReplay() {
     mutationFn: async () => {
       const { bidId } = await queryClient.query(visitQuery);
       await queryClient.cancelQueries({ queryKey: bidKey() });
-      queryClient.setQueryData(bidKey(bidId), { ...firstBid, id: bidId });
+      queryClient.setQueryData<Bid>(bidKey(bidId), (bid = firstBid) => ({
+        ...firstBid,
+        id: bidId,
+        round: bid.round + 1,
+      }));
       await send(`bids/${bidId}/replay`, { method: 'POST' });
     },
     onSettled: () => refreshBid(queryClient),

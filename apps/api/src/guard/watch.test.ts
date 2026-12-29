@@ -106,6 +106,47 @@ describe('watching a tender', () => {
     expect((await useNotice(earlierDeadline.id)).status).toBe(409);
   });
 
+  it('never accepts an old sentence for a limit that nobody checked', async () => {
+    const quote = 'Tenderers must hold a credit score above 70.';
+    findTender.publish({ ...earlierDeadline, tender: { amendments: [{ description: quote }] } });
+    model.willReply(
+      answered({
+        rules: [
+          {
+            ruleId: 'finance-check',
+            title: 'Finance check',
+            value: 'One limit',
+            quotes: [
+              {
+                sectionId: 'message',
+                text: quote,
+                limit: { subject: 'Credit score', operator: 'above', amount: 70 },
+              },
+            ],
+            otherWay: null,
+          },
+        ],
+      }),
+    );
+    await runTimer();
+    await useNotice(earlierDeadline.id);
+
+    const bid = await visitor.readBid();
+    const finance = bid.promises.find(({ id }) => id === 'finance');
+    if (!finance) {
+      throw new Error('The bid has no finance promise');
+    }
+    const response = await visitor.approve(bid, finance);
+
+    expect(response.status).toBe(422);
+    expect(await response.json()).toMatchObject({
+      status: {
+        kind: 'checkAgain',
+        reasons: [{ kind: 'limitNotChecked', sourceId: 'finance-check' }],
+      },
+    });
+  });
+
   it('says that a notice is not read while the model is busy, then reads it later', async () => {
     findTender.publish(earlierDeadline);
     model.willReply({ kind: 'busy' });

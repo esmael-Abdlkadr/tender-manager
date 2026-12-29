@@ -43,6 +43,13 @@
       "when": 1798541305263,
       "tag": "0005_watch_access",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1798541998243,
+      "tag": "0006_bid_round",
+      "breakpoints": true
     }
   ]
 }

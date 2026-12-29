@@ -7,6 +7,10 @@
   font-weight: 400;
 }
 
+.private svg {
+  flex: none;
+}
+
 .value {
   display: inline-flex;
   gap: var(--space-1);
@@ -16,6 +20,7 @@
 
 .edit {
   display: grid;
+  flex: none;
   width: 2rem;
   height: 2rem;
   padding: 0;

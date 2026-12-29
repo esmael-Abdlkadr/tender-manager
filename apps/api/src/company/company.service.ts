@@ -1,3 +1,4 @@
+import { isDeepStrictEqual } from 'node:util';
 import { Injectable } from '@nestjs/common';
 import type { Fact, FactChange } from '@tender/contract';
 import { Database } from '../db/database.js';
@@ -27,6 +28,9 @@ export class CompanyService {
       }
       if (current.value.kind !== change.value.kind) {
         return { kind: 'wrongKind' };
+      }
+      if (isDeepStrictEqual(current.value, change.value)) {
+        return { kind: 'saved', fact: current };
       }
 
       const fact = { ...current, version: current.version + 1, value: change.value };

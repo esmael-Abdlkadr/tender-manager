@@ -4,7 +4,8 @@ import { request } from '../api/request';
 
 export const visitQuery = queryOptions({
   queryKey: ['visit'],
-  queryFn: () => request(visitorSchema, 'visitors', { method: 'POST' }),
+  queryFn: () =>
+    navigator.locks.request('visit', () => request(visitorSchema, 'visitors', { method: 'POST' })),
   staleTime: 'static',
 });
 

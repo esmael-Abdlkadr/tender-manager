@@ -1,4 +1,5 @@
 import { type Check, runCheck } from './check.js';
+import { hasUncheckedLimit } from './limits.js';
 import { sourcesOfSentence, typedNumbers } from './sentence.js';
 import type { SourceId, Sources } from './sources.js';
 import { sourcesOf, type Wording } from './wording.js';
@@ -13,6 +14,7 @@ export type Reason =
   | { kind: 'cannotCompare'; check: Check }
   | { kind: 'sourceMissing'; sourceId: SourceId }
   | { kind: 'sourceChanged'; sourceId: SourceId }
+  | { kind: 'limitNotChecked'; sourceId: SourceId }
   | { kind: 'numberWithoutSource'; number: string }
   | { kind: 'privateSource'; sourceId: SourceId }
   | { kind: 'notApproved' }
@@ -39,7 +41,7 @@ export function promiseStatus(
 
   const unclear = [
     ...checksWith('cannotCompare').map((check): Reason => ({ kind: 'cannotCompare', check })),
-    ...sourcesOf(wording).flatMap((sourceId) => findChange(sourceId, wording, sources)),
+    ...sourcesOf(wording).flatMap((sourceId) => findProblem(sourceId, wording, sources)),
     ...typedNumbers(wording.sentence).map((number): Reason => ({
       kind: 'numberWithoutSource',
       number,
@@ -62,12 +64,13 @@ export function promiseStatus(
   };
 }
 
-function findChange(sourceId: SourceId, wording: Wording, sources: Sources): Reason[] {
+function findProblem(sourceId: SourceId, wording: Wording, sources: Sources): Reason[] {
   const source = sources.get(sourceId);
   if (!source) {
     return [{ kind: 'sourceMissing', sourceId }];
   }
-  return source.version === wording.sourceVersions[sourceId]
-    ? []
-    : [{ kind: 'sourceChanged', sourceId }];
+  if (source.version !== wording.sourceVersions[sourceId]) {
+    return [{ kind: 'sourceChanged', sourceId }];
+  }
+  return hasUncheckedLimit(source, wording.checks) ? [{ kind: 'limitNotChecked', sourceId }] : [];
 }

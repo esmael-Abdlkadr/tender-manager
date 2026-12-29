@@ -2,7 +2,9 @@ import { limitSchema } from '@tender/contract';
 import { numbersIn, type SectionChange, type Value, withoutExtraSpaces } from '@tender/engine';
 import { z } from 'zod';
 import type { AiTask } from '../ai/ai-task.js';
+import { repeatedIn } from '../ai/repeated-in.js';
 import { readValue } from '../ai/value-text.js';
+import { toRuleId } from './rule-id.js';
 
 export type KnownRule = { id: string; title: string; kind: Value['kind']; value: string };
 
@@ -59,13 +61,16 @@ function findProblems(
   { knownRules, changedSections }: ChangeInput,
 ): string[] {
   const kindOf = (ruleId: string) => knownRules.find(({ id }) => id === ruleId)?.kind ?? 'text';
-  const knownIds = rules.map(({ ruleId }) => ruleId).filter((id) => id !== 'new');
-  const repeated = knownIds.filter((id, index) => knownIds.indexOf(id) !== index);
+  const ruleIds = rules.map(({ ruleId, title }) => (ruleId === 'new' ? toRuleId(title) : ruleId));
+  const knownRuleIds = new Set(knownRules.flatMap(({ id, title }) => [id, toRuleId(title)]));
   const textOf = (sectionId: string) =>
     withoutExtraSpaces(changedSections.find(({ id }) => id === sectionId)?.after ?? '');
 
   return [
-    ...repeated.map((id) => `The rule "${id}" is in the answer two times.`),
+    ...repeatedIn(ruleIds).map((id) => `The rule "${id}" is in the answer two times.`),
+    ...rules
+      .filter(({ ruleId, title }) => ruleId === 'new' && knownRuleIds.has(toRuleId(title)))
+      .map(({ title }) => `"${title}" is a known rule. Use its id.`),
     ...rules
       .filter(({ ruleId, value }) => !readValue(kindOf(ruleId), value))
       .map(
@@ -76,7 +81,7 @@ function findProblems(
       const quoted = quotes.flatMap(({ text }) => numbersIn(text));
       return [
         ...[...quotes, ...(otherWay ? [otherWay] : [])]
-          .filter(({ sectionId, text }) => !textOf(sectionId).includes(withoutExtraSpaces(text)))
+          .filter(({ sectionId, text }) => !isIn(textOf(sectionId), withoutExtraSpaces(text)))
           .map(({ sectionId, text }) => `"${text}" is not in the section "${sectionId}".`),
         ...quotes
           .filter(({ limit, text }) => limit && !isWrittenIn(limit.amount, text))
@@ -90,5 +95,10 @@ function findProblems(
 }
 
 function isWrittenIn(amount: number, text: string): boolean {
-  return amount === 0 || numbersIn(text).includes(amount);
+  const numbers = numbersIn(text);
+  return numbers.length === 0 ? amount === 0 : numbers.includes(amount);
+}
+
+function isIn(section: string, quote: string): boolean {
+  return quote.trim() !== '' && section.includes(quote);
 }

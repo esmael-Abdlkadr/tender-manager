@@ -14,26 +14,33 @@ export function UploadList({ uploads }: UploadListProps) {
   }
 
   return (
-    <ul>
-      {uploads.map((upload) => (
-        <li className={styles.item} key={upload.id}>
-          <div>
-            <strong className={styles.name}>{upload.fileName}</strong>
-            <p className={styles.details}>
-              {formatFileSize(upload.byteSize)}, deleted on {formatDate(upload.expiresAt)}
-            </p>
-          </div>
-          <Button
-            aria-label={`Remove ${upload.fileName}`}
-            disabled={removeUpload.isPending}
-            onClick={() => {
-              removeUpload.mutate(upload.id);
-            }}
-          >
-            Remove
-          </Button>
-        </li>
-      ))}
-    </ul>
+    <>
+      {removeUpload.isError && (
+        <p className={styles.error} role="alert">
+          {removeUpload.error.message}
+        </p>
+      )}
+      <ul>
+        {uploads.map((upload) => (
+          <li className={styles.item} key={upload.id}>
+            <div>
+              <strong className={styles.name}>{upload.fileName}</strong>
+              <p className={styles.details}>
+                {formatFileSize(upload.byteSize)}, deleted on {formatDate(upload.expiresAt)}
+              </p>
+            </div>
+            <Button
+              aria-label={`Remove ${upload.fileName}`}
+              disabled={removeUpload.isPending}
+              onClick={() => {
+                removeUpload.mutate(upload.id);
+              }}
+            >
+              Remove
+            </Button>
+          </li>
+        ))}
+      </ul>
+    </>
   );
 }

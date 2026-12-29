@@ -40,7 +40,7 @@ export function useJob(promise: BidPromise | undefined): Job | null {
   const { data } = useQuery({
     queryKey: ['job', known?.id],
     queryFn: async () => {
-      const job = await request(jobSchema, `jobs/${known?.id ?? ''}`);
+      const job = await request(jobSchema, `jobs/${known?.id ?? ''}`).catch(() => null);
       if (!isOpenJob(job)) {
         await refreshBid(queryClient);
       }
