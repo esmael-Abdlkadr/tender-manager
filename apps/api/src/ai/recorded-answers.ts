@@ -1,4 +1,5 @@
-import { readFile, writeFile } from 'node:fs/promises';
+import { writeFileSync } from 'node:fs';
+import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { z } from 'zod';
 
@@ -21,6 +22,6 @@ export async function readRecordedAnswers(): Promise<RecordedAnswer[]> {
   return recordedAnswersSchema.parse(JSON.parse(await readFile(answersFile, 'utf8')));
 }
 
-export async function writeRecordedAnswers(answers: readonly RecordedAnswer[]): Promise<void> {
-  await writeFile(answersFile, `${JSON.stringify(answers, null, 2)}\n`);
+export function writeRecordedAnswers(answers: readonly RecordedAnswer[]): void {
+  writeFileSync(answersFile, `${JSON.stringify(answers, null, 2)}\n`);
 }

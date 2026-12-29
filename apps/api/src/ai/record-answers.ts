@@ -53,7 +53,7 @@ const askAndRecord: AskAi = async (task, input) => {
   }
   const answered = { answer: result.answer, model: result.model, answeredAt: new Date() };
   recorded.set(key, { key, task: task.name, taskVersion: task.version, ...answered });
-  await writeRecordedAnswers([...recorded.values()]);
+  writeRecordedAnswers([...recorded.values()]);
   return { kind: 'answered', isSaved: false, ...answered };
 };
 
@@ -73,7 +73,7 @@ const missing =
 if (missing > 0) {
   throw new Error(`${missing} answers are missing. Run this again to ask only for them.`);
 }
-await writeRecordedAnswers(usedKeys.flatMap((key) => recorded.get(key) ?? []));
+writeRecordedAnswers(usedKeys.flatMap((key) => recorded.get(key) ?? []));
 
 async function readBlankBid(): Promise<SavedBid> {
   const notices = await readDemoNotices();
