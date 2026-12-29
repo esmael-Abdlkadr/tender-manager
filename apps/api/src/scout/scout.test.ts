@@ -1,13 +1,14 @@
 import type { JudgedTender } from '@tender/contract';
 import { demoGoal } from '@tender/demo';
 import { Client } from 'pg';
-import { afterEach, beforeEach, describe, expect, inject, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, inject, it } from 'vitest';
 import { FakeFindTender } from '../testing/fake-find-tender.js';
 import { FakeMailer } from '../testing/fake-mailer.js';
 import { answered, FakeModel } from '../testing/fake-model.js';
 import { startTestApp, type TestApp } from '../testing/test-app.js';
 import { createTestDatabase, type TestDatabase } from '../testing/test-database.js';
 import { TestVisitor } from '../testing/test-visitor.js';
+import { waitFor } from '../testing/wait-for.js';
 
 const day = 24 * 3_600_000;
 const inDays = (days: number) => new Date(Date.now() + days * day).toISOString();
@@ -214,7 +215,7 @@ describe('the scout', () => {
     findTender.publishReleases(library, payroll);
     model.willReply(salesReading);
     await testApp.runTimer();
-    await vi.waitFor(() => {
+    await waitFor(() => {
       expect(mailer.emails).toHaveLength(1);
     });
     findTender.publishReleases({ ...library, ocid: 'ocds-later' });

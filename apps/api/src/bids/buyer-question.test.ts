@@ -3,6 +3,7 @@ import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } 
 import { FakeMailer } from '../testing/fake-mailer.js';
 import { startTestApp, type TestApp } from '../testing/test-app.js';
 import { TestVisitor } from '../testing/test-visitor.js';
+import { waitFor } from '../testing/wait-for.js';
 
 describe('a question to the buyer', () => {
   const mailer = new FakeMailer();
@@ -46,7 +47,7 @@ describe('a question to the buyer', () => {
     ]);
 
     expect(answers.map(({ status }) => status).toSorted()).toEqual([202, 409]);
-    await vi.waitFor(async () => {
+    await waitFor(async () => {
       expect(await readEmails()).toMatchObject([
         { recipient: 'buyer', body: 'What is new in Document 1?', state: 'sent' },
       ]);

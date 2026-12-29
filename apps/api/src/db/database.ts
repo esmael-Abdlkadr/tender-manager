@@ -12,6 +12,8 @@ import { ENVIRONMENT, type Environment } from '../config/environment.js';
 import type { VisitorId } from '../visitors/visitor-id.js';
 import { assertRowSecurity } from './row-security.js';
 
+const connectionTimeoutMillis = 10_000;
+
 type Client = ReturnType<typeof createClient>;
 
 export type Transaction = Parameters<Parameters<Client['transaction']>[0]>[0];
@@ -27,7 +29,11 @@ export class Database implements OnModuleInit, OnApplicationShutdown {
   private readonly client: Client;
 
   constructor(@Inject(ENVIRONMENT) environment: Environment) {
-    this.pool = new Pool({ connectionString: environment.DATABASE_URL, max: 5 });
+    this.pool = new Pool({
+      connectionString: environment.DATABASE_URL,
+      connectionTimeoutMillis,
+      max: 5,
+    });
     this.pool.on('error', (error) => {
       this.logger.warn(`Idle connection closed: ${error.message}`);
     });

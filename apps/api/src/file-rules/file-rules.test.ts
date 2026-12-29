@@ -2,7 +2,7 @@ import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { type Bid, type FileReading, uploadSchema } from '@tender/contract';
 import { sql } from 'drizzle-orm';
-import { afterEach, beforeEach, describe, expect, inject, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, inject, it } from 'vitest';
 import { Database } from '../db/database.js';
 import { aiAnswer, fileReading } from '../db/schema.js';
 import { FakeFindTender } from '../testing/fake-find-tender.js';
@@ -11,6 +11,7 @@ import { answered, FakeModel } from '../testing/fake-model.js';
 import { startTestApp, type TestApp } from '../testing/test-app.js';
 import { createTestDatabase, type TestDatabase } from '../testing/test-database.js';
 import { pdf, TestVisitor } from '../testing/test-visitor.js';
+import { waitFor } from '../testing/wait-for.js';
 
 const exampleContent = await readFile(
   join(import.meta.dirname, '../../../web/public/example-buyer-file.pdf'),
@@ -92,7 +93,7 @@ describe('the rules in a file of the buyer', () => {
   }
 
   function finishReading(uploadId: string): Promise<FileReading> {
-    return vi.waitFor(async () => {
+    return waitFor(async () => {
       const upload = (await visitor.listUploads()).find(({ id }) => id === uploadId);
       if (!upload?.reading || upload.reading.state === 'reading') {
         throw new Error('The agent is still reading');
@@ -167,7 +168,7 @@ describe('the rules in a file of the buyer', () => {
     expect(bid.fileNews?.check?.note).toBe(
       'You used rules from Document 1.pdf: Cyber insurance, Old data.',
     );
-    await vi.waitFor(() => {
+    await waitFor(() => {
       expect(mailer.emails.at(-1)?.body).toContain(
         '- Cyber insurance: 1,000,000 GBP → 2,000,000 GBP',
       );
@@ -247,7 +248,7 @@ describe('the rules in a file of the buyer', () => {
 
   it('keeps the first draft open when a person uses a file of the buyer', async () => {
     await visitor.writeFirstDraft();
-    await vi.waitFor(async () => {
+    await waitFor(async () => {
       expect((await visitor.readBid()).firstDraft?.state).toBe('failed');
     });
 
@@ -380,7 +381,7 @@ describe('the rules in a file of the buyer', () => {
 
     model.willReply(fileAnswer);
     await startReading(uploadId);
-    await vi.waitFor(async () => {
+    await waitFor(async () => {
       expect((await finishReading(uploadId)).state).toBe('done');
     });
   });
@@ -408,7 +409,7 @@ describe('the rules in a file of the buyer', () => {
 
     model.willReply(fileAnswer);
     await startReading(uploadId);
-    await vi.waitFor(async () => {
+    await waitFor(async () => {
       expect((await finishReading(uploadId)).state).toBe('done');
     });
   });

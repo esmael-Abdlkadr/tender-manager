@@ -12,9 +12,9 @@ export type TestDatabase = {
 export type SharedDatabases = { owner: string; app: string; empty: string; template: string };
 
 const ownerUrl =
-  process.env.DATABASE_OWNER_URL ?? 'postgres://postgres:postgres@localhost:54317/tender';
+  process.env.DATABASE_OWNER_URL ?? 'postgres://postgres:postgres@127.0.0.1:54317/tender';
 const appUrl =
-  process.env.DATABASE_URL ?? 'postgres://tender_app:local-app-password@localhost:54317/tender';
+  process.env.DATABASE_URL ?? 'postgres://tender_app:local-app-password@127.0.0.1:54317/tender';
 
 export default async function setup(project: TestProject): Promise<() => Promise<void>> {
   const template = newName();

@@ -1,7 +1,7 @@
 import { type ActivityEntry, type Bid, type BidPromise, jobSchema } from '@tender/contract';
 import { demoPromises } from '@tender/demo';
 import { sql } from 'drizzle-orm';
-import { afterAll, beforeAll, beforeEach, describe, expect, inject, it, vi } from 'vitest';
+import { afterAll, beforeAll, beforeEach, describe, expect, inject, it } from 'vitest';
 import { z } from 'zod';
 import type { Question, Reply } from '../ai/language-model.js';
 import { Database } from '../db/database.js';
@@ -10,6 +10,7 @@ import { answered, FakeModel } from '../testing/fake-model.js';
 import { startTestApp, type TestApp } from '../testing/test-app.js';
 import { createTestDatabase, type TestDatabase } from '../testing/test-database.js';
 import { TestVisitor } from '../testing/test-visitor.js';
+import { waitFor } from '../testing/wait-for.js';
 
 const answersSchema = z.object({
   answers: z.array(z.object({ questionId: z.string(), sentences: z.array(z.string()) })),
@@ -78,7 +79,7 @@ describe('the agent writes the first draft', () => {
   }
 
   async function finish(): Promise<Bid> {
-    return vi.waitFor(async () => {
+    return waitFor(async () => {
       const bid = await visitor.readBid();
       expect(['done', 'failed']).toContain(bid.firstDraft?.state);
       return bid;
@@ -162,7 +163,7 @@ describe('the agent writes the first draft', () => {
     await approveAll(await finish());
     await visitor.sendJson('POST', `bids/${visitor.bidId}/notice`, change);
     expect((await visitor.askAgent('price')).status).toBe(202);
-    await vi.waitFor(async () => {
+    await waitFor(async () => {
       expect(findPromise(await visitor.readBid(), 'price').draft).not.toBeNull();
     });
 
@@ -278,7 +279,7 @@ describe('the agent writes the first draft', () => {
     await start();
     await finish();
     expect((await visitor.askAgent('team')).status).toBe(202);
-    await vi.waitFor(async () => {
+    await waitFor(async () => {
       expect(findPromise(await visitor.readBid(), 'team').job?.state).toBe('failed');
     });
 
@@ -294,7 +295,7 @@ describe('the agent writes the first draft', () => {
     await finish();
     model.willReply(reply.promise, writtenAnswers('Hello all.'), nothingUnproven);
     const oldJob = jobSchema.parse(await (await visitor.askAgent('team')).json());
-    await vi.waitFor(() => {
+    await waitFor(() => {
       expect(model.questions).toHaveLength(1);
     });
 
@@ -316,7 +317,7 @@ describe('the agent writes the first draft', () => {
 
     await visitor.askAgent('team');
 
-    await vi.waitFor(() => {
+    await waitFor(() => {
       expect(model.questions.length).toBeGreaterThan(2);
     });
     expect(JSON.parse(model.questions[2]?.input ?? '')).toMatchObject({
@@ -330,7 +331,7 @@ describe('the agent writes the first draft', () => {
     const reply = Promise.withResolvers<Reply>();
     model.willReply(reply.promise, nothingUnproven);
     await start();
-    await vi.waitFor(() => {
+    await waitFor(() => {
       expect(model.questions).toHaveLength(1);
     });
 
@@ -360,7 +361,7 @@ describe('the agent writes the first draft', () => {
     await visitor.replay();
     reply.resolve(writtenAnswers('Old.'));
 
-    await vi.waitFor(() => {
+    await waitFor(() => {
       expect(model.questions).toHaveLength(2);
     });
     const bid = await visitor.readBid();
@@ -372,7 +373,7 @@ describe('the agent writes the first draft', () => {
     const reply = Promise.withResolvers<Reply>();
     model.willReply(reply.promise, writtenAnswers('Again.'), nothingUnproven);
     await start();
-    await vi.waitFor(() => {
+    await waitFor(() => {
       expect(model.questions).toHaveLength(1);
     });
     await testApp.app

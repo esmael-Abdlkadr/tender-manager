@@ -1,11 +1,12 @@
 import type { ActivityEntry, Bid } from '@tender/contract';
 import { sql } from 'drizzle-orm';
-import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { Database } from '../db/database.js';
 import { email as emailTable } from '../db/schema.js';
 import { FakeMailer } from '../testing/fake-mailer.js';
 import { startTestApp, type TestApp } from '../testing/test-app.js';
 import { TestVisitor } from '../testing/test-visitor.js';
+import { waitFor } from '../testing/wait-for.js';
 
 type EmailEntry = Extract<ActivityEntry, { kind: 'email' }>;
 
@@ -34,7 +35,7 @@ describe('an email about a broken promise', () => {
   }
 
   async function readEmails(count: number): Promise<EmailEntry[]> {
-    return vi.waitFor(async () => {
+    return waitFor(async () => {
       const emails = (await visitor.readActivity()).filter((entry) => entry.kind === 'email');
       expect(emails).toHaveLength(count);
       expect(emails.map(({ state }) => state)).not.toContain('waiting');
@@ -164,7 +165,7 @@ describe('without a mailer', () => {
 
     await visitor.replay();
 
-    await vi.waitFor(async () => {
+    await waitFor(async () => {
       expect(await visitor.readActivity()).toContainEqual(
         expect.objectContaining({ kind: 'email', state: 'notConnected' }),
       );

@@ -6,6 +6,7 @@ import { FakeFindTender } from '../testing/fake-find-tender.js';
 import { startTestApp, type TestApp, timerSecret } from '../testing/test-app.js';
 import { createTestDatabase, runIn, type TestDatabase } from '../testing/test-database.js';
 import { pdf, TestVisitor } from '../testing/test-visitor.js';
+import { waitFor } from '../testing/wait-for.js';
 import { TimerService } from './timer.service.js';
 
 describe('POST /api/timer', () => {
@@ -44,7 +45,7 @@ describe('POST /api/timer', () => {
     const response = await runTimer({ authorization: `Bearer ${timerSecret}` });
 
     expect(response.status).toBe(202);
-    await vi.waitFor(async () => {
+    await waitFor(async () => {
       const uploads = await visitor.listUploads();
       expect(uploads.map(({ fileName }) => fileName)).toEqual(['new.pdf']);
     });
@@ -55,14 +56,14 @@ describe('POST /api/timer', () => {
     const readReleases = vi.spyOn(findTender, 'readReleases').mockReturnValue(answer.promise);
     const headers = { authorization: `Bearer ${timerSecret}` };
 
-    await vi.waitFor(async () => {
+    await waitFor(async () => {
       expect((await runTimer(headers)).status).toBe(202);
       expect(readReleases).toHaveBeenCalledOnce();
     });
     expect((await runTimer(headers)).status).toBe(202);
     answer.resolve([]);
 
-    await vi.waitFor(async () => {
+    await waitFor(async () => {
       expect((await runTimer(headers)).status).toBe(202);
       expect(readReleases).toHaveBeenCalledTimes(2);
     });
@@ -88,13 +89,13 @@ describe('an agent that starts itself', () => {
   });
 
   it('starts with the server and again when the last run is old', async () => {
-    await vi.waitFor(async () => {
+    await waitFor(async () => {
       expect(await testApp.app.get(Database).asSystem(findLastRun)).not.toBeNull();
     });
     expect(readReleases).toHaveBeenCalledTimes(1);
     await runIn(database.owner, "update scout_run set finished_at = now() - interval '30 minutes'");
 
-    await vi.waitFor(() => {
+    await waitFor(() => {
       vi.advanceTimersByTime(30 * 60_000);
       expect(readReleases).toHaveBeenCalledTimes(2);
     });

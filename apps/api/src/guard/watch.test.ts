@@ -1,6 +1,6 @@
 import type { Bid, EmailState } from '@tender/contract';
 import { sql } from 'drizzle-orm';
-import { afterEach, beforeEach, describe, expect, inject, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, inject, it } from 'vitest';
 import { Database } from '../db/database.js';
 import { email } from '../db/schema.js';
 import { FakeFindTender } from '../testing/fake-find-tender.js';
@@ -9,6 +9,7 @@ import { answered, FakeModel } from '../testing/fake-model.js';
 import { startTestApp, type TestApp } from '../testing/test-app.js';
 import { createTestDatabase, type TestDatabase } from '../testing/test-database.js';
 import { TestVisitor } from '../testing/test-visitor.js';
+import { waitFor } from '../testing/wait-for.js';
 
 const message = 'The last day to send your tender is now 20 January 2027.';
 
@@ -130,7 +131,7 @@ describe('watching a tender', () => {
     model.willReply(deadlineReading);
     await testApp.runTimer();
     await visitor.writeFirstDraft();
-    const draft = await vi.waitFor(async () => {
+    const draft = await waitFor(async () => {
       const bid = await visitor.readBid();
       expect(bid.firstDraft?.state).toBe('failed');
       return bid;
@@ -215,7 +216,7 @@ describe('watching a tender', () => {
 
     for (let run = 1; run <= 4; run += 1) {
       await testApp.runTimer();
-      await vi.waitFor(() => {
+      await waitFor(() => {
         expect(mailer.emails).toHaveLength(run < 3 ? 1 : 2);
       });
     }
@@ -242,7 +243,7 @@ describe('watching a tender', () => {
 
     for (const state of states) {
       await testApp.runTimer();
-      await vi.waitFor(async () => {
+      await waitFor(async () => {
         expect(await readEmailStates()).toEqual([state]);
       });
       await waitHalfAnHour();

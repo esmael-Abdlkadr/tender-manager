@@ -1,7 +1,7 @@
 import { setTimeout } from 'node:timers/promises';
 import type { Bid, BidPromise, Job } from '@tender/contract';
 import { eq, sql } from 'drizzle-orm';
-import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import type { Reply } from '../ai/language-model.js';
 import { deleteBid, findPromiseId } from '../bids/bids.queries.js';
 import { insertDemoBid } from '../bids/demo-bid.js';
@@ -11,6 +11,7 @@ import { job as jobTable } from '../db/schema.js';
 import { answered, FakeModel } from '../testing/fake-model.js';
 import { startTestApp, type TestApp } from '../testing/test-app.js';
 import { TestVisitor } from '../testing/test-visitor.js';
+import { waitFor } from '../testing/wait-for.js';
 import { lockVisitor } from '../visitors/visitors.queries.js';
 import { insertJob } from './jobs.queries.js';
 
@@ -56,7 +57,7 @@ describe('the agent writes a sentence', () => {
   }
 
   async function finish({ id }: Job): Promise<Job> {
-    return vi.waitFor(async () => {
+    return waitFor(async () => {
       const job = await visitor.readJob(id);
       expect(['done', 'failed']).toContain(job.state);
       return job;
@@ -124,7 +125,7 @@ describe('the agent writes a sentence', () => {
     const before = findPromise(await visitor.readBid(), 'price').draft;
     const job = await start('price');
 
-    await vi.waitFor(() => {
+    await waitFor(() => {
       expect(model.questions).toHaveLength(1);
     });
     await visitor.sendJson('PUT', 'facts/price', {
@@ -277,7 +278,7 @@ describe('without a key', () => {
 
     const { id } = (await (await visitor.askAgent('functions')).json()) as Job;
 
-    await vi.waitFor(async () => {
+    await waitFor(async () => {
       expect(await visitor.readJob(id)).toMatchObject({ failure: 'notConnected' });
     });
     await app.close();

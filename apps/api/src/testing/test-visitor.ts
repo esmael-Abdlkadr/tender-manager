@@ -17,10 +17,9 @@ import {
   visitorSchema,
 } from '@tender/contract';
 import type { Value } from '@tender/engine';
-import { expect, vi } from 'vitest';
+import { expect } from 'vitest';
 import { type VisitorId, visitorIdSchema } from '../visitors/visitor-id.js';
-
-const waitTime = { timeout: 5_000, interval: 25 };
+import { waitFor } from './wait-for.js';
 
 export class TestVisitor {
   private constructor(
@@ -87,11 +86,11 @@ export class TestVisitor {
   }
 
   private waitForTheAgent(): Promise<Morning> {
-    return vi.waitFor(async () => {
+    return waitFor(async () => {
       const morning = await this.readMorning();
       expect(morning.shift?.state).not.toBe('working');
       return morning;
-    }, waitTime);
+    });
   }
 
   async changeFact(factId: string, value: Value): Promise<Response> {
