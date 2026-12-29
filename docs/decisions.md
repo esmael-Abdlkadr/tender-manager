@@ -184,7 +184,7 @@ An alert must be exact: the old value, the new value, the promises it hits and w
 
 ## An email is never sent twice by itself
 
-Before sending, the email is marked as `sending`. If Gmail does not answer, or the server stops in the middle, nobody knows if it was sent. Then the page says so, and only a person can send it again. If Google clearly refused it, the page says that it was not sent.
+Before sending, the email is marked as `sending`. If Gmail does not answer, or the server stops in the middle, nobody knows if it was sent. Then the page says so, and only a person can send it again. If Google clearly refused it, the page says that it was not sent. Nobody sees a page for the emails that the agent writes alone. So the agent tries those again in its next run, for 3 days, but only when Google clearly refused them.
 
 ## Emails go to one test address
 

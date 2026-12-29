@@ -214,9 +214,9 @@ describe('the scout', () => {
     const [email] = mailer.emails;
     expect(email?.subject).toBe('2 new tenders for your goal');
     expect(email?.body).toContain('Library system, Kent County Council. Closes ');
-    expect(email?.body).toContain('Read the file first.');
+    expect(email?.body).toContain('\nRead the file first\n');
     expect(email?.body).toContain(
-      'Do not bid:\n- Our yearly sales must be at least 2,000,000 GBP.',
+      '\nDo not bid\n- Our yearly sales must be at least 2,000,000 GBP.',
     );
     expect(email?.body).toContain('https://tender.test/today');
   });

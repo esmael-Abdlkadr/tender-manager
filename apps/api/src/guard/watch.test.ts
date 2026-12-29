@@ -1,5 +1,8 @@
-import type { Bid } from '@tender/contract';
+import type { Bid, EmailState } from '@tender/contract';
+import { sql } from 'drizzle-orm';
 import { afterEach, beforeEach, describe, expect, inject, it, vi } from 'vitest';
+import { Database } from '../db/database.js';
+import { email } from '../db/schema.js';
 import { FakeFindTender } from '../testing/fake-find-tender.js';
 import { FakeMailer } from '../testing/fake-mailer.js';
 import { answered, FakeModel } from '../testing/fake-model.js';
@@ -62,6 +65,17 @@ describe('watching a tender', () => {
 
   function useNotice(noticeId: string): Promise<Response> {
     return visitor.sendJson('POST', `bids/${visitor.bidId}/notice`, { noticeId });
+  }
+
+  async function readEmailStates(): Promise<EmailState[]> {
+    const emails = await testApp.app.get(Database).asSystem((tx) => tx.select().from(email));
+    return emails.map(({ state }) => state);
+  }
+
+  async function waitHalfAnHour(): Promise<void> {
+    await testApp.app
+      .get(Database)
+      .asSystem((tx) => tx.update(email).set({ touchedAt: sql`now() - interval '30 minutes'` }));
   }
 
   function openPromises({ readiness }: Bid): readonly string[] {
@@ -216,6 +230,25 @@ describe('watching a tender', () => {
       '- Last day to send: 22 January 2027, 12:00 → 20 January 2027, 12:00',
     );
     expect((await visitor.readActivity()).filter(({ kind }) => kind === 'email')).toEqual([]);
+  });
+
+  it.each([
+    { answer: 'failed', states: ['failed', 'sent', 'sent'], emails: 2 },
+    { answer: 'unsure', states: ['unsure', 'unsure', 'unsure'], emails: 1 },
+  ] as const)('sends its $answer email $emails times', async ({ answer, emails, states }) => {
+    findTender.publish(earlierDeadline);
+    model.willReply(deadlineReading);
+    mailer.willAnswer(answer);
+
+    for (const state of states) {
+      await testApp.runTimer();
+      await vi.waitFor(async () => {
+        expect(await readEmailStates()).toEqual([state]);
+      });
+      await waitHalfAnHour();
+    }
+
+    expect(mailer.emails).toHaveLength(emails);
   });
 
   it('shows a notice that it cannot read', async () => {

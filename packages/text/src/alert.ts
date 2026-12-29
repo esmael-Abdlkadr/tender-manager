@@ -95,7 +95,7 @@ export function writeScoutAlert({ tenders, todayUrl }: ScoutAlert): EmailText {
       'Hello,',
       ...tenders.map(({ buyer, closesAt, decision, reasons, title }) =>
         toList(
-          `${title}, ${buyer}. Closes ${formatDateTime(closesAt)}.\n${formatDecision(decision)}${reasons.length > 0 ? ':' : '.'}`,
+          `${title}, ${buyer}. Closes ${formatDateTime(closesAt)}.\n${formatDecision(decision)}`,
           reasons,
         ),
       ),

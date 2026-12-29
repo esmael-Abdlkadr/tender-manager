@@ -1,6 +1,6 @@
 import type { EmailRecipient, EmailState } from '@tender/contract';
 import type { EmailText } from '@tender/text';
-import { and, desc, eq, inArray, isNull, lt, or, type SQL, sql } from 'drizzle-orm';
+import { and, desc, eq, gt, inArray, isNull, lt, or, type SQL, sql } from 'drizzle-orm';
 import { takeOneOfToday } from '../db/daily-limit.js';
 import type { Transaction } from '../db/database.js';
 import { email, emailUsage } from '../db/schema.js';
@@ -25,6 +25,12 @@ const isSilent = lt(email.touchedAt, sql`now() - interval '60 seconds'`);
 const isNotSent = or(
   inArray(email.state, ['unsure', 'failed', 'limitReached', 'notConnected']),
   and(inArray(email.state, ['waiting', 'sending']), isSilent),
+);
+const isWaiting = eq(email.state, 'waiting');
+const isRefusedAlert = and(
+  inArray(email.state, ['failed', 'limitReached']),
+  lt(email.touchedAt, sql`now() - interval '10 minutes'`),
+  gt(email.createdAt, sql`now() - interval '3 days'`),
 );
 
 export async function insertBidEmail(
@@ -73,7 +79,7 @@ export async function insertGuardEmail(
 }
 
 export function takeWaitingEmails(tx: Transaction, sender: Sender): Promise<TakenEmail[]> {
-  return takeEmails(tx, sender, eq(email.state, 'waiting'));
+  return takeEmails(tx, sender, sender === 'guard' ? or(isWaiting, isRefusedAlert) : isWaiting);
 }
 
 export async function takeUnsentEmail(
