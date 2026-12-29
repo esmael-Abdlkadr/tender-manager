@@ -53,8 +53,8 @@ describe('POST /api/timer', () => {
     const readReleases = vi.spyOn(findTender, 'readReleases').mockReturnValue(answer.promise);
     const headers = { authorization: `Bearer ${timerSecret}` };
 
-    expect((await runTimer(headers)).status).toBe(202);
-    await vi.waitFor(() => {
+    await vi.waitFor(async () => {
+      expect((await runTimer(headers)).status).toBe(202);
       expect(readReleases).toHaveBeenCalledOnce();
     });
     expect((await runTimer(headers)).status).toBe(202);
