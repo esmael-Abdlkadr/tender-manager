@@ -34,6 +34,8 @@ export class FactsController {
         throw new ConflictException('This fact changed after you opened it');
       case 'wrongKind':
         throw new UnprocessableEntityException('Send the same kind of value as before');
+      case 'impossible':
+        throw new UnprocessableEntityException('This value is not possible for this fact');
     }
   }
 }

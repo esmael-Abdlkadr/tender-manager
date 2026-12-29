@@ -1,6 +1,6 @@
 import { isDeepStrictEqual } from 'node:util';
 import { Inject, Injectable } from '@nestjs/common';
-import type { Fact, FactChange } from '@tender/contract';
+import { type Fact, type FactChange, isPossibleFact } from '@tender/contract';
 import { alertAboutFact } from '../bids/bid-alert.js';
 import { readBid, type SavedBid } from '../bids/bids.queries.js';
 import { toBid } from '../bids/saved-bid.js';
@@ -16,7 +16,8 @@ export type ChangeFactResult =
   | { kind: 'saved'; fact: Fact }
   | { kind: 'notFound' }
   | { kind: 'tooLate' }
-  | { kind: 'wrongKind' };
+  | { kind: 'wrongKind' }
+  | { kind: 'impossible' };
 
 @Injectable()
 export class CompanyService {
@@ -56,6 +57,9 @@ export class CompanyService {
     }
     if (current.value.kind !== change.value.kind) {
       return { kind: 'wrongKind' };
+    }
+    if (!isPossibleFact(factId, change.value)) {
+      return { kind: 'impossible' };
     }
     if (isDeepStrictEqual(current.value, change.value)) {
       return { kind: 'saved', fact: current };

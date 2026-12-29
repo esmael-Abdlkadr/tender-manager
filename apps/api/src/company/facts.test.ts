@@ -7,6 +7,10 @@ function pounds(amount: number) {
   return { version: 1, value: { kind: 'money', pence: amount * 100 } };
 }
 
+function amountOf(amount: number) {
+  return { version: 1, value: { kind: 'number', amount } };
+}
+
 describe('PUT /api/facts/:id', () => {
   let testApp: TestApp;
   let visitor: TestVisitor;
@@ -51,6 +55,10 @@ describe('PUT /api/facts/:id', () => {
     expect((await visitor.sendJson('PUT', 'facts/price', pounds(200_000))).status).toBe(409);
   });
 
+  it('accepts a loss, because a company can have one', async () => {
+    expect((await visitor.sendJson('PUT', 'facts/profit', pounds(-20_000))).status).toBe(200);
+  });
+
   it('changes nothing when the value is the same', async () => {
     const before = await visitor.readBid();
 
@@ -67,7 +75,11 @@ describe('PUT /api/facts/:id', () => {
       { version: 1, value: { kind: 'text', text: 'A\0B' } },
       400,
     ],
-    ['another kind of value', 'price', { version: 1, value: { kind: 'number', amount: 5 } }, 422],
+    ['another kind of value', 'price', amountOf(5), 422],
+    ['a team of -5', 'team-size', amountOf(-5), 422],
+    ['half a person', 'team-size', amountOf(2.5), 422],
+    ['a credit score of 101', 'credit-score', amountOf(101), 422],
+    ['a price below zero', 'price', pounds(-1), 422],
     ['half a penny', 'price', { version: 1, value: { kind: 'money', pence: 0.5 } }, 400],
     ['a fact that does not exist', 'nothing', pounds(1), 404],
   ])('refuses %s', async (_, factId, change, status) => {

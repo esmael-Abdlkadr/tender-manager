@@ -68,6 +68,21 @@ test('a file that cannot be removed gets a clear answer', async ({ page }) => {
   await expect(page.getByText('notice.pdf')).toBeVisible();
 });
 
+test('a team cannot have -5 people', async ({ page }) => {
+  await openBidRoom(page);
+  await page.getByRole('link', { name: 'Company facts' }).click();
+  await page.getByRole('button', { name: 'Change Team size' }).click();
+  const teamSize = page.getByLabel('Team size', { exact: true });
+  await teamSize.fill('-5');
+
+  await page.getByRole('button', { name: 'Save' }).click();
+
+  await expect(teamSize).toBeFocused();
+  await expect(teamSize).toHaveValue('-5');
+  await page.getByRole('button', { name: 'Cancel' }).click();
+  await expect(page.getByRole('row', { name: /Team size/ })).toContainText('6');
+});
+
 test('the way back keeps the list of promises open', async ({ isMobile, page }) => {
   test.skip(!isMobile, 'Only a phone has the link back');
   await openBidRoom(page);

@@ -4,7 +4,7 @@ import { LockKeyhole, Pencil } from 'lucide-react';
 import { type SubmitEvent, useState } from 'react';
 import { Link } from 'react-router';
 import { Button } from '../ui/button';
-import { inputRules, readInputText, toInputText } from './fact-input';
+import { readInputRules, readInputText, toInputText } from './fact-input';
 import styles from './fact-row.module.css';
 import { useChangeFact } from './use-change-fact';
 
@@ -62,7 +62,7 @@ export function FactRow({ fact, usedIn }: FactRowProps) {
         ) : (
           <form className={styles.form} onSubmit={handleSubmit}>
             <input
-              {...inputRules[kind]}
+              {...readInputRules(fact)}
               aria-label={fact.title}
               autoFocus
               className={styles.input}
