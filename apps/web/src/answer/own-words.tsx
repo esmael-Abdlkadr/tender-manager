@@ -3,20 +3,19 @@ import { formatValue } from '@tender/text';
 import { type SubmitEvent, useId, useState } from 'react';
 import { Button } from '../ui/button';
 import styles from './own-words.module.css';
-import { type AnswerQuestion, useReadAnswer } from './use-asked-question';
+import type { AnswerQuestion, ReadAnswer } from './use-asked-question';
 
 const mostLetters = 500;
 
 type OwnWordsProps = {
   answer: AnswerQuestion;
   label: string;
-  questionId: string;
+  read: ReadAnswer;
 };
 
-export function OwnWords({ answer, label, questionId }: OwnWordsProps) {
+export function OwnWords({ answer, label, read }: OwnWordsProps) {
   const [words, setWords] = useState('');
   const fieldId = useId();
-  const read = useReadAnswer(questionId);
   const understood = read.data && toAnswer(read.data, words.trim());
 
   function handleSubmit(event: SubmitEvent) {

@@ -21,12 +21,12 @@ import { insertRequestEmail } from '../emails/emails.queries.js';
 import { EmailsService } from '../emails/emails.service.js';
 import { insertFileRules } from '../file-rules/file-rules.queries.js';
 import { currentRules } from '../guard/changed-rules.js';
-import { insertStepsOfLastShift, type NewStep } from '../shifts/shifts.queries.js';
+import { insertStepsOfLastShift, type NewStep, tellNews } from '../shifts/shifts.queries.js';
 import type { VisitorId } from '../visitors/visitor-id.js';
 import { lockVisitor } from '../visitors/visitors.queries.js';
 import { askHelpers, findValueNow, toRequest } from './ask-helpers.js';
 import { changeOurFact, usesSource } from './change-our-fact.js';
-import { describeAnswer, describeNextWay } from './describe-answer.js';
+import { type AnswerStory, tellAnswer } from './describe-answer.js';
 import { planFollowUp } from './follow-up.js';
 import {
   findQuestionOwner,
@@ -108,17 +108,12 @@ export class AnswersService {
     };
   }
 
-  async answerAsked(questionId: string, answer: HelperAnswer): Promise<AnswerResult> {
+  async answer(questionId: string, answer: HelperAnswer): Promise<AnswerResult> {
     const owner = await this.findOwner(questionId);
-    return owner ? this.answer(owner.visitorId, owner.bidId, questionId, answer) : 'notFound';
-  }
-
-  async answer(
-    visitorId: VisitorId,
-    bidId: string,
-    questionId: string,
-    answer: HelperAnswer,
-  ): Promise<AnswerResult> {
+    if (!owner) {
+      return 'notFound';
+    }
+    const { bidId, visitorId } = owner;
     const result = await this.database.asVisitor(visitorId, async (tx): Promise<AnswerResult> => {
       await lockVisitor(tx, visitorId);
       const saved = await readBid(tx, visitorId, bidId);
@@ -137,8 +132,9 @@ export class AnswersService {
       if (value) {
         await this.useValue(tx, visitorId, saved, question, value);
       }
-      const steps = await this.findNextWay(tx, visitorId, bidId, question);
+      const { news, steps } = await this.goOn(tx, visitorId, saved, question);
       await insertStepsOfLastShift(tx, visitorId, steps);
+      await tellNews(tx, visitorId, question.askedAt, news);
       return 'saved';
     });
     this.calendar.updateInBackground(visitorId);
@@ -160,7 +156,7 @@ export class AnswersService {
             done.push(
               ...(kind === 'askAgain'
                 ? await this.askAgain(tx, visitorId, saved, question)
-                : await this.stopWaiting(tx, visitorId, saved.id, question)),
+                : await this.stopWaiting(tx, visitorId, saved, question)),
             );
           }
         }
@@ -203,32 +199,25 @@ export class AnswersService {
   private async stopWaiting(
     tx: Transaction,
     visitorId: VisitorId,
-    bidId: string,
+    saved: SavedBid,
     { id }: HelperQuestionRow,
   ): Promise<NewStep[]> {
     const question = await giveUpQuestion(tx, visitorId, id);
-    return question ? this.findNextWay(tx, visitorId, bidId, question) : [];
+    return question ? (await this.goOn(tx, visitorId, saved, question)).steps : [];
   }
 
-  private async findNextWay(
+  private async goOn(
     tx: Transaction,
     visitorId: VisitorId,
-    bidId: string,
+    before: SavedBid,
     answered: HelperQuestionRow,
-  ): Promise<NewStep[]> {
-    const saved = await readBid(tx, visitorId, bidId);
-    if (!saved) {
-      return [];
-    }
+  ): Promise<AnswerStory> {
+    const saved = (await readBid(tx, visitorId, before.id)) ?? before;
     const bid = toBid(saved);
-    const answer = describeAnswer(bid, answered);
-    if (saved.questions.some(({ isAgreed }) => isAgreed === null)) {
-      return [answer];
-    }
     const questions = askOnlyTeam(bid);
     const because = answered.helper === 'buyer' ? formatAnswer(toQuestion(answered)) : null;
     await askHelpers(tx, visitorId, saved, questions, this.environment.APP_URL, because);
-    return [answer, describeNextWay(bid, questions)];
+    return tellAnswer(bid, answered, questions);
   }
 
   private async useValue(
@@ -267,9 +256,10 @@ export class AnswersService {
   }
 }
 
-function askOnlyTeam({ rescue }: Bid): NewQuestion[] {
+function askOnlyTeam({ questions, rescue }: Bid): NewQuestion[] {
+  const isWaiting = questions.some(({ isAgreed }) => isAgreed === null);
   const moves = rescue?.plans[0]?.moves ?? [];
-  return moves.every(isForTeam)
+  return !isWaiting && moves.every(isForTeam)
     ? moves.map(({ after, sourceId, title }) => ({ helper: 'team', sourceId, title, value: after }))
     : [];
 }

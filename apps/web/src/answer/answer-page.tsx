@@ -7,7 +7,12 @@ import { Verdict } from '../ui/verdict';
 import styles from './answer-page.module.css';
 import { OwnWords } from './own-words';
 import { sayNo, sayYes } from './plain-answer';
-import { useAnswerQuestion, useAskedQuestion } from './use-asked-question';
+import {
+  isUnderstood,
+  useAnswerQuestion,
+  useAskedQuestion,
+  useReadAnswer,
+} from './use-asked-question';
 
 export function AnswerPage() {
   const { questionId = '' } = useParams();
@@ -33,6 +38,7 @@ type QuestionProps = { question: AskedQuestion; questionId: string };
 function Question({ question, questionId }: QuestionProps) {
   const { before, isAgreed, isOpen, offer, tender, title, value } = question;
   const answer = useAnswerQuestion(questionId);
+  const read = useReadAnswer(questionId);
 
   if (!isOpen) {
     return (
@@ -62,30 +68,28 @@ function Question({ question, questionId }: QuestionProps) {
             {answer.error.message}
           </p>
         )}
-        <div className={styles.actions}>
-          <Button
-            disabled={answer.isPending}
-            kind="main"
-            onClick={() => {
-              answer.mutate(sayYes);
-            }}
-          >
-            Yes, it is possible
-          </Button>
-          <Button
-            disabled={answer.isPending}
-            onClick={() => {
-              answer.mutate(sayNo);
-            }}
-          >
-            No
-          </Button>
-        </div>
-        <OwnWords
-          answer={answer}
-          label="Or write in your own words what is possible"
-          questionId={questionId}
-        />
+        {!isUnderstood(read) && (
+          <div className={styles.actions}>
+            <Button
+              disabled={answer.isPending}
+              kind="main"
+              onClick={() => {
+                answer.mutate(sayYes);
+              }}
+            >
+              Yes, it is possible
+            </Button>
+            <Button
+              disabled={answer.isPending}
+              onClick={() => {
+                answer.mutate(sayNo);
+              }}
+            >
+              No
+            </Button>
+          </div>
+        )}
+        <OwnWords answer={answer} label="Or write in your own words what is possible" read={read} />
       </div>
     </>
   );

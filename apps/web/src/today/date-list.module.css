@@ -47,6 +47,10 @@
   background: var(--color-safe);
 }
 
+.dates li[data-kind='agent']::before {
+  border-color: var(--color-open);
+}
+
 .dates li:not(:last-child)::after {
   position: absolute;
   top: calc(1.05em + 0.875rem);

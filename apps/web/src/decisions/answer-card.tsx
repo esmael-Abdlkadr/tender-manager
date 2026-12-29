@@ -5,7 +5,7 @@ import { useState } from 'react';
 import { Link } from 'react-router';
 import { OwnWords } from '../answer/own-words';
 import { sayNo, sayYes } from '../answer/plain-answer';
-import { useAnswerQuestion } from '../answer/use-asked-question';
+import { isUnderstood, useAnswerQuestion, useReadAnswer } from '../answer/use-asked-question';
 import { Button } from '../ui/button';
 import styles from './answer-card.module.css';
 import { DecisionCard } from './decision-card';
@@ -18,37 +18,40 @@ export function AnswerCard({ decision }: AnswerCardProps) {
   const { askedAt, helper, id, title, value } = question;
   const [hasOwnWords, setHasOwnWords] = useState(false);
   const answer = useAnswerQuestion(id);
+  const read = useReadAnswer(id);
 
   return (
     <DecisionCard
       actions={
-        <>
-          <Button
-            disabled={answer.isPending}
-            kind="main"
-            onClick={() => {
-              answer.mutate(sayYes);
-            }}
-          >
-            They said yes
-          </Button>
-          <Button
-            disabled={answer.isPending}
-            onClick={() => {
-              answer.mutate(sayNo);
-            }}
-          >
-            They said no
-          </Button>
-          <Button
-            aria-expanded={hasOwnWords}
-            onClick={() => {
-              setHasOwnWords(!hasOwnWords);
-            }}
-          >
-            Something else
-          </Button>
-        </>
+        isUnderstood(read) ? null : (
+          <>
+            <Button
+              disabled={answer.isPending}
+              kind="main"
+              onClick={() => {
+                answer.mutate(sayYes);
+              }}
+            >
+              They said yes
+            </Button>
+            <Button
+              disabled={answer.isPending}
+              onClick={() => {
+                answer.mutate(sayNo);
+              }}
+            >
+              They said no
+            </Button>
+            <Button
+              aria-expanded={hasOwnWords}
+              onClick={() => {
+                setHasOwnWords(!hasOwnWords);
+              }}
+            >
+              Something else
+            </Button>
+          </>
+        )
       }
       error={answer.error}
       Icon={MessageCircleQuestion}
@@ -66,7 +69,7 @@ export function AnswerCard({ decision }: AnswerCardProps) {
         <p className={styles.next}>{describeFollowUp(followUp)}</p>
       </div>
       {hasOwnWords && (
-        <OwnWords answer={answer} label={`What did the ${helper} say?`} questionId={id} />
+        <OwnWords answer={answer} label={`What did the ${helper} say?`} read={read} />
       )}
     </DecisionCard>
   );

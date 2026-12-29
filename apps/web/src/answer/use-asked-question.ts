@@ -9,6 +9,7 @@ import { request, sendJson } from '../api/request';
 import { bidKey } from '../bid/use-bid';
 
 export type AnswerQuestion = ReturnType<typeof useAnswerQuestion>;
+export type ReadAnswer = ReturnType<typeof useReadAnswer>;
 
 export function useAskedQuestion(questionId: string) {
   return useQuery({
@@ -26,6 +27,10 @@ export function useReadAnswer(questionId: string) {
         body: JSON.stringify(words),
       }),
   });
+}
+
+export function isUnderstood({ data }: ReadAnswer): boolean {
+  return data !== undefined && data.kind !== 'unclear';
 }
 
 export function useAnswerQuestion(questionId: string) {

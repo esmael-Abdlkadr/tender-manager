@@ -43,7 +43,11 @@ export function TodayPage() {
             )}
             <BidList bids={morning.bids} />
             <WatchedContracts contracts={morning.watchedContracts} />
-            <DateList dates={morning.dates} hasCalendar={morning.hasCalendar} />
+            <DateList
+              dates={morning.dates}
+              decisions={decisions}
+              hasCalendar={morning.hasCalendar}
+            />
             <p className={styles.quiet}>
               The tenders and the buyers’ notices are real. The company facts are test data.
             </p>
@@ -76,14 +80,17 @@ function describeQuestions(count: number): string {
   return count === 1 ? 'One question for you' : `${count} questions for you`;
 }
 
-function describeWork({ shift }: Morning): string {
+function describeWork({ decisions, shift }: Morning): string {
   if (!shift) {
     return 'Let the agent work one time. It finds tenders, writes the bids, attacks them like the buyer, and repairs them.';
   }
   if (shift.order) {
-    return shift.state === 'working'
-      ? 'It works on your order now.'
-      : 'It changes nothing before your yes.';
+    if (shift.state === 'working') {
+      return 'It works on your order now.';
+    }
+    return hasPlan(decisions)
+      ? 'It changes nothing before your yes.'
+      : 'A buyer gets an email only after your yes.';
   }
   const count = formatCount(shift.steps.length, 'thing');
   return shift.state === 'working'

@@ -66,7 +66,7 @@ export class AnswersController {
     @Param('questionId', ParseUUIDPipe) questionId: string,
     @Body({ schema: helperAnswerSchema }) answer: HelperAnswer,
   ): Promise<void> {
-    assertAnswered(await this.answers.answerAsked(questionId, answer));
+    assertAnswered(await this.answers.answer(questionId, answer));
   }
 }
 

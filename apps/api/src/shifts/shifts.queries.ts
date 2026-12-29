@@ -63,6 +63,26 @@ export async function insertStepsOfLastShift(
   }
 }
 
+export async function tellNews(
+  tx: Transaction,
+  visitorId: VisitorId,
+  askedAt: Date,
+  news: string,
+): Promise<void> {
+  const [last] = await tx
+    .select()
+    .from(shift)
+    .where(eq(shift.visitorId, visitorId))
+    .orderBy(desc(shift.startedAt))
+    .limit(1);
+  if (last?.order && last.answer && !last.actions && last.startedAt <= askedAt) {
+    await tx
+      .update(shift)
+      .set({ answer: news })
+      .where(and(eq(shift.visitorId, visitorId), eq(shift.id, last.id)));
+  }
+}
+
 export async function closeShift(
   tx: Transaction,
   visitorId: VisitorId,

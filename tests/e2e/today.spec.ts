@@ -47,6 +47,52 @@ test('one yes saves a broken bid after the team says yes', async ({ browser, pag
   await expect(page.getByRole('link', { name: /Finance system.*broken/ })).toBeHidden();
 });
 
+test('an answer in own words sends the agent to the team by itself', async ({ browser, page }) => {
+  await breakTheStart(page);
+  const rescue = page.getByRole('article', { name: /This bid is broken/ });
+  await rescue.getByText('Ask the buyer to change “Contract start”').click();
+  await rescue.getByRole('button', { name: 'Yes, do it' }).click();
+  const asked = page.getByRole('article', { name: 'What did the buyer say?' });
+  await expect(asked.getByText(/Then I look for another way/)).toBeVisible();
+  const href = await asked.getByRole('link', { name: 'this page' }).getAttribute('href');
+
+  const buyer = await browser.newPage();
+  await buyer.route('**/api/answers/*/reading', (route) =>
+    route.fulfill({
+      json: { kind: 'offer', value: { kind: 'instant', time: '2027-04-15T00:00:00.000Z' } },
+    }),
+  );
+  await buyer.goto(href ?? '');
+  await buyer.getByRole('textbox').fill('1 May is too late. 15 April is possible.');
+  await buyer.getByRole('button', { name: 'Send my words' }).click();
+  await expect(buyer.getByText('15 April 2027 is possible.')).toBeVisible();
+  await expect(buyer.getByRole('button', { name: 'Yes, it is possible' })).toBeHidden();
+  await buyer.getByRole('button', { name: 'Yes, that is right' }).click();
+  await expect(buyer.getByRole('heading', { name: 'Thank you' })).toBeVisible();
+  await buyer.close();
+
+  const next = page.getByRole('article', { name: 'What did the team say?' });
+  await expect(next.getByText('The buyer wrote: “1 May is too late. 15 April')).toBeVisible();
+  await expect(page.getByText('I ask our team again, if there is no answer')).toBeVisible();
+  await next.getByRole('button', { name: 'They said yes' }).click();
+  await expect(next).toBeHidden();
+  await expect(page.getByRole('link', { name: /Finance system.*broken/ })).toBeHidden();
+});
+
+test('the page says it when the agent cannot read the words', async ({ page }) => {
+  await breakTheStart(page);
+  await page.getByRole('button', { name: 'Yes, do it' }).click();
+  await page.getByRole('button', { name: 'Something else' }).click();
+  const words = page.getByRole('textbox', { name: /What did the (team|buyer) say/ });
+  await words.fill('Maybe in May');
+  await page.route('**/api/answers/*/reading', (route) =>
+    route.fulfill({ json: { kind: 'unclear' } }),
+  );
+  await page.getByRole('button', { name: 'Send my words' }).click();
+  await expect(page.getByRole('alert')).toHaveText(/Please write one exact day or number/);
+  await expect(words).toHaveValue('Maybe in May');
+});
+
 test('the agent looks for another way when the team says no', async ({ page }) => {
   await breakTheStart(page);
   const card = page.getByRole('article', { name: /This bid is broken/ });
@@ -162,6 +208,7 @@ const twoBrokenBids: Morning = {
       buyer: 'The First Federation Trust',
       problems: [{ promise: 'We start on 1 April 2027', reason: 'The team is not free.' }],
       tried: 2,
+      lastAnswer: null,
       plans: [
         {
           id: 'team',

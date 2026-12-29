@@ -137,6 +137,24 @@ describe('answers in own words', () => {
     ]);
   });
 
+  it('tells the news as the answer to the order that started it', async () => {
+    model.willReply(answered({ move: { tool: 'answer', words: 'I ask the buyer.', actions: [] } }));
+    const { shift } = await visitor.order('Save the finance bid.');
+    expect(shift?.answer).toBe('I ask the buyer.');
+
+    const questionId = await ask('buyer');
+    await answer(questionId, { offer: middle, words: buyerWords });
+    const news = async () => (await visitor.readMorning()).shift?.answer;
+    expect(await news()).toBe(
+      `The buyer wrote: “${buyerWords}” So I asked our team. Team is free from: 15 April 2027.`,
+    );
+
+    await answer(findOpenQuestion(await visitor.readBid()), { isAgreed: true });
+    expect(await news()).toBe(
+      'Our team said yes to “Team is free from: 15 April 2027”. No promise is broken anymore in “Finance system”.',
+    );
+  });
+
   it('never writes to the buyer without a yes', async () => {
     const teamQuestion = await ask('team');
     await expect.poll(() => mailer.emails.at(-1)?.subject).toContain('Can we do this?');
