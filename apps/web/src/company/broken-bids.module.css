@@ -1,9 +1,19 @@
+.place {
+  position: sticky;
+  z-index: 1;
+  top: 0;
+}
+
+.place:not(:empty) {
+  padding-block: var(--space-4);
+  background: var(--color-surface);
+}
+
 .news {
   display: grid;
   grid-template-columns: auto minmax(0, 1fr) auto;
   gap: var(--space-3);
   align-items: center;
-  margin-bottom: var(--space-4);
   padding: var(--space-4);
   border-radius: var(--radius-large);
   background: var(--color-broken-soft);

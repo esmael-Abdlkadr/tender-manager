@@ -9,7 +9,7 @@ const team = 'Ask the team to change “Team is free from” from 1 May 2027 to 
 async function breakTheStart(page: Page): Promise<void> {
   await openBidRoom(page);
   await changeFact(page, 'Team is free from', '2027-05-01');
-  await expect(page.getByText('1 bid is broken now:')).toBeVisible();
+  await expect(page.getByText('1 bid is broken now:')).toBeInViewport();
   await page.getByRole('link', { name: 'See my plan' }).click();
 }
 

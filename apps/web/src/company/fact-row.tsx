@@ -10,6 +10,8 @@ import { useChangeFact } from './use-change-fact';
 
 type FactRowProps = { fact: Fact; usedIn: { id: string; title: string }[] };
 
+const comparesBids = new Set(['weeks-between-starts']);
+
 export function FactRow({ fact, usedIn }: FactRowProps) {
   const [typedText, setTypedText] = useState<string | null>(null);
   const changeFact = useChangeFact(fact);
@@ -40,7 +42,7 @@ export function FactRow({ fact, usedIn }: FactRowProps) {
         {fact.isPrivate && (
           <small className={styles.private}>
             <LockKeyhole aria-hidden size={12} />
-            Private: the buyer and the agent never see it
+            Private: the buyer and the AI never see it
           </small>
         )}
       </th>
@@ -86,7 +88,7 @@ export function FactRow({ fact, usedIn }: FactRowProps) {
         )}
       </td>
       <td className={styles.usedIn}>
-        {usedIn.length === 0 && 'Not used yet'}
+        {usedIn.length === 0 && (comparesBids.has(fact.id) ? 'Comparing all bids' : 'Not used yet')}
         {usedIn.map(({ id, title }) => (
           <Link key={id} to={`/bid?promise=${id}`}>
             {title}

@@ -32,7 +32,7 @@ export function TodayPage() {
             {yeses.length > 0 && <DecisionList decisions={yeses} exampleId={visit?.bidId} />}
             {questions.length > 0 && (
               <section className={styles.questions}>
-                <h2>{describeQuestions(questions.length)}</h2>
+                {yeses.length > 0 && <h2>{describeQuestions(questions.length)}</h2>}
                 <DecisionList decisions={questions} exampleId={visit?.bidId} />
               </section>
             )}

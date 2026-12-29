@@ -12,7 +12,7 @@ export function BrokenBids() {
   const canSave = morning?.decisions.some(({ kind }) => kind === 'rescue');
 
   return (
-    <div role="status">
+    <div className={styles.place} role="status">
       {broken && broken.length > 0 && (
         <div className={styles.news}>
           <LifeBuoy aria-hidden size={18} />
@@ -21,7 +21,8 @@ export function BrokenBids() {
               {formatCount(broken.length, 'bid')} {broken.length === 1 ? 'is' : 'are'} broken now:
             </strong>{' '}
             {broken.map(({ title }) => shortenTitle(title)).join(', ')}.{' '}
-            {canSave && 'I already looked for a way to save them.'}
+            {canSave &&
+              `I already looked for a way to save ${broken.length === 1 ? 'it' : 'them'}.`}
           </p>
           <Link to="/today">
             See my plan
