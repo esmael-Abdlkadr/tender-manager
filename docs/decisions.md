@@ -108,7 +108,7 @@ One click can approve many sentences in many bids. So a sentence is in this list
 
 ## A question without a fact stays empty
 
-The first version always wrote something, for example "our quality is backed by our profit". That is worse than nothing. Now the AI returns an empty answer when no fact fits, and the page asks the person for one true line. This line becomes a company fact, so the next bid can use it too.
+The first version always wrote something, for example "our quality is backed by our profit". That is worse than nothing. Now the AI returns an empty answer when no fact fits, and the page asks the person for one true line. This line becomes a fact of this bid, and the agent writes the sentence again with it.
 
 ## Code writes the sentences that code knows
 
