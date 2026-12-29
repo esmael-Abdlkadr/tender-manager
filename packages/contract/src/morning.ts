@@ -1,5 +1,11 @@
 import { z } from 'zod';
-import { approvalListSchema, helperQuestionSchema, rescuePlanSchema } from './bids.js';
+import {
+  approvalListSchema,
+  helperQuestionSchema,
+  proofRequestSchema,
+  rescuePlanSchema,
+  weakBidSchema,
+} from './bids.js';
 import { bidDateSchema } from './dates.js';
 import { endingContractSchema, watchedContractSchema } from './ending-contracts.js';
 import { orderActionSchema } from './orders.js';
@@ -19,8 +25,6 @@ const projectSchema = bidNameSchema.extend({ startsAt: instantSchema });
 const problemSchema = z.object({ promise: z.string(), reason: z.string() });
 
 const followUpSchema = z.object({ kind: z.enum(['askAgain', 'giveUp']), at: instantSchema });
-
-const gapSchema = z.object({ objectionId: z.uuid(), promise: z.string(), reason: z.string() });
 
 export const decisionSchema = z.discriminatedUnion('kind', [
   z.object({
@@ -50,7 +54,11 @@ export const decisionSchema = z.discriminatedUnion('kind', [
     lastAnswer: helperQuestionSchema.nullable(),
     followUp: followUpSchema,
   }),
-  bidNameSchema.extend({ kind: z.literal('proof'), gaps: z.array(gapSchema) }),
+  z.object({
+    kind: z.literal('proof'),
+    bids: z.array(weakBidSchema).min(1),
+    request: proofRequestSchema.nullable(),
+  }),
   z.object({
     kind: z.literal('clash'),
     first: projectSchema,
@@ -85,6 +93,7 @@ export const morningSchema = z.object({
   watchedContracts: z.array(watchedContractSchema),
   dates: z.array(bidDateSchema),
   hasCalendar: z.boolean(),
+  isWriting: z.boolean(),
 });
 
 export const workChoiceSchema = z.object({ worksAlone: z.boolean() });

@@ -294,6 +294,17 @@ export const helperQuestion = pgTable(
   ],
 );
 
+export const proofRequest = pgTable(
+  'proof_request',
+  {
+    id: uuid().primaryKey().defaultRandom(),
+    visitorId: visitorId(),
+    askedAt: instant().notNull().defaultNow(),
+    remindedAt: instant(),
+  },
+  (table) => [index().on(table.visitorId), visibleToOwner(table.visitorId)],
+);
+
 export const objection = pgTable(
   'objection',
   {

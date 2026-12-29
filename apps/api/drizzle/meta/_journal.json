@@ -176,6 +176,20 @@
       "when": 1798582614047,
       "tag": "0024_answers_in_own_words",
       "breakpoints": true
+    },
+    {
+      "idx": 25,
+      "version": "7",
+      "when": 1798583920843,
+      "tag": "0025_proof_requests",
+      "breakpoints": true
+    },
+    {
+      "idx": 26,
+      "version": "7",
+      "when": 1798583921266,
+      "tag": "0026_proof_requests_access",
+      "breakpoints": true
     }
   ]
 }

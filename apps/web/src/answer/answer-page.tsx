@@ -3,6 +3,7 @@ import { formatValue } from '@tender/text';
 import { ArrowRight } from 'lucide-react';
 import { useParams } from 'react-router';
 import { Button } from '../ui/button';
+import { GuestPage } from '../ui/guest-page';
 import { Verdict } from '../ui/verdict';
 import styles from './answer-page.module.css';
 import { OwnWords } from './own-words';
@@ -19,17 +20,15 @@ export function AnswerPage() {
   const { data: question, error } = useAskedQuestion(questionId);
 
   return (
-    <main className={styles.page}>
-      <article className={styles.card}>
-        {question ? (
-          <Question question={question} questionId={questionId} />
-        ) : (
-          <Verdict title={error ? 'This question cannot be shown' : 'Loading'} tone="open">
-            {error ? error.message : 'One moment, please.'}
-          </Verdict>
-        )}
-      </article>
-    </main>
+    <GuestPage>
+      {question ? (
+        <Question question={question} questionId={questionId} />
+      ) : (
+        <Verdict title={error ? 'This question cannot be shown' : 'Loading'} tone="open">
+          {error ? error.message : 'One moment, please.'}
+        </Verdict>
+      )}
+    </GuestPage>
   );
 }
 

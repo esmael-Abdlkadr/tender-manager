@@ -1,71 +1,83 @@
-import type { MorningDecision } from '@tender/contract';
-import { formatCount, shortenTitle } from '@tender/text';
+import type { MorningDecision, ProofRequest } from '@tender/contract';
+import { formatAgo, formatCount, formatDate } from '@tender/text';
 import { Gavel } from 'lucide-react';
-import { type SubmitEvent, useState } from 'react';
+import { useState } from 'react';
+import { Link } from 'react-router';
+import { ProofForm } from '../proof/proof-form';
 import { Button } from '../ui/button';
 import { DecisionCard } from './decision-card';
 import styles from './proof-card.module.css';
-import { useDecide } from './use-decide';
+import { useAskForProofs, useGiveProofs } from './use-decide';
 
-type ProofDecision = MorningDecision & { kind: 'proof' };
-type ProofCardProps = { decision: ProofDecision };
+type ProofCardProps = { decision: MorningDecision & { kind: 'proof' } };
 
-export function ProofCard({ decision }: ProofCardProps) {
-  const { bidId, gaps, tender } = decision;
+export function ProofCard({ decision: { bids, request } }: ProofCardProps) {
+  const [isWriting, setIsWriting] = useState(false);
+  const ask = useAskForProofs();
+  const give = useGiveProofs();
+  const count = bids.flatMap(({ gaps }) => gaps).length;
 
   return (
     <DecisionCard
-      actions={null}
-      error={null}
+      actions={
+        <>
+          {!request && (
+            <Button
+              disabled={ask.isPending}
+              kind={isWriting ? 'quiet' : 'main'}
+              onClick={() => {
+                ask.mutate();
+              }}
+            >
+              {ask.isPending ? 'Asking' : 'Ask our team'}
+            </Button>
+          )}
+          <Button
+            aria-expanded={isWriting}
+            onClick={() => {
+              setIsWriting(!isWriting);
+            }}
+          >
+            I can tell you now
+          </Button>
+        </>
+      }
+      error={ask.error ?? give.error}
       Icon={Gavel}
-      question={`I need a proof for ${formatCount(gaps.length, 'answer')}`}
-      tender={shortenTitle(tender)}
+      question={`I need a proof for ${formatCount(count, 'answer')}`}
+      tender={bids.length === 1 ? (bids[0]?.tender ?? '') : `In ${formatCount(bids.length, 'bid')}`}
       tone="open"
     >
-      <ul className={styles.gaps}>
-        {gaps.map((gap) => (
-          <Gap bidId={bidId} gap={gap} key={gap.objectionId} />
-        ))}
-      </ul>
+      {isWriting ? (
+        <ProofForm bids={bids} isPending={give.isPending} onGive={give.mutate} />
+      ) : (
+        <ul className={styles.bids}>
+          {bids.map(({ gaps, tender }) => (
+            <li key={gaps[0]?.objectionId}>
+              <strong>{tender}</strong>
+              <span>{gaps.map(({ promise }) => promise).join(', ')}</span>
+            </li>
+          ))}
+        </ul>
+      )}
+      {request ? (
+        <p>
+          I asked our team {formatAgo(request.askedAt, new Date())}. They answer on{' '}
+          <Link to={`/proof/${request.id}`}>this page</Link>, and then I write the answers.{' '}
+          <span className={styles.next}>{describeNext(request)}</span>
+        </p>
+      ) : (
+        <p className={styles.next}>
+          I send 1 email with one page for all of it. Then I write the answers, and I ask again if
+          nobody answers.
+        </p>
+      )}
     </DecisionCard>
   );
 }
 
-type GapProps = { bidId: string; gap: ProofDecision['gaps'][number] };
-
-function Gap({ bidId, gap }: GapProps) {
-  const { objectionId, promise, reason } = gap;
-  const [words, setWords] = useState('');
-  const decide = useDecide();
-
-  function handleSubmit(event: SubmitEvent) {
-    event.preventDefault();
-    decide.mutate({ bidId, path: `objections/${objectionId}/proof`, body: { words } });
-  }
-
-  return (
-    <li>
-      <p className={styles.promise}>{promise}</p>
-      <p className={styles.reason}>{reason}</p>
-      <form className={styles.form} onSubmit={handleSubmit}>
-        <input
-          aria-label={`A proof for: ${promise}`}
-          maxLength={300}
-          onChange={({ currentTarget }) => {
-            setWords(currentTarget.value);
-          }}
-          placeholder="One true line about our work"
-          value={words}
-        />
-        <Button disabled={words.trim() === '' || decide.isPending} type="submit">
-          {decide.isPending ? 'Sending' : 'Use it'}
-        </Button>
-      </form>
-      {decide.isError && (
-        <p className={styles.error} role="alert">
-          {decide.error.message}
-        </p>
-      )}
-    </li>
-  );
+function describeNext({ askAgainAt }: ProofRequest): string {
+  return askAgainAt
+    ? `No answer until ${formatDate(askAgainAt)}? Then I ask them again.`
+    : 'The bids close soon, so I do not ask them again.';
 }

@@ -7,7 +7,9 @@ import { readBid, type SavedBid, saveDrafts, type SavedPromise } from '../bids/b
 import { Database } from '../db/database.js';
 import type { VisitorId } from '../visitors/visitor-id.js';
 import { lockVisitor } from '../visitors/visitors.queries.js';
-import { writeDraft } from './sentence-draft.js';
+import { hasProof, writeWithProofs } from './proof-answers.js';
+import { type DraftResult, writeDraft } from './sentence-draft.js';
+import { useProofs } from './use-proofs.js';
 import { writeSentence } from './write-sentence.js';
 
 export type PromiseAddress = { bidId: string; promiseId: string };
@@ -15,6 +17,8 @@ export type WriteStep = 'writing' | 'checking';
 export type WriteResult = { kind: 'saved' } | { kind: JobFailure };
 
 type Work = { saved: SavedBid; promise: SavedPromise };
+
+const writingTasks = new Set([useProofs.name, writeSentence.name]);
 
 @Injectable()
 export class WriterService {
@@ -37,11 +41,11 @@ export class WriterService {
     }
 
     const ask: AskAi = async (task, input) => {
-      await onStep(task.name === writeSentence.name ? 'writing' : 'checking');
+      await onStep(writingTasks.has(task.name) ? 'writing' : 'checking');
       return this.ai.ask(visitorId, task, input);
     };
     const askAtSpeed = isExample(before.saved) ? atSpeed(ask) : quickly(ask);
-    const result = await writeDraft(askAtSpeed, before.saved, before.promise);
+    const result = await writeOne(askAtSpeed, before);
     if (result.kind !== 'written') {
       return result;
     }
@@ -56,6 +60,18 @@ export class WriterService {
       return { kind: 'saved' };
     });
   }
+}
+
+async function writeOne(ask: AskAi, { promise, saved }: Work): Promise<DraftResult> {
+  if (!hasProof(saved, promise)) {
+    return writeDraft(ask, saved, promise);
+  }
+  const result = await writeWithProofs(ask, saved, [promise]);
+  if (result.kind !== 'written') {
+    return result;
+  }
+  const [draft] = result.drafts;
+  return draft ? { kind: 'written', draft } : { kind: 'noAnswer' };
 }
 
 function findWork(saved: SavedBid | null, { promiseId }: PromiseAddress): Work | null {

@@ -1,0 +1,9 @@
+.proofs {
+  display: grid;
+  gap: var(--space-3);
+  padding: var(--space-5);
+}
+
+.error {
+  color: var(--color-broken);
+}

@@ -6,7 +6,13 @@ import {
   type Shift,
   type ShiftState,
 } from '@tender/contract';
-import { formatCount, formatMove, shortenTitle, writeMorningReport } from '@tender/text';
+import {
+  formatCount,
+  formatGapCount,
+  formatMove,
+  shortenTitle,
+  writeMorningReport,
+} from '@tender/text';
 import { listBidTenders, readBid } from '../bids/bids.queries.js';
 import { CalendarService } from '../calendar/calendar.service.js';
 import { ENVIRONMENT, type Environment } from '../config/environment.js';
@@ -15,7 +21,9 @@ import { insertReportEmail } from '../emails/emails.queries.js';
 import { EmailsService } from '../emails/emails.service.js';
 import { listEndingContracts } from '../ending-contracts/ending-contracts.queries.js';
 import { decideGreetings, listWatched } from '../ending-contracts/to-shown.js';
+import { findProofRequest } from '../helpers/proofs.queries.js';
 import type { VisitorId } from '../visitors/visitor-id.js';
+import { findUnusedProofs } from '../writer/proof-answers.js';
 import { readDecisions, summarizeBid } from './decisions.js';
 import { OrderPlannerService } from '../orders/order-planner.service.js';
 import { CarryOutService } from './carry-out.service.js';
@@ -128,7 +136,7 @@ export class ShiftsService implements OnModuleDestroy {
       const plan = await findOpenPlan(tx, visitorId);
       const endingContracts = await listEndingContracts(tx, visitorId);
       const greetings = decideGreetings(endingContracts);
-      const others = readDecisions(saved, new Date());
+      const others = readDecisions(saved, await findProofRequest(tx, visitorId), new Date());
       const decisions = [
         ...toPlanDecision(plan),
         ...(shift?.order ? [...greetings, ...others] : [...others, ...greetings]),
@@ -144,6 +152,7 @@ export class ShiftsService implements OnModuleDestroy {
         watchedContracts: listWatched(endingContracts),
         dates,
         hasCalendar: this.calendar.isConnected,
+        isWriting: saved.some((bid) => !bid.stoppedAt && findUnusedProofs(bid).length > 0),
       };
     });
   }
@@ -276,7 +285,9 @@ function describeNeed(decision: MorningDecision): string {
     case 'greet':
       return `Say hello to ${formatCount(decision.contracts.length, 'buyer')}. Their contracts for our kind of work end soon.`;
     case 'proof':
-      return `${shortenTitle(decision.tender)}: give me a proof for ${formatCount(decision.gaps.length, 'answer')}.`;
+      return decision.request
+        ? `Our team still looks for a proof for ${formatGapCount(decision.bids)}.`
+        : `Give me a proof for ${formatGapCount(decision.bids)}, or let me ask our team.`;
     case 'approve':
       return `Put ${formatCount(decision.bids.flatMap(({ approvals }) => approvals).length, 'ready sentence')} in ${formatCount(decision.bids.length, 'bid')}.`;
   }

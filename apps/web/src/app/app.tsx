@@ -7,6 +7,7 @@ import { OtherBidRoom } from '../bid-room/other-bid-room';
 import { ImpactPage } from '../bid-room/impact-page';
 import { PromisesPage } from '../bid-room/promises-page';
 import { FactsPage } from '../company/facts-page';
+import { ProofPage } from '../proof/proof-page';
 import { ResultsPage } from '../results/results-page';
 import { TendersPage } from '../tenders/tenders-page';
 import { TodayPage } from '../today/today-page';
@@ -24,6 +25,7 @@ const bidPages = [
 
 const router = createBrowserRouter([
   { path: '/answer/:questionId', element: <AnswerPage /> },
+  { path: '/proof/:requestId', element: <ProofPage /> },
   {
     path: '/',
     element: <Layout />,

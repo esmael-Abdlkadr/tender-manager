@@ -1,0 +1,16 @@
+.page {
+  display: grid;
+  min-height: 100dvh;
+  padding: var(--space-4);
+  background: var(--color-frame);
+  place-items: center;
+}
+
+.card {
+  width: min(100%, 30rem);
+  overflow: clip;
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-large);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-panel);
+}

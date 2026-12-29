@@ -258,7 +258,25 @@ export const answerReadingSchema = z.discriminatedUnion('kind', [
   z.object({ kind: z.literal('unclear') }),
 ]);
 
-export const proofSchema = z.object({ words: writtenTextSchema.max(300) });
+export const gapSchema = z.object({
+  objectionId: z.uuid(),
+  promise: z.string(),
+  reason: z.string(),
+});
+
+export const proofRequestSchema = z.object({
+  id: z.uuid(),
+  askedAt: instantSchema,
+  askAgainAt: instantSchema.nullable(),
+});
+
+export const weakBidSchema = z.object({ tender: z.string(), gaps: z.array(gapSchema).min(1) });
+
+export const askedProofsSchema = z.object({ bids: z.array(weakBidSchema) });
+
+export const proofListSchema = z
+  .array(z.object({ objectionId: z.uuid(), words: writtenTextSchema.max(300) }))
+  .min(1);
 
 export const startChangeSchema = z.object({ startsAt: instantSchema });
 
@@ -297,7 +315,11 @@ export type PlanChoice = z.infer<typeof planChoiceSchema>;
 export type OwnWords = z.infer<typeof ownWordsSchema>;
 export type HelperAnswer = z.infer<typeof helperAnswerSchema>;
 export type AnswerReading = z.infer<typeof answerReadingSchema>;
-export type Proof = z.infer<typeof proofSchema>;
+export type Gap = z.infer<typeof gapSchema>;
+export type ProofRequest = z.infer<typeof proofRequestSchema>;
+export type WeakBid = z.infer<typeof weakBidSchema>;
+export type AskedProofs = z.infer<typeof askedProofsSchema>;
+export type GivenProof = z.infer<typeof proofListSchema>[number];
 export type StartChange = z.infer<typeof startChangeSchema>;
 export type NoticeChoice = z.infer<typeof noticeChoiceSchema>;
 export type FileCheck = z.infer<typeof fileCheckSchema>;

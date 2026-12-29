@@ -55,12 +55,12 @@ function keyOf(decision: MorningDecision): string {
       return decision.shiftId;
     case 'approve':
     case 'greet':
+    case 'proof':
       return decision.kind;
     case 'answer':
       return decision.question.id;
     case 'clash':
       return `clash-${decision.first.bidId}-${decision.second.bidId}`;
-    case 'proof':
     case 'rescue':
     case 'stop':
       return `${decision.kind}-${decision.bidId}`;

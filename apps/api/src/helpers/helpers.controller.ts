@@ -11,8 +11,6 @@ import {
 import {
   type PlanChoice,
   planChoiceSchema,
-  type Proof,
-  proofSchema,
   type StartChange,
   startChangeSchema,
 } from '@tender/contract';
@@ -44,16 +42,5 @@ export class HelpersController {
     @Body({ schema: startChangeSchema }) { startsAt }: StartChange,
   ): Promise<void> {
     assertSaved(await this.helpers.askLaterStart(visitorId, bidId, startsAt));
-  }
-
-  @Post('objections/:objectionId/proof')
-  @HttpCode(HttpStatus.NO_CONTENT)
-  async addProof(
-    @CurrentVisitorId() visitorId: VisitorId,
-    @Param('id', ParseUUIDPipe) bidId: string,
-    @Param('objectionId', ParseUUIDPipe) objectionId: string,
-    @Body({ schema: proofSchema }) { words }: Proof,
-  ): Promise<void> {
-    assertSaved(await this.helpers.addProof(visitorId, bidId, objectionId, words));
   }
 }

@@ -21,6 +21,7 @@ const quiet: Morning = {
   dates: [],
   watchedContracts: [],
   hasCalendar: false,
+  isWriting: false,
   decisions: [],
   bids: [],
 };

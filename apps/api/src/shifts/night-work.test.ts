@@ -257,33 +257,39 @@ describe('the night work', () => {
       answered({ objections: [{ ...objection, canFixWithFacts: false }] }),
     );
     const bidId = newBidOf(morning);
-    const gap = morning.decisions.find((item) => item.kind === 'proof')?.gaps[0];
+    const gap = morning.decisions.find((item) => item.kind === 'proof')?.bids[0]?.gaps[0];
     expect(gap?.reason).toBe(objection.reason);
 
     model.willReply(
       answered({
-        meaning: 'We name a map project.',
-        sentence: 'We did work like this before: {proof-needs}.',
-        usesOtherWay: false,
-        limitFacts: [],
+        answers: [
+          {
+            questionId: 'needs',
+            sentence: 'We did work like this before. {proof-needs}',
+            meaning: 'We name a map project.',
+          },
+        ],
       }),
-      answered({ unproven: [] }),
+      answered({
+        claims: [
+          { questionId: 'needs', words: 'We did work like this before', proof: 'proof-needs' },
+          { questionId: 'needs', words: 'We built a map system', proof: 'proof-needs' },
+        ],
+      }),
     );
-    const response = await visitor.sendJson(
-      'POST',
-      `bids/${bidId}/objections/${gap?.objectionId}/proof`,
-      { words: 'A map system for Adama city' },
-    );
+    const response = await visitor.sendJson('POST', 'proofs', [
+      { objectionId: gap?.objectionId, words: 'We built a map system for Adama city.' },
+    ]);
     expect(response.status).toBe(204);
 
     await expect
       .poll(async () => (await visitor.readBid(bidId)).promises[0]?.draft?.sentence)
-      .toBe('We did work like this before: {proof-needs}.');
+      .toBe('We did work like this before. {proof-needs}');
     const bid = await visitor.readBid(bidId);
     expect(bid.objections).toMatchObject([{ isFixed: true }]);
     expect(bid.facts.find(({ id }) => id === 'proof-needs')?.value).toEqual({
       kind: 'text',
-      text: 'A map system for Adama city',
+      text: 'We built a map system for Adama city.',
     });
   });
 
@@ -298,7 +304,7 @@ describe('the night work', () => {
     const bid = await visitor.readBid(newBidOf(morning));
 
     expect(bid.promises.find(({ id }) => id === 'needs')?.draft).toBeNull();
-    expect(morning.decisions.find((item) => item.kind === 'proof')?.gaps).toMatchObject([
+    expect(morning.decisions.find((item) => item.kind === 'proof')?.bids[0]?.gaps).toMatchObject([
       { reason: 'No company fact answers this question, so I left it empty.' },
     ]);
     expect(morning.shift?.steps.find(({ agent }) => agent === 'writer')?.detail).toBe(

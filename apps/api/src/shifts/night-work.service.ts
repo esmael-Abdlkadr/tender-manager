@@ -30,6 +30,8 @@ import { Database } from '../db/database.js';
 import { FirstDraftService } from '../first-draft/first-draft.service.js';
 import { AnswersService } from '../helpers/answers.service.js';
 import { insertObjections } from '../helpers/helpers.queries.js';
+import { findProofRequest } from '../helpers/proofs.queries.js';
+import { ProofsService } from '../helpers/proofs.service.js';
 import { findDrafted, findReviewable, reviewBid } from '../review/review-bid.js';
 import { chooseTenders, toChoiceInput } from '../scout/choose-tenders.js';
 import type { FoundTenderRow } from '../scout/found-tender.js';
@@ -42,6 +44,7 @@ import type { VisitorId } from '../visitors/visitor-id.js';
 import { lockVisitor } from '../visitors/visitors.queries.js';
 import { comparePrice, describePastWinners, hasEnough } from '../winners/past-winners.js';
 import { WinnersService } from '../winners/winners.service.js';
+import { ProofWriterService } from '../writer/proof-writer.service.js';
 import { WriterService } from '../writer/writer.service.js';
 import { readDecisions } from './decisions.js';
 import type { NewStep } from './shifts.queries.js';
@@ -70,8 +73,10 @@ export class NightWorkService {
     private readonly starter: BidStarterService,
     private readonly firstDraft: FirstDraftService,
     private readonly writer: WriterService,
+    private readonly proofWriter: ProofWriterService,
     private readonly calendar: CalendarService,
     private readonly answers: AnswersService,
+    private readonly proofs: ProofsService,
     private readonly endingContracts: EndingContractsService,
   ) {}
 
@@ -105,7 +110,8 @@ export class NightWorkService {
   }
 
   private async followUp({ addStep, visitorId }: Worker): Promise<void> {
-    for (const step of await this.answers.followUp(visitorId)) {
+    const steps = await this.answers.followUp(visitorId);
+    for (const step of [...steps, ...(await this.proofs.followUp(visitorId))]) {
       await addStep(step);
     }
   }
@@ -265,6 +271,7 @@ export class NightWorkService {
       return;
     }
     const title = shortenTitle(saved.tender.title);
+    await this.writeFromProofs({ addStep, visitorId }, saved);
     if (!isFirstDraftOpen(saved)) {
       await this.writeMissing({ addStep, visitorId }, toBid(saved));
       return;
@@ -291,24 +298,38 @@ export class NightWorkService {
     );
   }
 
+  private async writeFromProofs({ addStep, visitorId }: Worker, saved: SavedBid): Promise<void> {
+    const { written } = await this.proofWriter.write(visitorId, saved.id);
+    if (written > 0) {
+      await addStep({
+        agent: 'writer',
+        bidId: saved.id,
+        words: `I wrote ${formatCount(written, 'answer')} with the new proofs: ${shortenTitle(saved.tender.title)}`,
+        detail: null,
+      });
+    }
+  }
+
   private async writeMissing({ addStep, visitorId }: Worker, bid: Bid): Promise<void> {
     const otherWays = new Set(
       bid.rescue?.plans.flatMap(({ moves }) =>
         moves.flatMap((move) => (move.kind === 'otherWay' ? [move.promiseId] : [])),
       ),
     );
-    const toWrite = bid.promises.filter(
-      ({ draft, id, status }) => !draft && (status.kind === 'checkAgain' || otherWays.has(id)),
+    const keys = new Set(
+      bid.promises
+        .filter(
+          ({ draft, id, status }) => !draft && (status.kind === 'checkAgain' || otherWays.has(id)),
+        )
+        .map(({ id }) => id),
     );
     const saved = await this.read(visitorId, bid.id);
+    const toWrite = saved?.promises.filter(({ key }) => keys.has(key)) ?? [];
     let written = 0;
-    for (const { id: key } of toWrite) {
-      const promiseId = saved?.promises.find((promise) => promise.key === key)?.id;
-      if (promiseId) {
-        const address = { bidId: bid.id, promiseId };
-        const result = await this.writer.write(visitorId, address, ignoreStep, quickly);
-        written += result.kind === 'saved' ? 1 : 0;
-      }
+    for (const { id: promiseId } of toWrite) {
+      const address = { bidId: bid.id, promiseId };
+      const { kind } = await this.writer.write(visitorId, address, ignoreStep, quickly);
+      written += kind === 'saved' ? 1 : 0;
     }
     if (written > 0) {
       await addStep({
@@ -428,8 +449,11 @@ export class NightWorkService {
   }
 
   private async compareBids({ addStep, visitorId }: Worker): Promise<MorningDecision[]> {
-    const bids = await this.database.asVisitor(visitorId, (tx) => readOpenBids(tx, visitorId));
-    const decisions = readDecisions(bids, new Date());
+    const { bids, request } = await this.database.asVisitor(visitorId, async (tx) => ({
+      bids: await readOpenBids(tx, visitorId),
+      request: await findProofRequest(tx, visitorId),
+    }));
+    const decisions = readDecisions(bids, request, new Date());
     for (const decision of decisions) {
       if (decision.kind === 'clash') {
         const { first, neededWeeks, second } = decision;

@@ -2,12 +2,10 @@ import { isDeepStrictEqual } from 'node:util';
 import { Inject, Injectable } from '@nestjs/common';
 import type { PlanMove } from '@tender/contract';
 import { runCheck, type Value } from '@tender/engine';
-import { toPlainText } from '@tender/text';
 import { approveAgain } from '../bids/approve-again.js';
 import { decideApproval } from '../bids/approval.js';
-import { insertOwnFact } from '../bids/bid-facts.js';
 import { canAskBuyer } from '../bids/bid-rescue.js';
-import { readSources, readTitledSources } from '../bids/bid-sources.js';
+import { readSources } from '../bids/bid-sources.js';
 import {
   deleteDraft,
   insertApprovals,
@@ -25,7 +23,7 @@ import type { VisitorId } from '../visitors/visitor-id.js';
 import { lockVisitor } from '../visitors/visitors.queries.js';
 import { askHelpers } from './ask-helpers.js';
 import { changeOurFact, findBroken, usesSource } from './change-our-fact.js';
-import { fixObjections, type NewQuestion } from './helpers.queries.js';
+import type { NewQuestion } from './helpers.queries.js';
 
 type PlanResult = { result: BidChangeResult; toWrite: string[] };
 type PriceChange = { bidId: string; before: Value; after: Value };
@@ -113,44 +111,6 @@ export class HelpersService {
       return 'saved';
     });
     this.emails.sendWaiting(visitorId);
-    return result;
-  }
-
-  async addProof(
-    visitorId: VisitorId,
-    bidId: string,
-    objectionId: string,
-    words: string,
-  ): Promise<BidChangeResult> {
-    const { promiseKey, result } = await this.database.asVisitor(
-      visitorId,
-      async (tx): Promise<{ result: BidChangeResult; promiseKey?: string }> => {
-        await lockVisitor(tx, visitorId);
-        const saved = await readBid(tx, visitorId, bidId);
-        const objection = saved?.objections.find(({ id }) => id === objectionId);
-        const promise = saved?.promises.find(({ id }) => id === objection?.promiseId);
-        if (!saved || !objection || !promise) {
-          return { result: 'notFound' };
-        }
-        if (saved.stoppedAt || objection.isFixed) {
-          return { result: 'tooLate' };
-        }
-        const factId = `proof-${promise.key}`;
-        const old = saved.facts.find(({ id }) => id === factId);
-        await insertOwnFact(tx, visitorId, bidId, {
-          id: factId,
-          title: `Our proof: ${toPlainText(promise.title, readTitledSources(saved))}`,
-          version: (old?.version ?? 0) + 1,
-          value: { kind: 'text', text: words },
-          isPrivate: false,
-        });
-        await fixObjections(tx, visitorId, promise.id);
-        return { result: 'saved', promiseKey: promise.key };
-      },
-    );
-    if (promiseKey) {
-      await this.jobs.start(visitorId, bidId, promiseKey);
-    }
     return result;
   }
 

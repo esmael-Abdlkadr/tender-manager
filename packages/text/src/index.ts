@@ -4,6 +4,7 @@ export * from './format-value.js';
 export * from './ending-contracts.js';
 export * from './morning.js';
 export * from './plain-text.js';
+export * from './proofs.js';
 export * from './buyer-question.js';
 export * from './rescue.js';
 export * from './dates.js';

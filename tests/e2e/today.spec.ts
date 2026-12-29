@@ -192,6 +192,58 @@ test('a wrong answer link says so', async ({ page }) => {
   await expect(page.getByRole('heading', { name: 'This question cannot be shown' })).toBeVisible();
 });
 
+test('one yes sends all missing proofs to the team, on one page', async ({ page }) => {
+  const requestId = '22222222-2222-4222-8222-222222222222';
+  let isAsked = false;
+  let given: unknown;
+  await page.route('**/api/morning', (route) => route.fulfill({ json: missingProofs(isAsked) }));
+  await page.route('**/api/proof-requests', (route) => {
+    isAsked = true;
+    return route.fulfill({ status: 204 });
+  });
+  await page.route(`**/api/proof-requests/${requestId}`, (route) =>
+    route.fulfill({ json: { bids: given ? [] : weakBids } }),
+  );
+  await page.route(`**/api/proof-requests/${requestId}/proofs`, (route) => {
+    given = route.request().postDataJSON();
+    return route.fulfill({ status: 204 });
+  });
+
+  await page.goto('/today');
+  const card = page.getByRole('article', { name: 'I need a proof for 2 answers' });
+  await expect(card.getByText('Show a project like this, How do you test?')).toBeVisible();
+  await card.getByRole('button', { name: 'Ask our team' }).click();
+  await expect(card.getByText(/Then I ask them again/)).toBeVisible();
+  await expect(card.getByRole('button', { name: 'Ask our team' })).toBeHidden();
+  await card.getByRole('link', { name: 'this page' }).click();
+
+  await expect(page.getByRole('heading', { name: 'What can prove this?' })).toBeVisible();
+  await expect(page.getByText('You do not say who does the work.')).toBeVisible();
+  const send = page.getByRole('button', { name: 'Use this in the bids' });
+  await expect(send).toBeDisabled();
+  await page.getByLabel('Show a project like this').fill('We built a map system in 2025.');
+  await send.click();
+  await expect(page.getByRole('heading', { name: 'Thank you' })).toBeVisible();
+  expect(given).toEqual([{ objectionId: bidId, words: 'We built a map system in 2025.' }]);
+});
+
+test('a person can also give a proof on the card', async ({ page }) => {
+  let given: unknown;
+  await page.route('**/api/morning', (route) => route.fulfill({ json: missingProofs(false) }));
+  await page.route('**/api/proofs', (route) => {
+    given = route.request().postDataJSON();
+    return route.fulfill({ status: 204 });
+  });
+
+  await page.goto('/today');
+  await page.getByRole('button', { name: 'I can tell you now' }).click();
+  await page.getByLabel('How do you test?').fill('Two people test every change.');
+  await page.getByRole('button', { name: 'Use this in the bids' }).click();
+  await expect
+    .poll(() => given)
+    .toEqual([{ objectionId: otherBidId, words: 'Two people test every change.' }]);
+});
+
 const start = (time: string) => ({ kind: 'instant', time }) as const;
 
 const twoBrokenBids: Morning = {
@@ -200,6 +252,7 @@ const twoBrokenBids: Morning = {
   dates: [],
   watchedContracts: [],
   hasCalendar: false,
+  isWriting: false,
   decisions: [
     {
       kind: 'rescue',
@@ -273,3 +326,38 @@ const helloSent: Morning = {
     },
   ],
 };
+
+const weakBids = [
+  {
+    tender: 'Map system',
+    gaps: [
+      {
+        objectionId: bidId,
+        promise: 'Show a project like this',
+        reason: 'You do not say who does the work.',
+      },
+      {
+        objectionId: otherBidId,
+        promise: 'How do you test?',
+        reason: 'I found no fact for this.',
+      },
+    ],
+  },
+];
+
+const missingProofs = (isAsked: boolean): Morning => ({
+  ...twoBrokenBids,
+  decisions: [
+    {
+      kind: 'proof',
+      bids: weakBids,
+      request: isAsked
+        ? {
+            id: '22222222-2222-4222-8222-222222222222',
+            askedAt: '2026-12-30T00:00:00Z',
+            askAgainAt: '2099-01-01T00:00:00Z',
+          }
+        : null,
+    },
+  ],
+});

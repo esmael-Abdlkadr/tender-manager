@@ -15,12 +15,14 @@ import {
 } from '@tender/engine';
 import { formatReason, toPlainText } from '@tender/text';
 import { canAskBuyer } from '../bids/bid-rescue.js';
-import { isExample, toTitledSources } from '../bids/bid-sources.js';
+import { isStillOpen, toTitledSources } from '../bids/bid-sources.js';
 import type { SavedBid } from '../bids/bids.queries.js';
 import { toBid } from '../bids/saved-bid.js';
 import { saves } from '../bids/shared-rescue.js';
 import { planFollowUp } from '../helpers/follow-up.js';
+import type { ProofRequestRow } from '../helpers/proofs.queries.js';
 import { toQuestion } from '../helpers/to-question.js';
+import { findOpenRequest, findWeakBids, type WeakBid } from '../helpers/weak-bids.js';
 
 type OpenBid = { saved: SavedBid; bid: Bid };
 
@@ -28,16 +30,20 @@ const weekMs = 7 * 24 * 3_600_000;
 const contractStart = 'contract-start';
 const weeksBetweenStarts = 'weeks-between-starts';
 
-export function readDecisions(bids: readonly SavedBid[], now: Date): MorningDecision[] {
+export function readDecisions(
+  bids: readonly SavedBid[],
+  proofRequest: ProofRequestRow | null,
+  now: Date,
+): MorningDecision[] {
   const open = bids
-    .filter((saved) => !saved.stoppedAt && (isExample(saved) || saved.notice.closesAt > now))
+    .filter((saved) => isStillOpen(saved, now))
     .map((saved): OpenBid => ({ saved, bid: toBid(saved) }));
   return [
     ...open.flatMap(decideQuestion),
     ...decideRescues(open),
     ...decideClashes(open),
     ...decideApprovals(open),
-    ...open.flatMap(({ bid }) => decideProofs(bid)),
+    ...decideProofs(findWeakBids(bids, now), proofRequest),
   ];
 }
 
@@ -228,17 +234,19 @@ function findReady(bid: Bid): ReadyBid[] {
     : [];
 }
 
-function decideProofs(bid: Bid): MorningDecision[] {
-  const sources = toTitledSources(bid);
-  const gaps = bid.objections
-    .filter(({ isFixed }) => !isFixed)
-    .flatMap(({ id: objectionId, promiseId, reason }) => {
-      const promise = bid.promises.find(({ id }) => id === promiseId);
-      return promise?.approvalVersion === 0
-        ? [{ objectionId, promise: toPlainText(promise.title, sources), reason }]
-        : [];
-    });
-  return gaps.length > 0 ? [{ kind: 'proof', ...nameOf(bid), gaps }] : [];
+function decideProofs(
+  weakBids: readonly WeakBid[],
+  request: ProofRequestRow | null,
+): MorningDecision[] {
+  return weakBids.length > 0
+    ? [
+        {
+          kind: 'proof',
+          bids: weakBids.map(({ gaps, tender }) => ({ gaps, tender })),
+          request: findOpenRequest(weakBids, request),
+        },
+      ]
+    : [];
 }
 
 function readProblems(bid: Bid) {

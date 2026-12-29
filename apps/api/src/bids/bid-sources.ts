@@ -30,6 +30,10 @@ export function isExample({ tender }: Pick<SavedBid, 'tender'>): boolean {
   return tender.id === demoTender.id;
 }
 
+export function isStillOpen(saved: SavedBid, now: Date): boolean {
+  return !saved.stoppedAt && (isExample(saved) || saved.notice.closesAt > now);
+}
+
 export function isFirstDraftOpen({ promises }: SavedBid): boolean {
   return promises.some(({ approval }) => approval === null);
 }
