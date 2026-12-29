@@ -62,6 +62,8 @@ test('the page works while the server is still waking up', async ({ page }) => {
   await expect(page.getByRole('status')).toHaveText('Server is ready');
 });
 
+const pages = ['Bid room', 'New tenders', 'Company facts', 'Try to break it', 'Results'];
+
 test('the console stays clean', async ({ page }) => {
   const errors: string[] = [];
   page.on('console', (message) => {
@@ -71,7 +73,9 @@ test('the console stays clean', async ({ page }) => {
   });
 
   await openPage(page);
-  for (const name of ['Today', 'Bid room', 'Company facts', 'Try to break it', 'Results']) {
+  await page.getByRole('link', { name: 'Today', exact: true }).click();
+  await expect(page.getByRole('heading', { name: /I need your yes/, level: 1 })).toBeVisible();
+  for (const name of pages) {
     await page.getByRole('link', { name, exact: true }).click();
     await expect(page.getByRole('heading', { name, level: 1 })).toBeVisible();
   }

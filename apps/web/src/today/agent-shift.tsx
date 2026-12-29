@@ -41,7 +41,7 @@ export function AgentShift({ morning }: { morning: Morning | undefined }) {
       <ShiftSteps key={shift?.id} steps={shift?.steps ?? []} />
       <label className={styles.alone}>
         <input
-          checked={workAlone.variables?.worksAlone ?? morning?.worksAlone ?? false}
+          checked={(workAlone.isPending ? workAlone.variables : morning)?.worksAlone ?? false}
           disabled={!morning || workAlone.isPending}
           onChange={({ currentTarget }) => {
             workAlone.mutate({ worksAlone: currentTarget.checked });

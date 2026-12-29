@@ -6,7 +6,7 @@ export const finance = 'We pass the finance check';
 export const insurance = 'We have the cyber insurance';
 
 export async function openBidRoom(page: Page): Promise<void> {
-  await page.goto('/');
+  await page.goto('/bid');
   await expect(page.getByText('Server is ready')).toBeVisible();
 }
 

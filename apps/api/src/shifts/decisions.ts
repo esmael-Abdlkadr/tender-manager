@@ -132,7 +132,7 @@ function decideClashes(open: readonly OpenBid[]): MorningDecision[] {
     const [one, other] = [first, second].map(({ bidId }) =>
       open.find(({ bid }) => bid.id === bidId),
     );
-    if (!one || !other || isWaiting(one.bid) || isWaiting(other.bid)) {
+    if (!one || !other || [one, other].some(({ bid }) => bid.rescue || isWaiting(bid))) {
       return [];
     }
     const laterStart = new Date(Date.parse(first.startsAt) + neededWeeks * weekMs).toISOString();

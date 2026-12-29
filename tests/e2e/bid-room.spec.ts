@@ -39,7 +39,7 @@ test('a person answers the change of 15 December and replays it', async ({ page 
     'Finance system, The First Federation Trust.docx',
   );
 
-  await page.goto('/');
+  await page.goto('/bid');
   await page.getByRole('button', { name: 'Replay change' }).click();
   await expect(page.getByText('Not ready: 3 promises to check')).toBeVisible();
 });
@@ -69,7 +69,9 @@ test('a changed fact breaks the promise that uses it', async ({ page }) => {
 
   await returnToBidRoom(page);
   await openPromise(page, price);
-  await expect(page.getByText('Our yearly sales must be at least 5 × 230,000 GBP.')).toBeVisible();
+  await expect(
+    page.getByRole('status').getByText('Our yearly sales must be at least 5 × 230,000 GBP.'),
+  ).toBeVisible();
   await expect(page.getByRole('button', { name: 'Approve' })).toBeDisabled();
 });
 
@@ -152,7 +154,7 @@ test('the bid is on the page before the server wakes up', async ({ page }) => {
     await route.continue();
   });
 
-  await page.goto('/');
+  await page.goto('/bid');
   await openPromise(page, price);
   await page.getByRole('button', { name: 'Approve' }).click();
   await expect(page.getByRole('button', { name: 'Saving' })).toBeVisible();
@@ -181,7 +183,7 @@ test('an old answer from the server never hides a new approval', async ({ page }
     approvalIsSaved.resolve(undefined);
   });
 
-  await page.goto('/');
+  await page.goto('/bid');
   await openPromise(page, price);
   await page.getByRole('button', { name: 'Approve' }).click();
 

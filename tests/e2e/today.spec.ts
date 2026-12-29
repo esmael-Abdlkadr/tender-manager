@@ -1,98 +1,152 @@
-import { expect, test } from '@playwright/test';
-import type { Scout } from '@tender/contract';
-import { finance } from './steps.js';
+import { expect, type Page, test } from '@playwright/test';
+import type { Morning } from '@tender/contract';
+import { changeFact, openBidRoom } from './steps.js';
 
-test('a person opens what waits for them', async ({ page }) => {
-  await page.goto('/today');
-  await expect(page.getByText('Server is ready')).toBeVisible();
+const bidId = '3f0c5f7e-6f0b-4d6f-9d53-0a4c3b1f2e11';
+const otherBidId = '8a4f8a53-2f0e-4c43-8a35-6b1f5d0c9e22';
+const team = 'Ask the team to change “Team is free from” from 1 May 2027 to 1 April 2027';
 
-  await page.getByRole('link', { name: finance }).click();
-
-  await expect(page.getByRole('heading', { name: finance })).toBeVisible();
-});
-
-test('a person changes the goal and it stays', async ({ page }) => {
-  await page.goto('/today');
-  const amount = page.getByLabel('Highest contract value in GBP');
-  await expect(amount).toHaveValue('500,000');
-  await expect(page.getByRole('button', { name: 'Change goal' })).toBeHidden();
-
-  await amount.fill('999');
-  await expect(page.getByRole('button', { name: 'Change goal' })).toBeDisabled();
-  await amount.fill('1000');
-  await expect(amount).toHaveValue('1,000');
-  await page.getByRole('button', { name: 'Change goal' }).click();
-
-  await expect(page.getByText('No open tender fits this goal.')).toBeVisible();
-  await page.reload();
-  await expect(amount).toHaveValue('1,000');
-  await expect(page.getByText('No open tender fits this goal.')).toBeVisible();
-});
-
-test('a person sees why the agent says no', async ({ isMobile, page }) => {
-  await page.route('**/api/scout', (route) => route.fulfill({ json: scout }));
-  await page.goto('/today');
-
-  await page.getByRole('link', { name: /Do not bid Payroll software/ }).click();
-
-  const tender = page.getByRole('complementary', { name: 'Tender' });
-  await expect(tender.getByRole('heading', { name: 'Do not bid' })).toBeVisible();
-  await expect(tender.getByText('Our yearly sales must be at least 3,000,000 GBP.')).toBeVisible();
-  await expect(tender.getByText('a minimum annual turnover of £3 million')).toBeVisible();
-
-  if (isMobile) {
-    await tender.getByRole('link', { name: 'All tenders' }).click();
-  }
-  await expect(
-    page.getByRole('link', { name: /Read the file first Library system/ }),
-  ).toBeVisible();
-});
-
-for (const path of ['scout', 'visitors']) {
-  test(`a person sees that the tenders did not load when /api/${path} fails`, async ({ page }) => {
-    await page.route(`**/api/${path}`, (route) => route.fulfill({ status: 500, json: {} }));
-    await page.goto('/today');
-
-    await expect(page.getByText('The tenders cannot be shown.')).toBeVisible();
-    await expect(page.getByRole('link', { name: finance })).toBeVisible();
-  });
+async function breakTheStart(page: Page): Promise<void> {
+  await openBidRoom(page);
+  await changeFact(page, 'Team is free from', '2027-05-01');
+  await expect(page.getByText('1 bid is broken now:')).toBeVisible();
+  await page.getByRole('link', { name: 'See my plan' }).click();
 }
 
-const library = {
-  id: 'ocds-library',
-  title: 'Library system',
-  buyer: 'Kent County Council',
-  url: 'https://www.find-tender.service.gov.uk/Notice/200002-2026',
-  publishedAt: '2026-12-28T09:00:00Z',
-  closesAt: '2099-01-30T12:00:00Z',
-  value: { kind: 'money', pence: 9_000_000 },
-  hasVat: false,
-  isOurBid: false,
-  decision: 'readFile',
-  rules: [],
-} as const;
+test('the first page shows what waits for a yes', async ({ page }) => {
+  await page.goto('/');
 
-const scout: Scout = {
-  goal: { words: '', maximumPounds: 500_000 },
-  lastRun: { at: '2026-12-29T09:00:00Z', readNotices: 53 },
-  tenders: [
-    library,
+  await expect(page).toHaveURL(/\/today$/);
+  await expect(page.getByRole('heading', { name: 'I need your yes for 1 thing' })).toBeVisible();
+  await page.getByRole('button', { name: 'Yes, approve 2 sentences' }).click();
+
+  await expect(page.getByRole('heading', { name: 'Everything is done' })).toBeVisible();
+  await page.getByRole('link', { name: /Finance system The First Federation Trust/ }).click();
+  await expect(page.getByRole('heading', { name: 'Bid room' })).toBeVisible();
+});
+
+test('one yes saves a broken bid after the team says yes', async ({ browser, page }) => {
+  await breakTheStart(page);
+  const card = page.getByRole('article', { name: /This bid is broken/ });
+  await expect(card.getByText('Contract start must be on or after 1 May 2027.')).toBeVisible();
+  await card.getByText(team).click();
+  await card.getByRole('button', { name: 'Yes, do it' }).click();
+
+  await expect(page.getByRole('heading', { name: 'What did the team say?' })).toBeVisible();
+  const morning = (await (await page.request.get('/api/morning')).json()) as Morning;
+  const asked = morning.decisions.find((decision) => decision.kind === 'answer');
+
+  const colleague = await browser.newPage();
+  await colleague.goto(`/answer/${asked?.question.id}`);
+  await expect(colleague.getByText('1 April 2027')).toBeVisible();
+  await colleague.getByRole('button', { name: 'Yes, it is possible' }).click();
+  await expect(colleague.getByRole('heading', { name: 'Thank you' })).toBeVisible();
+  await colleague.close();
+
+  await expect(page.getByRole('heading', { name: 'What did the team say?' })).toBeHidden();
+  await expect(page.getByRole('link', { name: /Finance system.*broken/ })).toBeHidden();
+});
+
+test('the agent looks for another way when the team says no', async ({ page }) => {
+  await breakTheStart(page);
+  const card = page.getByRole('article', { name: /This bid is broken/ });
+  await card.getByText(team).click();
+  await card.getByRole('button', { name: 'Yes, do it' }).click();
+  await page.getByRole('button', { name: 'They said no' }).click();
+
+  await expect(card).toBeVisible();
+  await expect(card.getByText(team)).toBeHidden();
+  await card.getByRole('button', { name: 'Stop this bid' }).click();
+  await expect(card).toBeHidden();
+  await expect(page.getByRole('link', { name: /Finance system.*Stopped/ })).toBeVisible();
+});
+
+test('the agent works while the person watches', async ({ page }) => {
+  await page.goto('/today');
+  const agent = page.getByRole('complementary', { name: 'The agent' });
+  await agent.getByRole('button', { name: 'Let the agent work' }).click();
+
+  await expect(agent.getByText(/I looked at \d+ open tenders?/)).toBeVisible();
+  await expect(agent.getByText('I checked 8 promises: Finance system')).toBeVisible();
+  await expect(agent.getByRole('button', { name: 'Let the agent work' })).toBeEnabled();
+
+  const isOn = agent.getByRole('switch', { name: /Work every night/ });
+  await isOn.click();
+  await expect(isOn).toBeChecked();
+  await expect(isOn).toBeEnabled();
+  await page.reload();
+  await expect(isOn).toBeChecked();
+});
+
+test('one yes covers two bids that the same change broke', async ({ page }) => {
+  await page.route('**/api/morning', (route) => route.fulfill({ json: twoBrokenBids }));
+  const sent = page.waitForRequest('**/api/bids/*/rescue');
+  await page.route('**/api/bids/*/rescue', (route) => route.fulfill({ status: 204 }));
+  await page.goto('/today');
+
+  const card = page.getByRole('article', { name: '2 bids are broken. One yes can save both.' });
+  await expect(card.getByText('Finance system and Map system')).toBeVisible();
+  await expect(card.getByText('Saves 2 bids')).toBeVisible();
+  await card.getByRole('button', { name: 'Yes, do it' }).click();
+
+  expect((await sent).postDataJSON()).toEqual({ planId: 'team' });
+});
+
+test('a person sees when the bids did not load', async ({ page }) => {
+  await page.route('**/api/morning', (route) => route.fulfill({ status: 500, json: {} }));
+  await page.goto('/today');
+
+  await expect(page.getByText('Your bids cannot be shown.')).toBeVisible();
+});
+
+test('a wrong answer link says so', async ({ page }) => {
+  await page.goto('/answer/11111111-1111-4111-8111-111111111111');
+
+  await expect(page.getByRole('heading', { name: 'This question cannot be shown' })).toBeVisible();
+});
+
+const start = (time: string) => ({ kind: 'instant', time }) as const;
+
+const twoBrokenBids: Morning = {
+  worksAlone: false,
+  shift: null,
+  decisions: [
     {
-      ...library,
-      id: 'ocds-payroll',
-      title: 'Payroll software',
-      decision: 'doNotBid',
-      rules: [
+      kind: 'rescue',
+      bidId,
+      tender: 'Finance system',
+      buyer: 'The First Federation Trust',
+      problems: [{ promise: 'We start on 1 April 2027', reason: 'The team is not free.' }],
+      tried: 2,
+      plans: [
         {
-          title: 'Yearly sales',
-          result: 'notMet',
-          requirement: 'Our yearly sales must be at least 3,000,000 GBP.',
-          actual: '1,200,000 GBP',
-          advice: null,
-          quote: 'a minimum annual turnover of £3 million',
+          id: 'team',
+          alsoSaves: ['Map system'],
+          moves: [
+            {
+              kind: 'change',
+              by: 'team',
+              sourceId: 'team-free-from',
+              title: 'Team is free from',
+              before: start('2027-06-01T00:00:00Z'),
+              after: start('2027-04-01T00:00:00Z'),
+            },
+          ],
         },
       ],
     },
   ],
-  otherTenders: 4,
+  bids: [bidId, otherBidId].map((id) => ({
+    id,
+    title: id === bidId ? 'Finance system' : 'Map system',
+    buyer: 'A council',
+    closesAt: '2099-01-28T12:00:00Z',
+    startsAt: '2099-04-01T00:00:00Z',
+    isExample: id === bidId,
+    isStopped: false,
+    isReady: false,
+    safeCount: 4,
+    brokenCount: 1,
+    openCount: 0,
+  })),
 };
