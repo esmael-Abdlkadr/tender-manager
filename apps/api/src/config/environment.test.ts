@@ -6,6 +6,12 @@ const complete = {
   COOKIE_SECRET: 'c'.repeat(32),
   TIMER_SECRET: 't'.repeat(32),
 };
+const gmail = {
+  GMAIL_CLIENT_ID: 'client',
+  GMAIL_CLIENT_SECRET: 'secret',
+  GMAIL_REFRESH_TOKEN: 'token',
+  GMAIL_RECIPIENT: 'team@example.com',
+};
 
 describe('readEnvironment', () => {
   it('fills in the defaults', () => {
@@ -46,6 +52,13 @@ describe('readEnvironment', () => {
     const read = () => readEnvironment({ ...complete, CALENDAR_ID: 'tenders' });
 
     expect(read).toThrow(/CALENDAR_REFRESH_TOKEN/);
+  });
+
+  it('wants the Google login of Gmail for Google Calendar', () => {
+    const calendar = { CALENDAR_ID: 'tenders', CALENDAR_REFRESH_TOKEN: 'token' };
+
+    expect(() => readEnvironment({ ...complete, ...calendar })).toThrow(/GMAIL_CLIENT_ID/);
+    expect(readEnvironment({ ...complete, ...gmail, ...calendar })).toMatchObject(calendar);
   });
 
   it('names every variable that is wrong', () => {

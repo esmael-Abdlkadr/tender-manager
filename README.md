@@ -39,7 +39,7 @@ pnpm db:migrate
 pnpm dev
 ```
 
-The app also works without `GEMINI_API_KEY`. Then it shows the saved AI answers, but it does not write new ones and does not read new files. Without the four `GMAIL_` values it writes the emails and shows them, but does not send them. Without the two `CALENDAR_` values, the page has a button that downloads the dates for any calendar. `AGENT_EVERY_MINUTES=0` stops the agent from starting by itself.
+The app also works without `GEMINI_API_KEY`. Then it shows the saved AI answers, but it does not write new ones and does not read new files. Without the four `GMAIL_` values it writes the emails and shows them, but does not send them. Google Calendar uses the same Google login, so it needs the `GMAIL_` values too. Without the two `CALENDAR_` values, the page has a button that downloads the dates for any calendar. `AGENT_EVERY_MINUTES=0` stops the agent from starting by itself.
 
 The page is on http://localhost:5480 and the API is on http://localhost:3000/api.
 

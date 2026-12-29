@@ -43,6 +43,15 @@ describe('the dates of the bids', () => {
     await expect.poll(() => calendar.listTitles()).toHaveLength(3);
   });
 
+  it('are in the calendar only once when two people bid for the same tender', async () => {
+    const first = await TestVisitor.start(testApp.url);
+    const second = await TestVisitor.start(testApp.url);
+    await first.work();
+    await second.work();
+
+    expect(calendar.listTitles()).toHaveLength(3);
+  });
+
   it('come as a file for every calendar', async () => {
     const visitor = await TestVisitor.start(testApp.url);
     const response = await visitor.request('dates/file');

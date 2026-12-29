@@ -77,7 +77,7 @@ export class BidsService {
   }
 
   async replay(visitorId: VisitorId, bidId: string): Promise<boolean> {
-    const deletedBids = await this.database.asVisitor(visitorId, async (tx) => {
+    const oldTenderIds = await this.database.asVisitor(visitorId, async (tx) => {
       await lockVisitor(tx, visitorId);
       const old = await readBid(tx, visitorId, bidId);
       if (!old || !isExample(old)) {
@@ -89,12 +89,12 @@ export class BidsService {
       await deleteFacts(tx, visitorId);
       await insertDemoBid(tx, visitorId, { id: bidId, round: old.round + 1 });
       await this.saveAlert(tx, visitorId, bidId, null);
-      return bids.map(({ bidId: id }) => id).filter((id) => id !== bidId);
+      return bids.map(({ tenderId }) => tenderId);
     });
-    if (!deletedBids) {
+    if (!oldTenderIds) {
       return false;
     }
-    this.calendar.updateInBackground(visitorId, deletedBids);
+    this.calendar.updateInBackground(visitorId, oldTenderIds);
     this.emails.sendWaiting(visitorId);
     return true;
   }

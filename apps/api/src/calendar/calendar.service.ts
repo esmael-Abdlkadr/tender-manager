@@ -32,30 +32,28 @@ export class CalendarService implements OnModuleDestroy {
       .toSorted((left, right) => Date.parse(left.at) - Date.parse(right.at));
   }
 
-  update(visitorId: VisitorId, deletedBidIds: readonly string[] = []): Promise<BidDate[]> {
-    const update = this.lastUpdate.then(() => this.save(visitorId, deletedBidIds));
+  update(visitorId: VisitorId, oldTenderIds: readonly string[] = []): Promise<BidDate[]> {
+    const update = this.lastUpdate.then(() => this.save(visitorId, oldTenderIds));
     this.lastUpdate = update.catch(() => undefined);
     return update;
   }
 
-  updateInBackground(visitorId: VisitorId, deletedBidIds?: readonly string[]): void {
-    this.update(visitorId, deletedBidIds).catch((error: unknown) => {
+  updateInBackground(visitorId: VisitorId, oldTenderIds?: readonly string[]): void {
+    this.update(visitorId, oldTenderIds).catch((error: unknown) => {
       this.logger.error('The dates were not saved', error instanceof Error ? error.stack : '');
     });
   }
 
-  private async save(visitorId: VisitorId, deletedBidIds: readonly string[]): Promise<BidDate[]> {
+  private async save(visitorId: VisitorId, oldTenderIds: readonly string[]): Promise<BidDate[]> {
     if (!this.calendar) {
       return [];
     }
     const dates = await this.listDates(visitorId);
     const bids = await this.database.asVisitor(visitorId, (tx) => listBidTenders(tx, visitorId));
-    const openIds = new Set(dates.map(({ bidId }) => bidId));
-    const closedIds = bids.map(({ bidId }) => bidId).filter((bidId) => !openIds.has(bidId));
-    const change = {
-      save: dates,
-      remove: [...closedIds, ...deletedBidIds].flatMap(listDateIds),
-    };
-    return (await this.calendar.change(change)) ? dates : [];
+    const openIds = new Set(dates.map(({ id }) => id));
+    const remove = [...bids.map(({ tenderId }) => tenderId), ...oldTenderIds]
+      .flatMap(listDateIds)
+      .filter((id) => !openIds.has(id));
+    return (await this.calendar.change({ save: dates, remove })) ? dates : [];
   }
 }

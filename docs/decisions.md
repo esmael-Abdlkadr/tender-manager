@@ -140,7 +140,7 @@ Every bid can be fine alone, but one team cannot start two projects in the same 
 
 ## Dates go to a calendar of their own
 
-The agent asks Google only for the permission `calendar.app.created`. It can make its own calendar and change only this one. It cannot read the other dates of the person. Each date has a fixed id, so a moved date changes and does not appear twice, and a stopped bid takes its dates away. A person without Google can download the dates as a file.
+The agent asks Google only for the permission `calendar.app.created`. It can make its own calendar and change only this one. It cannot read the other dates of the person. The id of a date comes from the tender, so a moved date changes and never appears twice, and a stopped bid takes its dates away. A person without Google can download the dates as a file.
 
 ## Two models, one after the other
 

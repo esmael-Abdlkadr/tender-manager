@@ -39,6 +39,9 @@ const environmentSchema = z
     if (Boolean(environment.CALENDAR_ID) !== Boolean(environment.CALENDAR_REFRESH_TOKEN)) {
       context.addIssue('Google Calendar needs CALENDAR_ID and CALENDAR_REFRESH_TOKEN');
     }
+    if (environment.CALENDAR_ID && missing.length === gmailNames.length) {
+      context.addIssue(`Google Calendar also needs ${gmailNames.join(', ')}`);
+    }
   });
 
 export type Environment = Readonly<z.infer<typeof environmentSchema>>;

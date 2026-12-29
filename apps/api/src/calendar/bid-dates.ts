@@ -20,7 +20,7 @@ export function listDates({ id: bidId, notice, ruleVersions, tender }: SavedBid)
     return time
       ? [
           {
-            id: toDateId(bidId, kind),
+            id: toDateId(tender.id, kind),
             bidId,
             kind,
             tender: tender.title,
@@ -31,8 +31,8 @@ export function listDates({ id: bidId, notice, ruleVersions, tender }: SavedBid)
   });
 }
 
-export function listDateIds(bidId: string): string[] {
-  return kinds.map((kind) => toDateId(bidId, kind));
+export function listDateIds(tenderId: string): string[] {
+  return kinds.map((kind) => toDateId(tenderId, kind));
 }
 
 export function isWholeDay({ kind }: BidDate): boolean {
@@ -43,6 +43,6 @@ export function toLondonDay(instant: string): string {
   return londonDay.format(new Date(instant));
 }
 
-function toDateId(bidId: string, kind: BidDate['kind']): string {
-  return createHash('sha256').update(`${bidId}:${kind}`).digest('hex').slice(0, 40);
+function toDateId(tenderId: string, kind: BidDate['kind']): string {
+  return createHash('sha256').update(`${tenderId}:${kind}`).digest('hex').slice(0, 40);
 }
