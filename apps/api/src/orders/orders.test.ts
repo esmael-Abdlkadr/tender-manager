@@ -105,7 +105,9 @@ describe('an order', () => {
 
     expect((await visitor.sendJson('POST', path, { isAccepted: false })).status).toBe(202);
     expect((await visitor.sendJson('POST', path, { isAccepted: true })).status).toBe(409);
-    expect(findPlan(await visitor.readMorning())).toBeUndefined();
+    const morning = await visitor.readMorning();
+    expect(findPlan(morning)).toBeUndefined();
+    expect(morning.shift?.answer).toBe('We change the date. You said no, so I changed nothing.');
     const { facts } = await visitor.readBid();
     expect(facts.find(({ id }) => id === 'team-free-from')).toMatchObject({ version: 1 });
   });

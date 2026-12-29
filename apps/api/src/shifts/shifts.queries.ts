@@ -114,7 +114,12 @@ export async function answerPlan(
 ): Promise<OrderPlan | null> {
   const [row] = await tx
     .update(shift)
-    .set({ isAccepted })
+    .set({
+      isAccepted,
+      answer: isAccepted
+        ? shift.answer
+        : sql`${shift.answer} || ' You said no, so I changed nothing.'`,
+    })
     .where(
       and(
         eq(shift.visitorId, visitorId),
