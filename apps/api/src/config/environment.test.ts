@@ -13,7 +13,7 @@ describe('readEnvironment', () => {
       ...complete,
       NODE_ENV: 'development',
       PORT: 3000,
-      APP_URL: 'http://localhost:5173',
+      APP_URL: 'http://localhost:5480',
     });
   });
 

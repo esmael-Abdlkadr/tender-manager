@@ -26,7 +26,7 @@ const environmentSchema = z
     GMAIL_CLIENT_SECRET: optionalSchema,
     GMAIL_REFRESH_TOKEN: optionalSchema,
     GMAIL_RECIPIENT: z.email().or(z.literal('')).optional(),
-    APP_URL: z.url().default('http://localhost:5173'),
+    APP_URL: z.url().default('http://localhost:5480'),
   })
   .superRefine((environment, context) => {
     const missing = gmailNames.filter((name) => !environment[name]);
