@@ -27,12 +27,6 @@ export class TestVisitor {
     return new TestVisitor(baseUrl, readCookie(response), bidId);
   }
 
-  static async startAfterBuyerChange(baseUrl: string): Promise<TestVisitor> {
-    const visitor = await TestVisitor.start(baseUrl);
-    await visitor.replay();
-    return visitor;
-  }
-
   request(path: string, init: RequestInit = {}): Promise<Response> {
     const headers = new Headers(init.headers);
     headers.set('cookie', this.cookie);
@@ -61,7 +55,7 @@ export class TestVisitor {
       id,
       version,
     ]);
-    return this.sendJson('POST', `promises/${promise.id}/approve`, {
+    return this.sendJson('POST', `bids/${bid.id}/promises/${promise.id}/approve`, {
       approvalVersion: promise.approvalVersion,
       sentence: (promise.draft ?? promise.wording).sentence,
       sourceVersions: Object.fromEntries(versions),

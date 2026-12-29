@@ -1,6 +1,6 @@
 {
-  "id": "9b9ecf86-0118-406b-9750-d607e992cfb7",
-  "prevId": "63f3c481-32df-4aac-bad5-1ec5b99a8da3",
+  "id": "e71b140c-007f-4fcc-8c62-151449ca7907",
+  "prevId": "6713842e-1fe4-4221-9398-a5814ac05b09",
   "version": "7",
   "dialect": "postgresql",
   "tables": {
@@ -229,6 +229,12 @@
           "primaryKey": false,
           "notNull": true
         },
+        "key": {
+          "name": "key",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
         "position": {
           "name": "position",
           "type": "integer",
@@ -242,23 +248,7 @@
           "notNull": true
         }
       },
-      "indexes": {
-        "bid_promise_bid_id_index": {
-          "name": "bid_promise_bid_id_index",
-          "columns": [
-            {
-              "expression": "bid_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": false,
-          "with": {},
-          "method": "btree",
-          "concurrently": false
-        }
-      },
+      "indexes": {},
       "foreignKeys": {
         "bid_promise_visitor_id_visitor_id_fk": {
           "name": "bid_promise_visitor_id_visitor_id_fk",
@@ -288,7 +278,16 @@
         }
       },
       "compositePrimaryKeys": {},
-      "uniqueConstraints": {},
+      "uniqueConstraints": {
+        "bid_promise_bidId_key_unique": {
+          "name": "bid_promise_bidId_key_unique",
+          "columns": [
+            "bid_id",
+            "key"
+          ],
+          "nullsNotDistinct": false
+        }
+      },
       "policies": {
         "visible_to_owner": {
           "name": "visible_to_owner",

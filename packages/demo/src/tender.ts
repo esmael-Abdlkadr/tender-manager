@@ -34,14 +34,14 @@ export const demoRules: readonly DemoRule[] = [
       'a minimum annual turnover of 5 x the Overall contract price submitted',
     ),
   ]),
-  firstVersion('quality-and-price', 'Quality and price', text('55% quality, 45% price'), [
+  firstVersion('quality-and-price', 'Quality and price', text('55/45'), [
     quote('award-quality', 'Quality 55%'),
     quote('award-price', 'Price 45%'),
   ]),
-  firstVersion('software-functions', 'Software functions', text('40% of the marks'), [
+  firstVersion('software-functions', 'Software functions', text('40%'), [
     quote('award-quality', '(Software Functionality) 40%'),
   ]),
-  firstVersion('finance-check', 'Finance check', text('Credit checks and a look at the accounts'), [
+  firstVersion('finance-check', 'Finance check', text('No limits'), [
     quote(
       'selection-economic',
       'This will incorporate credit checks, a minimum annual turnover of 5 x the Overall contract price submitted, including contract extensions and a financial appraisal.',
@@ -53,15 +53,15 @@ export const demoRules: readonly DemoRule[] = [
   firstVersion('last-day', 'Last day to send', instant('2027-01-22T12:00:00Z'), [
     quote('last-day', '2027-01-22T12:00:00Z'),
   ]),
-  secondVersion('quality-and-price', 'Quality and price', text('60% quality, 40% price'), [
+  secondVersion('quality-and-price', 'Quality and price', text('60/40'), [
     quote('award-quality', 'Quality 60%'),
     quote('award-price', 'Price 40%'),
     quote('message', 'The overall split is now 60% quality and 40% price.'),
   ]),
-  secondVersion('software-functions', 'Software functions', text('45% of the marks'), [
+  secondVersion('software-functions', 'Software functions', text('45%'), [
     quote('award-quality', '(Software Functionality) 45%'),
   ]),
-  secondVersion('finance-check', 'Finance check', text('Five exact limits'), [
+  secondVersion('finance-check', 'Finance check', text('Five limits'), [
     quote('message', 'Tenderers must hold a credit score above 50.'),
     quote('message', 'Current ratio of 1.0 or greater.'),
     quote('message', 'Gearing ratio of 2.0 or lower.'),

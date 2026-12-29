@@ -5,61 +5,44 @@ import { insertFacts } from '../company/company.queries.js';
 import type { Transaction } from '../db/database.js';
 import { readTenderAt } from '../tenders/tenders.queries.js';
 import type { VisitorId } from '../visitors/visitor-id.js';
-import {
-  insertApprovals,
-  insertBid,
-  insertDrafts,
-  insertPromises,
-  moveBidToNotice,
-  type PromiseDraft,
-} from './bids.queries.js';
+import { insertApprovals, insertBid, insertDrafts, insertPromises } from './bids.queries.js';
 import { readSources } from './saved-bid.js';
-
-type PromiseIds = ReadonlyMap<string, string>;
 
 export async function insertDemoBid(
   tx: Transaction,
   visitorId: VisitorId,
   bidId: string,
-): Promise<PromiseIds> {
-  const sources = await readDemoSources(tx, demoTender.firstNoticeId);
-  const promises = demoPromises.map((promise) => ({ ...promise, id: randomUUID() }));
+): Promise<void> {
+  const before = await readDemoSources(tx, demoTender.firstNoticeId);
+  const after = await readDemoSources(tx, demoTender.changeNoticeId);
+  const promises = demoPromises.map((promise) => ({ ...promise, promiseId: randomUUID() }));
 
   await insertFacts(tx, visitorId, demoFacts);
-  await insertBid(tx, visitorId, bidId, demoTender.firstNoticeId);
+  await insertBid(tx, visitorId, bidId, demoTender.changeNoticeId);
   await insertPromises(
     tx,
     visitorId,
     bidId,
-    promises.map(({ id, title }) => ({ id, title })),
+    promises.map(({ id, promiseId, title }) => ({ id: promiseId, key: id, title })),
   );
   await insertApprovals(
     tx,
     visitorId,
-    promises.map((promise) => ({
-      ...toWording(promise, sources),
-      promiseId: promise.id,
+    promises.map(({ promiseId, ...promise }) => ({
+      ...toWording(promise, before),
+      promiseId,
       version: 1,
     })),
   );
-
-  return new Map(promises.map(({ key, id }) => [key, id]));
-}
-
-export async function playBuyerChange(
-  tx: Transaction,
-  visitorId: VisitorId,
-  bidId: string,
-  promiseIds: PromiseIds,
-): Promise<void> {
-  const sources = await readDemoSources(tx, demoTender.changeNoticeId);
-  const drafts = demoDrafts.flatMap((draft): PromiseDraft[] => {
-    const promiseId = promiseIds.get(draft.promiseKey);
-    return promiseId ? [{ ...toWording(draft, sources), promiseId, meaning: draft.meaning }] : [];
-  });
-
-  await moveBidToNotice(tx, visitorId, bidId, demoTender.changeNoticeId);
-  await insertDrafts(tx, visitorId, drafts);
+  await insertDrafts(
+    tx,
+    visitorId,
+    promises.flatMap(({ id, promiseId }) =>
+      demoDrafts
+        .filter((draft) => draft.promiseId === id)
+        .map((draft) => ({ ...toWording(draft, after), promiseId, meaning: draft.meaning })),
+    ),
+  );
 }
 
 async function readDemoSources(tx: Transaction, noticeId: string): Promise<Sources> {

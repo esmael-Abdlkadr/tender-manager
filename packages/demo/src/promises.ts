@@ -6,9 +6,9 @@ export type DemoWording = {
   checks: readonly Check[];
 };
 
-export type DemoPromise = DemoWording & { key: string; title: string };
+export type DemoPromise = DemoWording & { id: string; title: string };
 
-export type DemoDraft = DemoWording & { promiseKey: string; meaning: string };
+export type DemoDraft = DemoWording & { promiseId: string; meaning: string };
 
 const priceChecks = [
   compare('yearly-sales', 'atLeast', 'price', 5),
@@ -17,56 +17,56 @@ const priceChecks = [
 
 export const demoPromises: readonly DemoPromise[] = [
   {
-    key: 'price',
+    id: 'price',
     title: 'Our price is {price}',
     answers: ['quality-and-price', 'sales-limit'],
     sentence: 'Our price is {price}.',
     checks: priceChecks,
   },
   {
-    key: 'functions',
+    id: 'functions',
     title: 'Our software has all needed functions',
     answers: ['software-functions', 'function-list'],
     sentence: 'Our software has all needed functions.',
     checks: [],
   },
   {
-    key: 'finance',
+    id: 'finance',
     title: 'We pass the finance check',
     answers: ['finance-check'],
     sentence: 'We pass the finance check.',
     checks: [],
   },
   {
-    key: 'past-work',
+    id: 'past-work',
     title: 'We did this work for a school group',
     answers: ['past-work'],
     sentence: 'We did this work before: {past-project}.',
     checks: [],
   },
   {
-    key: 'team',
+    id: 'team',
     title: 'Our team of {team-size} supports you',
     answers: ['support-team'],
     sentence: 'Our team of {team-size} supports you.',
     checks: [],
   },
   {
-    key: 'start',
+    id: 'start',
     title: 'We start on {contract-start}',
     answers: ['contract-start'],
     sentence: 'We start on {contract-start}.',
     checks: [compare('contract-start', 'atLeast', 'team-free-from')],
   },
   {
-    key: 'insurance',
+    id: 'insurance',
     title: 'We have the cyber insurance',
     answers: ['insurance-limit'],
     sentence: 'Our cyber insurance covers {cyber-insurance}.',
     checks: [compare('cyber-insurance', 'atLeast', 'insurance-limit')],
   },
   {
-    key: 'deadline',
+    id: 'deadline',
     title: 'We send the bid on time',
     answers: ['last-day'],
     sentence: 'We send the bid before {last-day}.',
@@ -76,7 +76,7 @@ export const demoPromises: readonly DemoPromise[] = [
 
 export const demoDrafts: readonly DemoDraft[] = [
   {
-    promiseKey: 'price',
+    promiseId: 'price',
     meaning:
       'Price is worth less now. A lower price wins fewer marks than before, so we can keep ours.',
     answers: ['quality-and-price', 'sales-limit'],
@@ -84,14 +84,14 @@ export const demoDrafts: readonly DemoDraft[] = [
     checks: priceChecks,
   },
   {
-    promiseKey: 'functions',
+    promiseId: 'functions',
     meaning: 'This answer is worth more now, so it needs clear proof.',
     answers: ['software-functions'],
     sentence: 'Our software has all needed functions. The full list is attached: {function-list}.',
     checks: [],
   },
   {
-    promiseKey: 'finance',
+    promiseId: 'finance',
     meaning:
       'The buyer now gives five exact limits. They are only in the message, not in the notice.',
     answers: ['finance-check'],

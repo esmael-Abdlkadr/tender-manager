@@ -6,14 +6,8 @@ import { Database } from '../db/database.js';
 import type { VisitorId } from '../visitors/visitor-id.js';
 import { lockVisitor } from '../visitors/visitors.queries.js';
 import { decideApproval } from './approval.js';
-import {
-  deleteBid,
-  deleteDraft,
-  findBidIdOfPromise,
-  insertApprovals,
-  readBid,
-} from './bids.queries.js';
-import { insertDemoBid, playBuyerChange } from './demo-bid.js';
+import { deleteBid, deleteDraft, insertApprovals, readBid } from './bids.queries.js';
+import { insertDemoBid } from './demo-bid.js';
 import { toBid } from './saved-bid.js';
 
 export type ApproveResult =
@@ -40,22 +34,21 @@ export class BidsService {
         return false;
       }
       await deleteFacts(tx, visitorId);
-      const promiseIds = await insertDemoBid(tx, visitorId, bidId);
-      await playBuyerChange(tx, visitorId, bidId, promiseIds);
+      await insertDemoBid(tx, visitorId, bidId);
       return true;
     });
   }
 
   approve(
     visitorId: VisitorId,
-    promiseId: string,
+    bidId: string,
+    promiseKey: string,
     request: ApprovalRequest,
   ): Promise<ApproveResult> {
     return this.database.asVisitor(visitorId, async (tx) => {
       await lockVisitor(tx, visitorId);
-      const bidId = await findBidIdOfPromise(tx, visitorId, promiseId);
-      const saved = bidId && (await readBid(tx, visitorId, bidId));
-      const promise = saved && saved.promises.find(({ id }) => id === promiseId);
+      const saved = await readBid(tx, visitorId, bidId);
+      const promise = saved?.promises.find(({ key }) => key === promiseKey);
       if (!saved || !promise) {
         return { kind: 'notFound' };
       }
@@ -65,9 +58,9 @@ export class BidsService {
         return decision;
       }
       await insertApprovals(tx, visitorId, [
-        { ...decision.wording, promiseId, version: decision.version },
+        { ...decision.wording, promiseId: promise.id, version: decision.version },
       ]);
-      await deleteDraft(tx, visitorId, promiseId);
+      await deleteDraft(tx, visitorId, promise.id);
       return { kind: 'approved' };
     });
   }

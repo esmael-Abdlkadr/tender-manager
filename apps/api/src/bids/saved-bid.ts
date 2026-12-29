@@ -51,21 +51,21 @@ export function readSources({
 export function currentWording({
   approval,
   draft,
-  id,
+  key,
 }: SavedPromise): PromiseApproval | PromiseDraft {
   const wording = approval ?? draft;
   if (!wording) {
-    throw new Error(`The promise ${id} has no sentence`);
+    throw new Error(`The promise ${key} has no sentence`);
   }
   return wording;
 }
 
 function checkPromise(promise: SavedPromise, sources: Sources, now: Date): BidPromise {
-  const { id, title, approval, draft } = promise;
+  const { key, title, approval, draft } = promise;
   const wording = onlyWording(currentWording(promise));
 
   return {
-    id,
+    id: key,
     title,
     status: promiseStatus({ wording, isApproved: approval !== null }, sources, now),
     approvalVersion: approval?.version ?? 0,

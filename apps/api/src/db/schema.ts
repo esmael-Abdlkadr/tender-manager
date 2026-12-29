@@ -13,6 +13,7 @@ import {
   primaryKey,
   text,
   timestamp,
+  unique,
   uuid,
 } from 'drizzle-orm/pg-core';
 
@@ -144,10 +145,11 @@ export const bidPromise = pgTable(
     bidId: uuid()
       .notNull()
       .references(() => bid.id, { onDelete: 'cascade' }),
+    key: text().notNull(),
     position: integer().notNull(),
     title: text().notNull(),
   },
-  (table) => [index().on(table.bidId), visibleToOwner(table.visitorId)],
+  (table) => [unique().on(table.bidId, table.key), visibleToOwner(table.visitorId)],
 );
 
 export const approval = pgTable(

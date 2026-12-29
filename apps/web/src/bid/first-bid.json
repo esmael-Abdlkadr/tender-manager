@@ -1,0 +1,655 @@
+{
+  "id": "00000000-0000-4000-8000-000000000000",
+  "title": "Finance system",
+  "buyer": "The First Federation Trust",
+  "notice": {
+    "id": "118818-2026",
+    "url": "https://www.find-tender.service.gov.uk/Notice/118818-2026",
+    "publishedAt": "2026-12-15T15:59:05.000Z",
+    "closesAt": "2027-01-22T12:00:00.000Z"
+  },
+  "readiness": {
+    "isReady": false,
+    "openPromises": [
+      "price",
+      "functions",
+      "finance"
+    ],
+    "unansweredRules": []
+  },
+  "unexplainedChanges": [],
+  "rules": [
+    {
+      "id": "contract-start",
+      "title": "Contract start",
+      "version": 1,
+      "value": {
+        "kind": "instant",
+        "time": "2027-04-01T00:00:00+01:00"
+      },
+      "quotes": [
+        {
+          "sectionId": "contract-period",
+          "text": "2027-04-01T00:00:00+01:00"
+        }
+      ],
+      "before": null
+    },
+    {
+      "id": "finance-check",
+      "title": "Finance check",
+      "version": 2,
+      "value": {
+        "kind": "text",
+        "text": "Five limits"
+      },
+      "quotes": [
+        {
+          "sectionId": "message",
+          "text": "Tenderers must hold a credit score above 50."
+        },
+        {
+          "sectionId": "message",
+          "text": "Current ratio of 1.0 or greater."
+        },
+        {
+          "sectionId": "message",
+          "text": "Gearing ratio of 2.0 or lower."
+        },
+        {
+          "sectionId": "message",
+          "text": "Profitable, with no minimum profit percentage."
+        },
+        {
+          "sectionId": "message",
+          "text": "Positive overall net assets."
+        }
+      ],
+      "before": {
+        "kind": "text",
+        "text": "No limits"
+      }
+    },
+    {
+      "id": "insurance-limit",
+      "title": "Cyber insurance",
+      "version": 1,
+      "value": {
+        "kind": "money",
+        "pence": 100000000
+      },
+      "quotes": [
+        {
+          "sectionId": "selection-economic",
+          "text": "Cyber and Data Protection Insurance = £1m"
+        }
+      ],
+      "before": null
+    },
+    {
+      "id": "last-day",
+      "title": "Last day to send",
+      "version": 1,
+      "value": {
+        "kind": "instant",
+        "time": "2027-01-22T12:00:00Z"
+      },
+      "quotes": [
+        {
+          "sectionId": "last-day",
+          "text": "2027-01-22T12:00:00Z"
+        }
+      ],
+      "before": null
+    },
+    {
+      "id": "past-work",
+      "title": "Past work",
+      "version": 1,
+      "value": {
+        "kind": "text",
+        "text": "Up to three examples from schools"
+      },
+      "quotes": [
+        {
+          "sectionId": "selection-technical",
+          "text": "provide up to three relevant contract examples from the past three years from the education sector"
+        }
+      ],
+      "before": null
+    },
+    {
+      "id": "quality-and-price",
+      "title": "Quality and price",
+      "version": 2,
+      "value": {
+        "kind": "text",
+        "text": "60/40"
+      },
+      "quotes": [
+        {
+          "sectionId": "award-quality",
+          "text": "Quality 60%"
+        },
+        {
+          "sectionId": "award-price",
+          "text": "Price 40%"
+        },
+        {
+          "sectionId": "message",
+          "text": "The overall split is now 60% quality and 40% price."
+        }
+      ],
+      "before": {
+        "kind": "text",
+        "text": "55/45"
+      }
+    },
+    {
+      "id": "sales-limit",
+      "title": "Yearly sales",
+      "version": 1,
+      "value": {
+        "kind": "text",
+        "text": "At least 5 times our price"
+      },
+      "quotes": [
+        {
+          "sectionId": "selection-economic",
+          "text": "a minimum annual turnover of 5 x the Overall contract price submitted"
+        }
+      ],
+      "before": null
+    },
+    {
+      "id": "software-functions",
+      "title": "Software functions",
+      "version": 2,
+      "value": {
+        "kind": "text",
+        "text": "45%"
+      },
+      "quotes": [
+        {
+          "sectionId": "award-quality",
+          "text": "(Software Functionality) 45%"
+        }
+      ],
+      "before": {
+        "kind": "text",
+        "text": "40%"
+      }
+    },
+    {
+      "id": "support-team",
+      "title": "Support team",
+      "version": 1,
+      "value": {
+        "kind": "text",
+        "text": "3% of the marks"
+      },
+      "quotes": [
+        {
+          "sectionId": "award-quality",
+          "text": "Quality of People & Support Team 3.0%"
+        }
+      ],
+      "before": null
+    }
+  ],
+  "facts": [
+    {
+      "id": "credit-score",
+      "title": "Credit score",
+      "version": 1,
+      "value": {
+        "kind": "number",
+        "amount": 62
+      }
+    },
+    {
+      "id": "current-ratio",
+      "title": "Current ratio",
+      "version": 1,
+      "value": {
+        "kind": "number",
+        "amount": 1.6
+      }
+    },
+    {
+      "id": "cyber-insurance",
+      "title": "Our cyber insurance",
+      "version": 1,
+      "value": {
+        "kind": "money",
+        "pence": 100000000
+      }
+    },
+    {
+      "id": "function-list",
+      "title": "Product function list",
+      "version": 1,
+      "value": {
+        "kind": "text",
+        "text": "Version 3"
+      }
+    },
+    {
+      "id": "gearing-ratio",
+      "title": "Gearing ratio",
+      "version": 1,
+      "value": {
+        "kind": "number",
+        "amount": 0.8
+      }
+    },
+    {
+      "id": "lowest-price",
+      "title": "Our lowest price",
+      "version": 1,
+      "value": {
+        "kind": "money",
+        "pence": 21000000
+      }
+    },
+    {
+      "id": "net-assets",
+      "title": "Net assets",
+      "version": 1,
+      "value": {
+        "kind": "money",
+        "pence": 31000000
+      }
+    },
+    {
+      "id": "past-project",
+      "title": "Past project",
+      "version": 1,
+      "value": {
+        "kind": "text",
+        "text": "Finance system for a school group"
+      }
+    },
+    {
+      "id": "price",
+      "title": "Our price",
+      "version": 1,
+      "value": {
+        "kind": "money",
+        "pence": 23000000
+      }
+    },
+    {
+      "id": "profit",
+      "title": "Profit last year",
+      "version": 1,
+      "value": {
+        "kind": "money",
+        "pence": 8400000
+      }
+    },
+    {
+      "id": "team-free-from",
+      "title": "Team is free from",
+      "version": 1,
+      "value": {
+        "kind": "instant",
+        "time": "2027-03-01T00:00:00Z"
+      }
+    },
+    {
+      "id": "team-size",
+      "title": "Team size",
+      "version": 1,
+      "value": {
+        "kind": "number",
+        "amount": 6
+      }
+    },
+    {
+      "id": "yearly-sales",
+      "title": "Our yearly sales",
+      "version": 1,
+      "value": {
+        "kind": "money",
+        "pence": 120000000
+      }
+    }
+  ],
+  "promises": [
+    {
+      "id": "price",
+      "title": "Our price is {price}",
+      "status": {
+        "kind": "checkAgain",
+        "reasons": [
+          {
+            "kind": "sourceChanged",
+            "sourceId": "quality-and-price"
+          }
+        ]
+      },
+      "approvalVersion": 1,
+      "wording": {
+        "sentence": "Our price is {price}.",
+        "checks": [
+          {
+            "kind": "comparison",
+            "left": "yearly-sales",
+            "operator": "atLeast",
+            "right": "price",
+            "times": 5
+          },
+          {
+            "kind": "comparison",
+            "left": "price",
+            "operator": "atLeast",
+            "right": "lowest-price",
+            "times": 1
+          }
+        ],
+        "sourceVersions": {
+          "price": 1,
+          "sales-limit": 1,
+          "lowest-price": 1,
+          "yearly-sales": 1,
+          "quality-and-price": 1
+        }
+      },
+      "draft": {
+        "sentence": "Our price is {price}.",
+        "checks": [
+          {
+            "kind": "comparison",
+            "left": "yearly-sales",
+            "operator": "atLeast",
+            "right": "price",
+            "times": 5
+          },
+          {
+            "kind": "comparison",
+            "left": "price",
+            "operator": "atLeast",
+            "right": "lowest-price",
+            "times": 1
+          }
+        ],
+        "sourceVersions": {
+          "price": 1,
+          "sales-limit": 1,
+          "lowest-price": 1,
+          "yearly-sales": 1,
+          "quality-and-price": 2
+        },
+        "meaning": "Price is worth less now. A lower price wins fewer marks than before, so we can keep ours."
+      }
+    },
+    {
+      "id": "functions",
+      "title": "Our software has all needed functions",
+      "status": {
+        "kind": "checkAgain",
+        "reasons": [
+          {
+            "kind": "sourceChanged",
+            "sourceId": "software-functions"
+          }
+        ]
+      },
+      "approvalVersion": 1,
+      "wording": {
+        "sentence": "Our software has all needed functions.",
+        "checks": [],
+        "sourceVersions": {
+          "function-list": 1,
+          "software-functions": 1
+        }
+      },
+      "draft": {
+        "sentence": "Our software has all needed functions. The full list is attached: {function-list}.",
+        "checks": [],
+        "sourceVersions": {
+          "function-list": 1,
+          "software-functions": 2
+        },
+        "meaning": "This answer is worth more now, so it needs clear proof."
+      }
+    },
+    {
+      "id": "finance",
+      "title": "We pass the finance check",
+      "status": {
+        "kind": "checkAgain",
+        "reasons": [
+          {
+            "kind": "sourceChanged",
+            "sourceId": "finance-check"
+          }
+        ]
+      },
+      "approvalVersion": 1,
+      "wording": {
+        "sentence": "We pass the finance check.",
+        "checks": [],
+        "sourceVersions": {
+          "finance-check": 1
+        }
+      },
+      "draft": {
+        "sentence": "We pass all five finance limits. Our credit score is {credit-score}, our current ratio is {current-ratio} and our gearing ratio is {gearing-ratio}. We made a profit of {profit} and our net assets are {net-assets}.",
+        "checks": [
+          {
+            "kind": "comparison",
+            "left": "credit-score",
+            "operator": "above",
+            "right": {
+              "kind": "number",
+              "amount": 50
+            },
+            "times": 1
+          },
+          {
+            "kind": "comparison",
+            "left": "current-ratio",
+            "operator": "atLeast",
+            "right": {
+              "kind": "number",
+              "amount": 1
+            },
+            "times": 1
+          },
+          {
+            "kind": "comparison",
+            "left": "gearing-ratio",
+            "operator": "atMost",
+            "right": {
+              "kind": "number",
+              "amount": 2
+            },
+            "times": 1
+          },
+          {
+            "kind": "comparison",
+            "left": "profit",
+            "operator": "above",
+            "right": {
+              "kind": "money",
+              "pence": 0
+            },
+            "times": 1
+          },
+          {
+            "kind": "comparison",
+            "left": "net-assets",
+            "operator": "above",
+            "right": {
+              "kind": "money",
+              "pence": 0
+            },
+            "times": 1
+          }
+        ],
+        "sourceVersions": {
+          "profit": 1,
+          "net-assets": 1,
+          "credit-score": 1,
+          "current-ratio": 1,
+          "finance-check": 2,
+          "gearing-ratio": 1
+        },
+        "meaning": "The buyer now gives five exact limits. They are only in the message, not in the notice."
+      }
+    },
+    {
+      "id": "past-work",
+      "title": "We did this work for a school group",
+      "status": {
+        "kind": "safe",
+        "reasons": [
+          {
+            "kind": "sourceUnchanged",
+            "sourceId": "past-work"
+          },
+          {
+            "kind": "sourceUnchanged",
+            "sourceId": "past-project"
+          }
+        ]
+      },
+      "approvalVersion": 1,
+      "wording": {
+        "sentence": "We did this work before: {past-project}.",
+        "checks": [],
+        "sourceVersions": {
+          "past-work": 1,
+          "past-project": 1
+        }
+      },
+      "draft": null
+    },
+    {
+      "id": "team",
+      "title": "Our team of {team-size} supports you",
+      "status": {
+        "kind": "safe",
+        "reasons": [
+          {
+            "kind": "sourceUnchanged",
+            "sourceId": "team-size"
+          },
+          {
+            "kind": "sourceUnchanged",
+            "sourceId": "support-team"
+          }
+        ]
+      },
+      "approvalVersion": 1,
+      "wording": {
+        "sentence": "Our team of {team-size} supports you.",
+        "checks": [],
+        "sourceVersions": {
+          "team-size": 1,
+          "support-team": 1
+        }
+      },
+      "draft": null
+    },
+    {
+      "id": "start",
+      "title": "We start on {contract-start}",
+      "status": {
+        "kind": "safe",
+        "reasons": [
+          {
+            "kind": "sourceUnchanged",
+            "sourceId": "contract-start"
+          },
+          {
+            "kind": "sourceUnchanged",
+            "sourceId": "team-free-from"
+          }
+        ]
+      },
+      "approvalVersion": 1,
+      "wording": {
+        "sentence": "We start on {contract-start}.",
+        "checks": [
+          {
+            "kind": "comparison",
+            "left": "contract-start",
+            "operator": "atLeast",
+            "right": "team-free-from",
+            "times": 1
+          }
+        ],
+        "sourceVersions": {
+          "contract-start": 1,
+          "team-free-from": 1
+        }
+      },
+      "draft": null
+    },
+    {
+      "id": "insurance",
+      "title": "We have the cyber insurance",
+      "status": {
+        "kind": "safe",
+        "reasons": [
+          {
+            "kind": "sourceUnchanged",
+            "sourceId": "cyber-insurance"
+          },
+          {
+            "kind": "sourceUnchanged",
+            "sourceId": "insurance-limit"
+          }
+        ]
+      },
+      "approvalVersion": 1,
+      "wording": {
+        "sentence": "Our cyber insurance covers {cyber-insurance}.",
+        "checks": [
+          {
+            "kind": "comparison",
+            "left": "cyber-insurance",
+            "operator": "atLeast",
+            "right": "insurance-limit",
+            "times": 1
+          }
+        ],
+        "sourceVersions": {
+          "cyber-insurance": 1,
+          "insurance-limit": 1
+        }
+      },
+      "draft": null
+    },
+    {
+      "id": "deadline",
+      "title": "We send the bid on time",
+      "status": {
+        "kind": "safe",
+        "reasons": [
+          {
+            "kind": "sourceUnchanged",
+            "sourceId": "last-day"
+          }
+        ]
+      },
+      "approvalVersion": 1,
+      "wording": {
+        "sentence": "We send the bid before {last-day}.",
+        "checks": [
+          {
+            "kind": "deadline",
+            "deadline": "last-day"
+          }
+        ],
+        "sourceVersions": {
+          "last-day": 1
+        }
+      },
+      "draft": null
+    }
+  ]
+}

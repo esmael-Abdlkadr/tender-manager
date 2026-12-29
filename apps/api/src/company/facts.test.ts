@@ -1,4 +1,4 @@
-import type { BidPromise } from '@tender/contract';
+import type { Bid, BidPromise } from '@tender/contract';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { startTestApp, type TestApp } from '../testing/test-app.js';
 import { TestVisitor } from '../testing/test-visitor.js';
@@ -23,7 +23,7 @@ describe('PUT /api/facts/:id', () => {
 
   async function readPricePromise(): Promise<BidPromise | undefined> {
     const { promises } = await visitor.readBid();
-    return promises.find(({ title }) => title === 'Our price is {price}');
+    return promises.find(({ id }) => id === 'price');
   }
 
   it.each([
@@ -36,10 +36,13 @@ describe('PUT /api/facts/:id', () => {
   });
 
   it('touches no other promise', async () => {
-    await visitor.sendJson('PUT', 'facts/price', pounds(240_001));
+    const before = await visitor.readBid();
 
-    const { readiness } = await visitor.readBid();
-    expect(readiness.openPromises).toEqual([(await readPricePromise())?.id]);
+    await visitor.sendJson('PUT', 'facts/yearly-sales', pounds(1));
+
+    const after = await visitor.readBid();
+    const others = ({ promises }: Bid) => promises.filter(({ id }) => id !== 'price');
+    expect(others(after)).toEqual(others(before));
   });
 
   it('refuses a change to an old version', async () => {

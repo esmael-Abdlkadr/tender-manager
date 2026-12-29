@@ -21,8 +21,10 @@ CREATE TABLE "bid_promise" (
 	"id" uuid PRIMARY KEY NOT NULL,
 	"visitor_id" uuid NOT NULL,
 	"bid_id" uuid NOT NULL,
+	"key" text NOT NULL,
 	"position" integer NOT NULL,
-	"title" text NOT NULL
+	"title" text NOT NULL,
+	CONSTRAINT "bid_promise_bidId_key_unique" UNIQUE("bid_id","key")
 );
 --> statement-breakpoint
 ALTER TABLE "bid_promise" ENABLE ROW LEVEL SECURITY;--> statement-breakpoint
@@ -88,7 +90,6 @@ ALTER TABLE "rule_version" ADD CONSTRAINT "rule_version_tender_id_tender_id_fk" 
 ALTER TABLE "rule_version" ADD CONSTRAINT "rule_version_notice_id_notice_id_fk" FOREIGN KEY ("notice_id") REFERENCES "public"."notice"("id") ON DELETE no action ON UPDATE no action;--> statement-breakpoint
 CREATE INDEX "approval_visitor_id_index" ON "approval" USING btree ("visitor_id");--> statement-breakpoint
 CREATE INDEX "bid_visitor_id_index" ON "bid" USING btree ("visitor_id");--> statement-breakpoint
-CREATE INDEX "bid_promise_bid_id_index" ON "bid_promise" USING btree ("bid_id");--> statement-breakpoint
 CREATE INDEX "notice_tender_id_published_at_index" ON "notice" USING btree ("tender_id","published_at");--> statement-breakpoint
 CREATE POLICY "visible_to_owner" ON "approval" AS PERMISSIVE FOR ALL TO "tender_app" USING ("approval"."visitor_id" = nullif(current_setting('app.visitor_id', true), '')::uuid) WITH CHECK ("approval"."visitor_id" = nullif(current_setting('app.visitor_id', true), '')::uuid);--> statement-breakpoint
 CREATE POLICY "visible_to_owner" ON "bid" AS PERMISSIVE FOR ALL TO "tender_app" USING ("bid"."visitor_id" = nullif(current_setting('app.visitor_id', true), '')::uuid) WITH CHECK ("bid"."visitor_id" = nullif(current_setting('app.visitor_id', true), '')::uuid);--> statement-breakpoint

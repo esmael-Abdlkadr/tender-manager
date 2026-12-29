@@ -68,7 +68,7 @@ export const ruleSchema = factSchema.extend({
 });
 
 export const promiseSchema = z.object({
-  id: z.uuid(),
+  id: z.string(),
   title: z.string(),
   status: promiseStatusSchema,
   approvalVersion: z.int().nonnegative(),

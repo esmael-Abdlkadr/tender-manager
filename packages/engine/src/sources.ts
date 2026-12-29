@@ -15,7 +15,7 @@ export type Source = {
 export type Sources = ReadonlyMap<SourceId, Source>;
 
 export function money(pounds: number): Value {
-  return { kind: 'money', pence: pounds * 100 };
+  return { kind: 'money', pence: Math.round(pounds * 100) };
 }
 
 export function instant(time: string): Value {

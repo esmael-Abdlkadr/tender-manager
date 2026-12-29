@@ -12,6 +12,7 @@ export type PromiseDraft = Wording & { promiseId: string; meaning: string };
 
 export type SavedPromise = {
   id: string;
+  key: string;
   title: string;
   approval: PromiseApproval | null;
   draft: PromiseDraft | null;
@@ -43,18 +44,6 @@ export async function readBid(
   };
 }
 
-export async function findBidIdOfPromise(
-  tx: Transaction,
-  visitorId: VisitorId,
-  promiseId: string,
-): Promise<string | null> {
-  const [row] = await tx
-    .select({ bidId: bidPromise.bidId })
-    .from(bidPromise)
-    .where(and(eq(bidPromise.visitorId, visitorId), eq(bidPromise.id, promiseId)));
-  return row?.bidId ?? null;
-}
-
 export async function insertBid(
   tx: Transaction,
   visitorId: VisitorId,
@@ -62,18 +51,6 @@ export async function insertBid(
   noticeId: string,
 ): Promise<void> {
   await tx.insert(bid).values({ id: bidId, visitorId, noticeId });
-}
-
-export async function moveBidToNotice(
-  tx: Transaction,
-  visitorId: VisitorId,
-  bidId: string,
-  noticeId: string,
-): Promise<void> {
-  await tx
-    .update(bid)
-    .set({ noticeId })
-    .where(and(eq(bid.visitorId, visitorId), eq(bid.id, bidId)));
 }
 
 export async function deleteBid(
@@ -91,7 +68,7 @@ export async function insertPromises(
   tx: Transaction,
   visitorId: VisitorId,
   bidId: string,
-  promises: readonly { id: string; title: string }[],
+  promises: readonly { id: string; key: string; title: string }[],
 ): Promise<void> {
   await tx
     .insert(bidPromise)
@@ -144,6 +121,7 @@ async function listPromises(
 
   return rows.map((row) => ({
     id: row.bid_promise.id,
+    key: row.bid_promise.key,
     title: row.bid_promise.title,
     approval: row.latest_approval,
     draft: row.draft,
