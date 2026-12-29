@@ -1,9 +1,9 @@
 import { money, number, text } from '@tender/engine';
 import { describe, expect, it } from 'vitest';
-import type { BidSources } from './bid-sources';
-import { restorePlaces, toPlainText } from './sentence';
+import type { TitledSources } from './format-value.js';
+import { restorePlaces, toPlainText } from './plain-text.js';
 
-const sources: BidSources = new Map(
+const sources: TitledSources = new Map(
   [
     { id: 'price', title: 'Our price', value: money(230_000) },
     { id: 'credit-score', title: 'Credit score', value: number(62) },

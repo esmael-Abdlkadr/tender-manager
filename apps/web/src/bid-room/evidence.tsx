@@ -1,7 +1,7 @@
 import { type CheckResult, runCheck, type Wording } from '@tender/engine';
+import { formatRequirement, formatValue } from '@tender/text';
 import { Check, CircleAlert, CornerDownRight, type LucideIcon } from 'lucide-react';
 import type { BidSources } from '../bid/bid-sources';
-import { formatRequirement, formatValue } from '../bid/format-value';
 import styles from './evidence.module.css';
 
 const marks: Record<CheckResult, { Icon: LucideIcon; label: string }> = {

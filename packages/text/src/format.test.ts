@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { formatAgo, formatDate, formatFileSize } from './format';
+import { formatAgo, formatDate, formatFileSize } from './format.js';
 
 describe('formatFileSize', () => {
   it.each([

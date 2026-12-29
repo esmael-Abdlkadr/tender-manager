@@ -1,5 +1,5 @@
 import type { BidPromise } from '@tender/contract';
-import { formatDateTime } from '../text/format';
+import { formatDateTime } from '@tender/text';
 import styles from './promise-details.module.css';
 
 type SentenceWriterProps = { draft: NonNullable<BidPromise['draft']> };

@@ -1,6 +1,6 @@
 import type { BidPromise } from '@tender/contract';
+import { toPlainText } from '@tender/text';
 import type { BidSources } from '../bid/bid-sources';
-import { toPlainText } from '../bid/sentence';
 import { SentenceText } from '../bid/sentence-text';
 import { CopyButton } from '../ui/copy-button';
 import styles from './promise-details.module.css';

@@ -1,8 +1,8 @@
 import type { Fact } from '@tender/contract';
+import { formatValue } from '@tender/text';
 import { LockKeyhole, Pencil } from 'lucide-react';
 import { type SubmitEvent, useState } from 'react';
 import { Link } from 'react-router';
-import { formatValue } from '../bid/format-value';
 import { Button } from '../ui/button';
 import { inputKinds, readInputText, toInputText } from './fact-input';
 import styles from './fact-row.module.css';

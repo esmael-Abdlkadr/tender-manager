@@ -1,6 +1,6 @@
 import { splitSentence } from '@tender/engine';
+import { formatPlace } from '@tender/text';
 import type { BidSources } from './bid-sources';
-import { formatPlace } from './sentence';
 import styles from './sentence-text.module.css';
 
 type SentenceTextProps = { sentence: string; sources: BidSources };

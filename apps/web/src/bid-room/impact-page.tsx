@@ -1,6 +1,6 @@
+import { formatDay } from '@tender/text';
 import { ArrowLeftRight, ShieldAlert, ShieldCheck } from 'lucide-react';
 import { isSafe } from '../bid/buyer-change';
-import { formatDay } from '../text/format';
 import { ImpactMap } from './impact-map';
 import styles from './impact-page.module.css';
 import { PromiseList } from './promise-list';

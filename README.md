@@ -39,6 +39,7 @@ To check a live address: `BASE_URL=https://... TIMER_SECRET=... pnpm test:e2e`
 | `apps/api`          | The API: NestJS, Drizzle, PostgreSQL                                |
 | `packages/engine`   | The rules of the product: checks, promise status, comparing notices |
 | `packages/contract` | The data that the page and the API share                            |
+| `packages/text`     | Values, reasons and sentences as words, for the page and the API    |
 | `packages/demo`     | The demo bid: rules from a real tender, facts of a test company     |
 | `fixtures`          | Real notices, never edited, and saved AI answers                    |
 | `tests/e2e`         | Browser tests                                                       |

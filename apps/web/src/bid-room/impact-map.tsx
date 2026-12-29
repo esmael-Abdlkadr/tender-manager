@@ -1,10 +1,9 @@
 import type { Bid } from '@tender/contract';
+import { formatValue, toPlainText } from '@tender/text';
 import { ArrowRight, FileText } from 'lucide-react';
 import { Link } from 'react-router';
 import { readSources } from '../bid/bid-sources';
 import { type BuyerChange, usesSource } from '../bid/buyer-change';
-import { formatValue } from '../bid/format-value';
-import { toPlainText } from '../bid/sentence';
 import { StatusLabel } from '../ui/status-label';
 import { type Connection, drawConnections, mapWidth } from './connections';
 import styles from './impact-map.module.css';

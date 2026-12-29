@@ -1,6 +1,6 @@
 import type { Bid } from '@tender/contract';
+import { formatAgo, formatDay } from '@tender/text';
 import { useTakeNotice } from '../bid/use-bid';
-import { formatAgo, formatDay } from '../text/format';
 import { Button } from '../ui/button';
 import styles from './watch-note.module.css';
 

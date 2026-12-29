@@ -1,7 +1,7 @@
 import type { Bid } from '@tender/contract';
+import { formatCount, formatDateTime } from '@tender/text';
 import { Clock, Folder } from 'lucide-react';
 import { useBid } from '../bid/use-bid';
-import { formatCount, formatDateTime } from '../text/format';
 import styles from './bid-bar.module.css';
 
 export function BidBar() {

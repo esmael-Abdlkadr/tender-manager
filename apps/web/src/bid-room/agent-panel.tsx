@@ -1,10 +1,10 @@
 import type { Bid, BidPromise } from '@tender/contract';
+import { toPlainText } from '@tender/text';
 import { ArrowLeft, ArrowRight } from 'lucide-react';
 import { useEffect, useRef } from 'react';
 import { Link } from 'react-router';
 import { readSources } from '../bid/bid-sources';
 import { type BuyerChange, isSafe } from '../bid/buyer-change';
-import { toPlainText } from '../bid/sentence';
 import { isOpenJob, useJob } from '../bid/use-agent';
 import styles from './agent-panel.module.css';
 import agentPicture from './agent.webp';

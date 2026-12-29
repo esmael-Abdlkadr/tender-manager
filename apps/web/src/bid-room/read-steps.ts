@@ -1,6 +1,6 @@
 import type { Bid, Job } from '@tender/contract';
+import { formatCount } from '@tender/text';
 import type { BuyerChange } from '../bid/buyer-change';
-import { formatCount } from '../text/format';
 import type { AgentStep } from './agent-steps';
 
 export function readReviewSteps(

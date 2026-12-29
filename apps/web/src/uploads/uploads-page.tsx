@@ -1,6 +1,6 @@
 import { maxUploadBytes, maxUploadsPerVisitor } from '@tender/contract';
+import { formatFileSize } from '@tender/text';
 import { useBid } from '../bid/use-bid';
-import { formatFileSize } from '../text/format';
 import { Page } from '../ui/page';
 import { FileNews } from './file-news';
 import { UploadForm } from './upload-form';

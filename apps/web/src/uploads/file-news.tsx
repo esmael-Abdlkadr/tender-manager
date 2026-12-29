@@ -1,8 +1,8 @@
 import type { Bid } from '@tender/contract';
+import { formatDateTime } from '@tender/text';
 import { CircleAlert, CircleCheck } from 'lucide-react';
 import { type SubmitEvent, useState } from 'react';
 import { useCheckFile } from '../bid/use-bid';
-import { formatDateTime } from '../text/format';
 import { Button } from '../ui/button';
 import styles from './file-news.module.css';
 

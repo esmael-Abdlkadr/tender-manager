@@ -1,11 +1,10 @@
 import type { BidPromise, Job } from '@tender/contract';
 import { promiseStatus, withCurrentVersions } from '@tender/engine';
+import { formatReason, restorePlaces, toPlainText } from '@tender/text';
 import { Pencil } from 'lucide-react';
 import { useState } from 'react';
 import { Link } from 'react-router';
 import type { BidSources } from '../bid/bid-sources';
-import { formatReason } from '../bid/format-value';
-import { restorePlaces, toPlainText } from '../bid/sentence';
 import { SentenceText } from '../bid/sentence-text';
 import { failureMessages, isOpenJob, useAskAgent } from '../bid/use-agent';
 import { useApprove } from '../bid/use-bid';

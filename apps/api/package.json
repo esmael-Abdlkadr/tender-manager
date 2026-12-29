@@ -17,6 +17,7 @@
     "@tender/contract": "workspace:*",
     "@tender/demo": "workspace:*",
     "@tender/engine": "workspace:*",
+    "@tender/text": "workspace:*",
     "cookie-parser": "^1.4.7",
     "drizzle-orm": "^0.45.4",
     "helmet": "^9.0.0",

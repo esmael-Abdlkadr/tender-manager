@@ -1,6 +1,6 @@
+import { toPlainText } from '@tender/text';
 import { usesSource } from '../bid/buyer-change';
 import { readSources } from '../bid/bid-sources';
-import { toPlainText } from '../bid/sentence';
 import { useBid } from '../bid/use-bid';
 import { Page } from '../ui/page';
 import { FactRow } from './fact-row';

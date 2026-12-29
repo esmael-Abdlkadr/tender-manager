@@ -1,8 +1,8 @@
 import type { Bid, BidPromise } from '@tender/contract';
+import { toPlainText } from '@tender/text';
 import { ChevronRight } from 'lucide-react';
 import { Link } from 'react-router';
 import { readSources } from '../bid/bid-sources';
-import { toPlainText } from '../bid/sentence';
 import { StatusLabel } from '../ui/status-label';
 import { PromiseIcon } from './promise-icon';
 import styles from './promise-list.module.css';

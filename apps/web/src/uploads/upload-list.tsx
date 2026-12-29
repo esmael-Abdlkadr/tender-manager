@@ -1,5 +1,5 @@
 import type { Upload } from '@tender/contract';
-import { formatDate, formatFileSize } from '../text/format';
+import { formatDate, formatFileSize } from '@tender/text';
 import { Button } from '../ui/button';
 import styles from './upload-list.module.css';
 import { useRemoveUpload } from './use-uploads';

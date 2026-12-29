@@ -1,6 +1,8 @@
-import type { Check, Reason, Value } from '@tender/engine';
-import { formatDate, formatDateTime, formatMoney } from '../text/format';
-import type { BidSources } from './bid-sources';
+import type { Check, Reason, Source, SourceId, Value } from '@tender/engine';
+import { formatDate, formatDateTime, formatMoney } from './format.js';
+
+export type TitledSource = Source & { title: string };
+export type TitledSources = ReadonlyMap<SourceId, TitledSource>;
 
 const operatorWords = { above: 'above', atLeast: 'at least', atMost: 'at most' };
 
@@ -17,7 +19,7 @@ export function formatValue(value: Value): string {
   }
 }
 
-export function formatRequirement(check: Check, sources: BidSources): string {
+export function formatRequirement(check: Check, sources: TitledSources): string {
   if (check.kind === 'deadline') {
     return `not after ${formatSourceValue(check.deadline, sources)}`;
   }
@@ -26,7 +28,7 @@ export function formatRequirement(check: Check, sources: BidSources): string {
   return `${operatorWords[operator]} ${times === 1 ? '' : `${times} × `}${limit}`;
 }
 
-export function formatReason(reason: Reason, sources: BidSources): string {
+export function formatReason(reason: Reason, sources: TitledSources): string {
   switch (reason.kind) {
     case 'checkFailed':
       return `${formatCheckedTitle(reason.check, sources)} must be ${formatRequirement(reason.check, sources)}.`;
@@ -47,12 +49,12 @@ export function formatReason(reason: Reason, sources: BidSources): string {
   }
 }
 
-function formatSourceValue(sourceId: string, sources: BidSources): string {
+function formatSourceValue(sourceId: string, sources: TitledSources): string {
   const source = sources.get(sourceId);
   return source ? formatValue(source.value) : 'a value that we do not know';
 }
 
-function formatCheckedTitle(check: Check, sources: BidSources): string {
+function formatCheckedTitle(check: Check, sources: TitledSources): string {
   const sourceId = check.kind === 'deadline' ? check.deadline : check.left;
   return sources.get(sourceId)?.title ?? sourceId;
 }
