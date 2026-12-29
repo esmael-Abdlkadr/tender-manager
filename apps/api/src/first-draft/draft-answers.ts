@@ -105,6 +105,6 @@ function toUnprovenAnswersInput(saved: SavedBid, answers: readonly Answer[]): Un
   };
 }
 
-function splitText(words: string): string[] {
+export function splitText(words: string): string[] {
   return Array.from(sentenceCutter.segment(words), ({ segment }) => segment.trim()).filter(Boolean);
 }

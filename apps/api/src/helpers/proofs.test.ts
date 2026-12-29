@@ -188,6 +188,29 @@ describe('proofs from the team', () => {
     });
   });
 
+  it('takes out a sentence that nothing proves', async () => {
+    const [gap] = (await readDecision())?.bids[0]?.gaps ?? [];
+    model.willReply(
+      written({ needs: 'We know every map. {proof-needs} Our team has {team-size} people.' }),
+      answered({
+        claims: [
+          { questionId: 'needs', words: 'We know every map', proof: 'none' },
+          { questionId: 'needs', words: mapWords, proof: 'proof-needs' },
+          { questionId: 'needs', words: 'Our team has 6 people', proof: 'team-size' },
+        ],
+      }),
+    );
+    await visitor.sendJson('POST', 'proofs', [
+      { objectionId: gap?.objectionId, words: mapProject },
+    ]);
+
+    await expect
+      .poll(async () => (await visitor.readBid(bidId)).promises.find(({ id }) => id === 'needs'))
+      .toMatchObject({
+        draft: { sentence: '{proof-needs} Our team has {team-size} people.', unproven: [] },
+      });
+  });
+
   it('writes the answer at night when the AI was busy', async () => {
     const [gap] = (await readDecision())?.bids[0]?.gaps ?? [];
     model.willReply({ kind: 'unavailable' }, { kind: 'unavailable' });

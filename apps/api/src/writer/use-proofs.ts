@@ -41,7 +41,7 @@ Return one entry in "answers" for each question, with the id of the question in 
 ${sentenceRules}
 - The value of a new proof is a full sentence with its own period. Its place stands alone, one time, like this: "We keep our promises. {proof-example} We are happy to show you more." Never write "as {proof-example} shows".
 - Use a new proof only for its own question.
-- Do not say again what the proof says. If nothing else is needed, the place alone is a good answer.
+- Do not say again what the proof says, and do not start with a claim like "We did similar work before" or "We meet all requirements". If no other fact helps, the place alone is the best answer.
 - Keep a part of the old answer only if it fits the question.
 - meaning: tell the company in 1 short sentence why this answer is stronger now. Talk about "we" and "our", not "you". Do not write a place here.
 
