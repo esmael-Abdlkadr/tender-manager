@@ -62,6 +62,19 @@ test('the page works while the server is still waking up', async ({ page }) => {
   await expect(page.getByRole('status')).toHaveText('Server is ready');
 });
 
+test('the console stays clean', async ({ page }) => {
+  const errors: string[] = [];
+  page.on('console', (message) => {
+    if (message.type() === 'error') {
+      errors.push(message.text());
+    }
+  });
+
+  await openPage(page);
+
+  expect(errors).toEqual([]);
+});
+
 test('an unknown address shows our own page', async ({ page }) => {
   await page.goto('/no/such/page');
 
