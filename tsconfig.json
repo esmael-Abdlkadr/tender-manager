@@ -5,6 +5,9 @@
       "path": "packages/contract"
     },
     {
+      "path": "packages/demo"
+    },
+    {
       "path": "packages/engine"
     },
     {

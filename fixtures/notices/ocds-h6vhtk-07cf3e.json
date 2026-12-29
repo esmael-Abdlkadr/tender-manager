@@ -1,0 +1,1746 @@
+{
+    "uri": "https://www.find-tender.service.gov.uk/api/1.0/ocdsRecordPackages/ocds-h6vhtk-07cf3e",
+    "publisher": {
+        "name": "Cabinet Office",
+        "scheme": "GB-GOR",
+        "uid": "D2",
+        "uri": "https://www.gov.uk/government/organisations/cabinet-office"
+    },
+    "publishedDate": "2026-12-15T15:59:05Z",
+    "license": "http://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/",
+    "publicationPolicy": "https://www.gov.uk/government/publications/open-contracting",
+    "version": "1.1",
+    "extensions": [
+        "https://standard.open-contracting.org/profiles/eu/latest/en/extension.json",
+        "https://raw.githubusercontent.com/open-contracting-extensions/ocds_amendment_rationale_classifications_extension/master/extension.json",
+        "https://raw.githubusercontent.com/open-contracting-extensions/ocds_budget_breakdown_extension/master/extension.json",
+        "https://raw.githubusercontent.com/open-contracting-extensions/ocds_contract_completion_extension/master/extension.json",
+        "https://raw.githubusercontent.com/open-contracting-extensions/ocds_documentation_extension/master/extension.json",
+        "https://raw.githubusercontent.com/open-contracting-extensions/ocds_pagination_extension/master/extension.json",
+        "https://raw.githubusercontent.com/open-contracting-extensions/ocds_suitability_extension/master/extension.json",
+        "https://raw.githubusercontent.com/portaledcahn/ocds_Links_extension/main/extension.json",
+        "https://raw.githubusercontent.com/cabinetoffice/ocds_uk_extension/main/extension.json"
+    ],
+    "packages": [
+        "https://www.find-tender.service.gov.uk/api/1.0/ocdsRecordPackages/ocds-h6vhtk-07cf3e"
+    ],
+    "records": [
+        {
+            "ocid": "ocds-h6vhtk-07cf3e",
+            "releases": [
+                {
+                    "ocid": "ocds-h6vhtk-07cf3e",
+                    "buyerID": [],
+                    "id": "117000-2026",
+                    "tag": [
+                        "tender"
+                    ],
+                    "date": "2026-12-10T11:41:26Z",
+                    "initiationType": "tender",
+                    "parties": [
+                        {
+                            "name": "THE FIRST FEDERATION TRUST",
+                            "id": "GB-COH-07819870",
+                            "identifier": {
+                                "scheme": "GB-COH",
+                                "id": "07819870"
+                            },
+                            "additionalIdentifiers": [
+                                {
+                                    "scheme": "GB-PPON",
+                                    "id": "PVCJ-5187-QCLL"
+                                }
+                            ],
+                            "address": {
+                                "streetAddress": "Blackpool C Of E Primary School",
+                                "locality": "Newton Abbot",
+                                "postalCode": "TQ12 6JB",
+                                "country": "GB",
+                                "countryName": "United Kingdom",
+                                "region": "UKK43"
+                            },
+                            "contactPoint": {
+                                "email": "michael.platten@firstfederation.org.uk"
+                            },
+                            "roles": [
+                                "buyer"
+                            ],
+                            "details": {
+                                "classifications": [
+                                    {
+                                        "scheme": "UK_CA_TYPE",
+                                        "id": "publicAuthoritySubCentralGovernment",
+                                        "description": "Public authority - sub-central government"
+                                    }
+                                ]
+                            }
+                        }
+                    ],
+                    "buyer": {
+                        "id": "GB-COH-07819870",
+                        "name": "THE FIRST FEDERATION TRUST"
+                    },
+                    "tender": {
+                        "id": "FFT01.64",
+                        "legalBasis": {
+                            "id": "2023/54",
+                            "scheme": "UKPGA",
+                            "uri": "https://www.legislation.gov.uk/ukpga/2023/54/contents"
+                        },
+                        "title": "Provision of Financial Management System",
+                        "description": "This tender opportunity has been issued by First Federation Trust (the Trust). The proposed contract will be for the provision of Financial Management System to the Trust. The Trust comprises multiple academies operating under a unified governance structure and financial framework. To support effective financial oversight and ensure regulatory compliance, the Trust requires a fully integrated Financial Management System. The system must enable compliant financial management in accordance with the Academy Trust Handbook 2026 (ATH), all DfE (and any successor) reporting obligations, and the Trust's Finance Policy. It must also provide the visibility and controls necessary to support efficient Trust wide financial operations.\nThe contract term is from system go live.",
+                        "status": "active",
+                        "items": [
+                            {
+                                "id": "1",
+                                "additionalClassifications": [
+                                    {
+                                        "scheme": "CPV",
+                                        "id": "48440000",
+                                        "description": "Financial analysis and accounting software package"
+                                    }
+                                ],
+                                "deliveryAddresses": [
+                                    {
+                                        "region": "UKK",
+                                        "country": "GB",
+                                        "countryName": "United Kingdom"
+                                    }
+                                ],
+                                "relatedLot": "1"
+                            }
+                        ],
+                        "value": {
+                            "amountGross": 420000,
+                            "amount": 350000,
+                            "currency": "GBP"
+                        },
+                        "procurementMethod": "open",
+                        "procurementMethodDetails": "Open procedure",
+                        "mainProcurementCategory": "goods",
+                        "additionalProcurementCategories": [
+                            "services"
+                        ],
+                        "aboveThreshold": true,
+                        "coveredBy": [
+                            "GPA"
+                        ],
+                        "submissionMethodDetails": "https://uk.eu-supply.com/login.asp?B=PHPLAWLLP",
+                        "submissionTerms": {
+                            "electronicSubmissionPolicy": "allowed",
+                            "languages": [
+                                "en"
+                            ]
+                        },
+                        "tenderPeriod": {
+                            "endDate": "2027-01-22T12:00:00Z"
+                        },
+                        "enquiryPeriod": {
+                            "endDate": "2027-01-08T12:00:00Z"
+                        },
+                        "awardPeriod": {
+                            "endDate": "2027-03-18T23:59:59Z"
+                        },
+                        "lots": [
+                            {
+                                "id": "1",
+                                "status": "active",
+                                "value": {
+                                    "amountGross": 420000,
+                                    "amount": 350000,
+                                    "currency": "GBP"
+                                },
+                                "awardCriteria": {
+                                    "criteria": [
+                                        {
+                                            "type": "quality",
+                                            "name": "Quality",
+                                            "description": "(Software Functionality) 40%\nEach requirement marked Essential in column E of the Finance Spec tab in Document 4a is assessed on a pass/fail basis. \nNon-Essential functionality in Document 4a is scored from 0 to 5 using the applicable question weight of 1, 2, 3, 5 or 10. \n(Quality Questions) 15%\n Implementation & Transition Delivery 5.5%\n Quality of People & Support Team 3.0%\n Service Support Model, Responsiveness & Business as Usual 5.0%\nComplaint Resolution & Escalation 1.5%",
+                                            "numbers": [
+                                                {
+                                                    "number": 55,
+                                                    "weight": "percentageExact"
+                                                }
+                                            ]
+                                        },
+                                        {
+                                            "type": "price",
+                                            "name": "Price",
+                                            "description": "(Lowest Overall Price Position / Tenderer's Overall Price Position) x 45",
+                                            "numbers": [
+                                                {
+                                                    "number": 45,
+                                                    "weight": "percentageExact"
+                                                }
+                                            ]
+                                        }
+                                    ]
+                                },
+                                "selectionCriteria": {
+                                    "criteria": [
+                                        {
+                                            "type": "economic",
+                                            "description": "Financial Assessment\nProvide details on annual turnover, recent financial statements, and tax compliance.\nSubmit accounts for the last two years (must be audited accounts if you are required to have those accounts audited under Part 16 of the Companies Act 2006) or a letter of solvency if you are a new business.\nWhere further assurance is reasonably required, proportionate supporting evidence may also be requested, for example more recent management accounts, an accountant's confirmation or letter of solvency, relevant bank or financial references, or other verifiable financial information appropriate to the circumstances.\nTo constitute a pass, Tenderers must demonstrate their economic and financial standing in accordance with the following:\nDue diligence checks will be undertaken to determine a Tenderer's financial standing. This will incorporate credit checks, a minimum annual turnover of 5 x the Overall contract price submitted, including contract extensions and a financial appraisal. Please refer to Appendix B in Document 1 Instructions & Information within the Tender Pack for the financial assessment process.\nAny answers which lead the Contracting Authority, acting reasonably to conclude, considering the risk that the relevant answer suggests about the Tenderer's ability to properly perform the specification, then the Tenderer may be rejected.\nProvide details on annual turnover, recent financial statements, and tax compliance.\nSubmit accounts for the last two years (must be audited accounts if you are required to have those accounts audited under Part 16 of the Companies Act 2006) or a letter of solvency if you are a new business.\nWhere further assurance is reasonably required, proportionate supporting evidence may also be requested, for example more recent management accounts, an accountant's confirmation or letter of solvency, relevant bank or financial references, or other verifiable financial information appropriate to the circumstances.\nInsurance requirements \ncan commit to obtain, prior to the award of the contract, the levels of insurance cover indicated below\na. Employer's (Compulsory) Liability Insurance* = £5m\nb. Public Liability Insurance = £5m\nc. Professional Indemnity Insurance = £1m\nd. Product Liability Insurance = £1m\ne. Cyber and Data Protection Insurance = £1m"
+                                        },
+                                        {
+                                            "type": "technical",
+                                            "description": "Relevant experience and contract examples\nIn Document 3, provide up to three relevant contract examples from the past three years from the education sector. Show how the work demonstrates the technical ability needed for this Contract, including delivery of a financial management system in a comparable multi-site or multi-entity environment with consolidated reporting and financial controls.\nTo pass, the Tenderer must provide sufficiently detailed, verifiable evidence of the technical ability to perform the Contract. The Trust will assess the relevance of the evidence to its requirements, including its academy-sector reporting obligations.\nIf you cannot provide at least one relevant contract example, explain why in your Document 3 response and provide alternative evidence with your Tender. This may include verifiable examples of comparable project or grant-funded work or evidence of relevant delivery experience of key personnel. Explain how the evidence demonstrates the same technical ability and how the Trust can verify it.\nGDPR\nPass: the Tenderer provides the confirmation required by Question 17 of Document 3 and, taking account of the response and the Trust is satisfied that the Tenderer has, or will have in place by the award of the Contract, the human and technical resources needed to comply with the UK GDPR in performing the Contract and to protect the rights of data subjects. Fail: the Tenderer does not provide the required confirmation, or the Trust is not satisfied, on the same basis, that the Tenderer meets this requirement."
+                                        }
+                                    ]
+                                },
+                                "suitability": {
+                                    "sme": true
+                                },
+                                "contractPeriod": {
+                                    "startDate": "2027-04-01T00:00:00+01:00",
+                                    "endDate": "2031-09-01T23:59:59+01:00",
+                                    "maxExtentDate": "2032-09-01T23:59:59+01:00"
+                                },
+                                "hasRenewal": true,
+                                "renewal": {
+                                    "description": "The possible extension of two (2) further years, in 12-month intervals (4 +1+1). The contract term is from system go live."
+                                },
+                                "hasOptions": true,
+                                "options": {
+                                    "description": "To enable further schools to be added to the contract as they join the Trust.\nTo enable additional modules or services in relation to the software.\nThe contract value has been calculated to enable future growth of schools joining and to allow for CPI inflationary increases and potentially any additional modules, it is not the current budget available."
+                                },
+                                "description": null
+                            }
+                        ],
+                        "documents": [
+                            {
+                                "id": "conflictOfInterest",
+                                "documentType": "conflictOfInterest",
+                                "description": "Not published"
+                            },
+                            {
+                                "id": "117000-2026",
+                                "documentType": "tenderNotice",
+                                "noticeType": "UK4",
+                                "description": "Tender notice on Find a Tender",
+                                "url": "https://www.find-tender.service.gov.uk/Notice/117000-2026",
+                                "datePublished": "2026-12-10T11:41:26Z",
+                                "format": "text/html"
+                            }
+                        ],
+                        "hasRecurrence": true,
+                        "recurrence": {
+                            "dates": [
+                                {
+                                    "startDate": "2033-09-01T23:59:59+01:00"
+                                }
+                            ]
+                        },
+                        "contractTerms": {
+                            "financialTerms": "The Trust requires the following payment profile:\na. Implementation Costs\ni. 25% invoiced upon Contract Signature\nii. 25% invoiced upon completion of the build\niii. 25% following completion of testing\niv. 25% following go live plus 1 month\nb. All Inclusive Cost\nv. Quarterly invoicing, 1st Invoice 2 months in Arrears following Go Live.\nWhere it has been identified, and agreed, that adjustments are required (in respect of service credits, additional works, errors or omissions), these will be taken account of within the next invoice."
+                        },
+                        "riskDetails": "Financial risks: Higher-than-expected costs, hidden charges, poor value for money.\nContract risks: Long, inflexible contracts, high exit fees, supplier lock‑in.\nData & cyber risks: GDPR breaches, weak security, system outages.\nOperational risks: System downtime, poor usability, inadequate support and training.\nCompliance risks: Failure to meet DfE/LA requirements, weak audit trails.\nImplementation risks: Poor data migration, ineffective change management.\nFraud & control risks: Weak approval controls, segregation of duties, payment errors.\nStrategic risks: Supplier failure, system becoming outdated or unsupported.\nOverall impact: Financial loss, non‑compliance, operational disruption, and reputational damage."
+                    },
+                    "language": "en",
+                    "extensions": [
+                        "https://standard.open-contracting.org/profiles/eu/latest/en/extension.json",
+                        "https://raw.githubusercontent.com/open-contracting-extensions/ocds_amendment_rationale_classifications_extension/master/extension.json",
+                        "https://raw.githubusercontent.com/open-contracting-extensions/ocds_budget_breakdown_extension/master/extension.json",
+                        "https://raw.githubusercontent.com/open-contracting-extensions/ocds_contract_completion_extension/master/extension.json",
+                        "https://raw.githubusercontent.com/open-contracting-extensions/ocds_documentation_extension/master/extension.json",
+                        "https://raw.githubusercontent.com/open-contracting-extensions/ocds_pagination_extension/master/extension.json",
+                        "https://raw.githubusercontent.com/open-contracting-extensions/ocds_performance_failures_extension/master/extension.json",
+                        "https://raw.githubusercontent.com/open-contracting-extensions/ocds_suitability_extension/master/extension.json",
+                        "https://raw.githubusercontent.com/portaledcahn/ocds_Links_extension/main/extension.json",
+                        "https://raw.githubusercontent.com/cabinetoffice/ocds_uk_extension/main/extension.json"
+                    ]
+                },
+                {
+                    "buyerID": [],
+                    "id": "118818-2026",
+                    "tag": [
+                        "tenderUpdate"
+                    ],
+                    "date": "2026-12-15T15:59:05Z",
+                    "initiationType": "tender",
+                    "ocid": "ocds-h6vhtk-07cf3e",
+                    "parties": [
+                        {
+                            "name": "THE FIRST FEDERATION TRUST",
+                            "id": "GB-COH-07819870",
+                            "identifier": {
+                                "scheme": "GB-COH",
+                                "id": "07819870"
+                            },
+                            "additionalIdentifiers": [
+                                {
+                                    "scheme": "GB-PPON",
+                                    "id": "PVCJ-5187-QCLL"
+                                }
+                            ],
+                            "address": {
+                                "streetAddress": "Blackpool C Of E Primary School",
+                                "locality": "Newton Abbot",
+                                "postalCode": "TQ12 6JB",
+                                "country": "GB",
+                                "countryName": "United Kingdom",
+                                "region": "UKK43"
+                            },
+                            "contactPoint": {
+                                "email": "michael.platten@firstfederation.org.uk"
+                            },
+                            "roles": [
+                                "buyer"
+                            ],
+                            "details": {
+                                "classifications": [
+                                    {
+                                        "scheme": "UK_CA_TYPE",
+                                        "id": "publicAuthoritySubCentralGovernment",
+                                        "description": "Public authority - sub-central government"
+                                    }
+                                ]
+                            }
+                        }
+                    ],
+                    "buyer": {
+                        "id": "GB-COH-07819870",
+                        "name": "THE FIRST FEDERATION TRUST"
+                    },
+                    "tender": {
+                        "id": "FFT01.64",
+                        "legalBasis": {
+                            "id": "2023/54",
+                            "scheme": "UKPGA",
+                            "uri": "https://www.legislation.gov.uk/ukpga/2023/54/contents"
+                        },
+                        "title": "Provision of Financial Management System",
+                        "description": "This tender opportunity has been issued by First Federation Trust (the Trust). The proposed contract will be for the provision of Financial Management System to the Trust. The Trust comprises multiple academies operating under a unified governance structure and financial framework. To support effective financial oversight and ensure regulatory compliance, the Trust requires a fully integrated Financial Management System. The system must enable compliant financial management in accordance with the Academy Trust Handbook 2026 (ATH), all DfE (and any successor) reporting obligations, and the Trust's Finance Policy. It must also provide the visibility and controls necessary to support efficient Trust wide financial operations.\nThe contract term is from system go live.",
+                        "status": "active",
+                        "items": [
+                            {
+                                "id": "1",
+                                "additionalClassifications": [
+                                    {
+                                        "scheme": "CPV",
+                                        "id": "48440000",
+                                        "description": "Financial analysis and accounting software package"
+                                    }
+                                ],
+                                "deliveryAddresses": [
+                                    {
+                                        "region": "UKK",
+                                        "country": "GB",
+                                        "countryName": "United Kingdom"
+                                    }
+                                ],
+                                "relatedLot": "1"
+                            }
+                        ],
+                        "value": {
+                            "amountGross": 420000,
+                            "amount": 350000,
+                            "currency": "GBP"
+                        },
+                        "procurementMethod": "open",
+                        "procurementMethodDetails": "Open procedure",
+                        "mainProcurementCategory": "goods",
+                        "additionalProcurementCategories": [
+                            "services"
+                        ],
+                        "aboveThreshold": true,
+                        "coveredBy": [
+                            "GPA"
+                        ],
+                        "submissionMethodDetails": "https://uk.eu-supply.com/login.asp?B=PHPLAWLLP",
+                        "submissionTerms": {
+                            "electronicSubmissionPolicy": "allowed",
+                            "languages": [
+                                "en"
+                            ]
+                        },
+                        "tenderPeriod": {
+                            "endDate": "2027-01-22T12:00:00Z"
+                        },
+                        "enquiryPeriod": {
+                            "endDate": "2027-01-08T12:00:00Z"
+                        },
+                        "awardPeriod": {
+                            "endDate": "2027-03-18T23:59:59Z"
+                        },
+                        "lots": [
+                            {
+                                "id": "1",
+                                "status": "active",
+                                "value": {
+                                    "amountGross": 420000,
+                                    "amount": 350000,
+                                    "currency": "GBP"
+                                },
+                                "awardCriteria": {
+                                    "criteria": [
+                                        {
+                                            "type": "quality",
+                                            "name": "Quality",
+                                            "description": "(Software Functionality) 45%\nEach requirement marked Essential in column E of the Finance Spec tab in Document 4a is assessed on a pass/fail basis.\nNon-Essential functionality in Document 4a is scored from 0 to 5 using the applicable question weight of 1, 2, 3, 5 or 10.\n(Quality Questions) 15%\nImplementation & Transition Delivery 5.5%\nQuality of People & Support Team 3.0%\nService Support Model, Responsiveness & Business as Usual 5.0%\nComplaint Resolution & Escalation 1.5%",
+                                            "numbers": [
+                                                {
+                                                    "number": 60,
+                                                    "weight": "percentageExact"
+                                                }
+                                            ]
+                                        },
+                                        {
+                                            "type": "price",
+                                            "name": "Price",
+                                            "description": "(Lowest Overall Price Position / Tenderer's Overall Price Position) x 40",
+                                            "numbers": [
+                                                {
+                                                    "number": 40,
+                                                    "weight": "percentageExact"
+                                                }
+                                            ]
+                                        }
+                                    ]
+                                },
+                                "selectionCriteria": {
+                                    "criteria": [
+                                        {
+                                            "type": "economic",
+                                            "description": "Financial Assessment\nProvide details on annual turnover, recent financial statements, and tax compliance.\nSubmit accounts for the last two years (must be audited accounts if you are required to have those accounts audited under Part 16 of the Companies Act 2006) or a letter of solvency if you are a new business.\nWhere further assurance is reasonably required, proportionate supporting evidence may also be requested, for example more recent management accounts, an accountant's confirmation or letter of solvency, relevant bank or financial references, or other verifiable financial information appropriate to the circumstances.\nTo constitute a pass, Tenderers must demonstrate their economic and financial standing in accordance with the following:\nDue diligence checks will be undertaken to determine a Tenderer's financial standing. This will incorporate credit checks, a minimum annual turnover of 5 x the Overall contract price submitted, including contract extensions and a financial appraisal. Please refer to Appendix B in Document 1 Instructions & Information within the Tender Pack for the financial assessment process.\nAny answers which lead the Contracting Authority, acting reasonably to conclude, considering the risk that the relevant answer suggests about the Tenderer's ability to properly perform the specification, then the Tenderer may be rejected.\nProvide details on annual turnover, recent financial statements, and tax compliance.\nSubmit accounts for the last two years (must be audited accounts if you are required to have those accounts audited under Part 16 of the Companies Act 2006) or a letter of solvency if you are a new business.\nWhere further assurance is reasonably required, proportionate supporting evidence may also be requested, for example more recent management accounts, an accountant's confirmation or letter of solvency, relevant bank or financial references, or other verifiable financial information appropriate to the circumstances.\nInsurance requirements\ncan commit to obtain, prior to the award of the contract, the levels of insurance cover indicated below\na. Employer's (Compulsory) Liability Insurance* = £5m\nb. Public Liability Insurance = £5m\nc. Professional Indemnity Insurance = £1m\nd. Product Liability Insurance = £1m\ne. Cyber and Data Protection Insurance = £1m"
+                                        },
+                                        {
+                                            "type": "technical",
+                                            "description": "Relevant experience and contract examples\nIn Document 3, provide up to three relevant contract examples from the past three years from the education sector. Show how the work demonstrates the technical ability needed for this Contract, including delivery of a financial management system in a comparable multi-site or multi-entity environment with consolidated reporting and financial controls.\nTo pass, the Tenderer must provide sufficiently detailed, verifiable evidence of the technical ability to perform the Contract. The Trust will assess the relevance of the evidence to its requirements, including its academy-sector reporting obligations.\nIf you cannot provide at least one relevant contract example, explain why in your Document 3 response and provide alternative evidence with your Tender. This may include verifiable examples of comparable project or grant-funded work or evidence of relevant delivery experience of key personnel. Explain how the evidence demonstrates the same technical ability and how the Trust can verify it.\nGDPR\nPass: the Tenderer provides the confirmation required by Question 17 of Document 3 and, taking account of the response and the Trust is satisfied that the Tenderer has, or will have in place by the award of the Contract, the human and technical resources needed to comply with the UK GDPR in performing the Contract and to protect the rights of data subjects. Fail: the Tenderer does not provide the required confirmation, or the Trust is not satisfied, on the same basis, that the Tenderer meets this requirement."
+                                        }
+                                    ]
+                                },
+                                "suitability": {
+                                    "sme": true
+                                },
+                                "contractPeriod": {
+                                    "startDate": "2027-04-01T00:00:00+01:00",
+                                    "endDate": "2031-09-01T23:59:59+01:00",
+                                    "maxExtentDate": "2032-09-01T23:59:59+01:00"
+                                },
+                                "hasRenewal": true,
+                                "renewal": {
+                                    "description": "The possible extension of two (2) further years, in 12-month intervals (4 +1+1). The contract term is from system go live."
+                                },
+                                "hasOptions": true,
+                                "options": {
+                                    "description": "To enable further schools to be added to the contract as they join the Trust.\nTo enable additional modules or services in relation to the software.\nThe contract value has been calculated to enable future growth of schools joining and to allow for CPI inflationary increases and potentially any additional modules, it is not the current budget available."
+                                },
+                                "description": null
+                            }
+                        ],
+                        "documents": [
+                            {
+                                "id": "conflictOfInterest",
+                                "documentType": "conflictOfInterest",
+                                "description": "Not published"
+                            },
+                            {
+                                "id": "118818-2026",
+                                "documentType": "tenderNotice",
+                                "noticeType": "UK4",
+                                "description": "Tender notice on Find a Tender",
+                                "url": "https://www.find-tender.service.gov.uk/Notice/118818-2026",
+                                "datePublished": "2026-12-15T15:59:05Z",
+                                "format": "text/html"
+                            }
+                        ],
+                        "hasRecurrence": true,
+                        "recurrence": {
+                            "dates": [
+                                {
+                                    "startDate": "2033-09-01T23:59:59+01:00"
+                                }
+                            ]
+                        },
+                        "contractTerms": {
+                            "financialTerms": "The Trust requires the following payment profile:\na. Implementation Costs\ni. 25% invoiced upon Contract Signature\nii. 25% invoiced upon completion of the build\niii. 25% following completion of testing\niv. 25% following go live plus 1 month\nb. All Inclusive Cost\nv. Quarterly invoicing, 1st Invoice 2 months in Arrears following Go Live.\nWhere it has been identified, and agreed, that adjustments are required (in respect of service credits, additional works, errors or omissions), these will be taken account of within the next invoice."
+                        },
+                        "riskDetails": "Financial risks: Higher-than-expected costs, hidden charges, poor value for money.\nContract risks: Long, inflexible contracts, high exit fees, supplier lock‑in.\nData & cyber risks: GDPR breaches, weak security, system outages.\nOperational risks: System downtime, poor usability, inadequate support and training.\nCompliance risks: Failure to meet DfE/LA requirements, weak audit trails.\nImplementation risks: Poor data migration, ineffective change management.\nFraud & control risks: Weak approval controls, segregation of duties, payment errors.\nStrategic risks: Supplier failure, system becoming outdated or unsupported.\nOverall impact: Financial loss, non‑compliance, operational disruption, and reputational damage.",
+                        "amendments": [
+                            {
+                                "description": "The Trust has reviewed the Procurement documents and is issuing the following clarification. An updated version of Document 1 (Instructions and Information) is published alongside this notice, with the changes highlighted in yellow. Please use the updated version and disregard the previous version\n1. Change to evaluation weightings\nThe Trust has revised the balance between the quality and price assessments. The overall split is now 60% quality and 40% price.\nAssessment\t                      \nPrevious weighting\t55% quality 45% price\nRevised weighting         60% quality 40% price\nStage 3 - Quality Assessment (total)\t60%\n- Software Functionality\t(previous) 40%\t(revised) 45%\n- Quality Questions\t        (previous) 15%\t(revised) 15% (unchanged)\nStage 4 - Price Assessment\t(previous) 45%\t(revised) 40%\nThe Stage 4 price scoring formula in Document 1 now applies the revised 40% weighting: (Lowest Overall Price Position / Tenderer's Overall Price Position) x 40. \nThe scoring methodology and descriptors are otherwise unchanged.\n2. Further information on the financial and economic standing assessment (Appendix B)\nThe Trust has clarified how the financial assessment works and how it moves through its stages:\nStage 1a - Minimum annual turnover: This is unchanged. It is a Pass/Fail requirement of 5 x the overall contract price submitted, including extensions. It must be met before the assessment moves to Stage 1b.\nStage 1b - Credit check and standard accounting ratios: The credit reference agency is Creditsafe. Tenderers must hold a credit score above 50. Tenderers must also meet the minimum standards for the accounting ratios, calculated from their last reported set of financial accounts:\nCurrent ratio of 1.0 or greater.\nGearing ratio of 2.0 or lower.\nProfitable, with no minimum profit percentage.\nPositive overall net assets.\nStage 2 - Assessment of financial statements: If a Tenderer does not meet the Stage 1b credit check and/or accounting ratio requirements, the financial assessment continues to Stage 2. A financial expert will examine the Tenderer's accounts against the items listed in Appendix B.\nStage 3 - Alternative assessment: If a Tenderer does not meet the Stage 2 requirement, the assessment continues to Stage 3. There the Trust may consider alternative forms of security, such as a parent company guarantee or a performance bond. Any guarantor will itself be subject to the financial assessment.\nTenderers should review the updated Document 1 and take these changes into account when preparing their tenders. All other Procurement documents and the Procurement Timetable are unchanged.",
+                                "id": "118818-2026"
+                            }
+                        ]
+                    },
+                    "language": "en",
+                    "extensions": [
+                        "https://standard.open-contracting.org/profiles/eu/latest/en/extension.json",
+                        "https://raw.githubusercontent.com/open-contracting-extensions/ocds_amendment_rationale_classifications_extension/master/extension.json",
+                        "https://raw.githubusercontent.com/open-contracting-extensions/ocds_budget_breakdown_extension/master/extension.json",
+                        "https://raw.githubusercontent.com/open-contracting-extensions/ocds_contract_completion_extension/master/extension.json",
+                        "https://raw.githubusercontent.com/open-contracting-extensions/ocds_documentation_extension/master/extension.json",
+                        "https://raw.githubusercontent.com/open-contracting-extensions/ocds_pagination_extension/master/extension.json",
+                        "https://raw.githubusercontent.com/open-contracting-extensions/ocds_performance_failures_extension/master/extension.json",
+                        "https://raw.githubusercontent.com/open-contracting-extensions/ocds_suitability_extension/master/extension.json",
+                        "https://raw.githubusercontent.com/portaledcahn/ocds_Links_extension/main/extension.json",
+                        "https://raw.githubusercontent.com/cabinetoffice/ocds_uk_extension/main/extension.json"
+                    ]
+                }
+            ],
+            "compiledRelease": {
+                "tag": [
+                    "compiled"
+                ],
+                "id": "ocds-h6vhtk-07cf3e-2026-12-15T15:59:05Z",
+                "date": "2026-12-15T15:59:05Z",
+                "ocid": "ocds-h6vhtk-07cf3e",
+                "initiationType": "tender",
+                "parties": [
+                    {
+                        "id": "GB-COH-07819870",
+                        "name": "THE FIRST FEDERATION TRUST",
+                        "identifier": {
+                            "scheme": "GB-COH",
+                            "id": "07819870"
+                        },
+                        "additionalIdentifiers": [
+                            {
+                                "scheme": "GB-PPON",
+                                "id": "PVCJ-5187-QCLL"
+                            }
+                        ],
+                        "address": {
+                            "streetAddress": "Blackpool C Of E Primary School",
+                            "locality": "Newton Abbot",
+                            "postalCode": "TQ12 6JB",
+                            "country": "GB",
+                            "countryName": "United Kingdom",
+                            "region": "UKK43"
+                        },
+                        "contactPoint": {
+                            "email": "michael.platten@firstfederation.org.uk"
+                        },
+                        "roles": [
+                            "buyer"
+                        ],
+                        "details": {
+                            "classifications": [
+                                {
+                                    "scheme": "UK_CA_TYPE",
+                                    "id": "publicAuthoritySubCentralGovernment",
+                                    "description": "Public authority - sub-central government"
+                                }
+                            ]
+                        }
+                    }
+                ],
+                "buyer": {
+                    "id": "GB-COH-07819870",
+                    "name": "THE FIRST FEDERATION TRUST"
+                },
+                "tender": {
+                    "id": "FFT01.64",
+                    "legalBasis": {
+                        "id": "2023/54",
+                        "scheme": "UKPGA",
+                        "uri": "https://www.legislation.gov.uk/ukpga/2023/54/contents"
+                    },
+                    "title": "Provision of Financial Management System",
+                    "description": "This tender opportunity has been issued by First Federation Trust (the Trust). The proposed contract will be for the provision of Financial Management System to the Trust. The Trust comprises multiple academies operating under a unified governance structure and financial framework. To support effective financial oversight and ensure regulatory compliance, the Trust requires a fully integrated Financial Management System. The system must enable compliant financial management in accordance with the Academy Trust Handbook 2026 (ATH), all DfE (and any successor) reporting obligations, and the Trust's Finance Policy. It must also provide the visibility and controls necessary to support efficient Trust wide financial operations.\nThe contract term is from system go live.",
+                    "status": "active",
+                    "items": [
+                        {
+                            "id": "1",
+                            "additionalClassifications": [
+                                {
+                                    "scheme": "CPV",
+                                    "id": "48440000",
+                                    "description": "Financial analysis and accounting software package"
+                                }
+                            ],
+                            "deliveryAddresses": [
+                                {
+                                    "region": "UKK",
+                                    "country": "GB",
+                                    "countryName": "United Kingdom"
+                                },
+                                {
+                                    "region": "UKK",
+                                    "country": "GB",
+                                    "countryName": "United Kingdom"
+                                }
+                            ],
+                            "relatedLot": "1"
+                        }
+                    ],
+                    "value": {
+                        "amountGross": 420000,
+                        "amount": 350000,
+                        "currency": "GBP"
+                    },
+                    "procurementMethod": "open",
+                    "procurementMethodDetails": "Open procedure",
+                    "mainProcurementCategory": "goods",
+                    "additionalProcurementCategories": [
+                        "services"
+                    ],
+                    "aboveThreshold": true,
+                    "coveredBy": [
+                        "GPA"
+                    ],
+                    "submissionMethodDetails": "https://uk.eu-supply.com/login.asp?B=PHPLAWLLP",
+                    "submissionTerms": {
+                        "electronicSubmissionPolicy": "allowed",
+                        "languages": [
+                            "en"
+                        ]
+                    },
+                    "tenderPeriod": {
+                        "endDate": "2027-01-22T12:00:00Z"
+                    },
+                    "enquiryPeriod": {
+                        "endDate": "2027-01-08T12:00:00Z"
+                    },
+                    "awardPeriod": {
+                        "endDate": "2027-03-18T23:59:59Z"
+                    },
+                    "lots": [
+                        {
+                            "id": "1",
+                            "status": "active",
+                            "value": {
+                                "amountGross": 420000,
+                                "amount": 350000,
+                                "currency": "GBP"
+                            },
+                            "awardCriteria": {
+                                "criteria": [
+                                    {
+                                        "type": "quality",
+                                        "name": "Quality",
+                                        "description": "(Software Functionality) 45%\nEach requirement marked Essential in column E of the Finance Spec tab in Document 4a is assessed on a pass/fail basis.\nNon-Essential functionality in Document 4a is scored from 0 to 5 using the applicable question weight of 1, 2, 3, 5 or 10.\n(Quality Questions) 15%\nImplementation & Transition Delivery 5.5%\nQuality of People & Support Team 3.0%\nService Support Model, Responsiveness & Business as Usual 5.0%\nComplaint Resolution & Escalation 1.5%",
+                                        "numbers": [
+                                            {
+                                                "number": 60,
+                                                "weight": "percentageExact"
+                                            }
+                                        ]
+                                    },
+                                    {
+                                        "type": "price",
+                                        "name": "Price",
+                                        "description": "(Lowest Overall Price Position / Tenderer's Overall Price Position) x 40",
+                                        "numbers": [
+                                            {
+                                                "number": 40,
+                                                "weight": "percentageExact"
+                                            }
+                                        ]
+                                    }
+                                ]
+                            },
+                            "selectionCriteria": {
+                                "criteria": [
+                                    {
+                                        "type": "economic",
+                                        "description": "Financial Assessment\nProvide details on annual turnover, recent financial statements, and tax compliance.\nSubmit accounts for the last two years (must be audited accounts if you are required to have those accounts audited under Part 16 of the Companies Act 2006) or a letter of solvency if you are a new business.\nWhere further assurance is reasonably required, proportionate supporting evidence may also be requested, for example more recent management accounts, an accountant's confirmation or letter of solvency, relevant bank or financial references, or other verifiable financial information appropriate to the circumstances.\nTo constitute a pass, Tenderers must demonstrate their economic and financial standing in accordance with the following:\nDue diligence checks will be undertaken to determine a Tenderer's financial standing. This will incorporate credit checks, a minimum annual turnover of 5 x the Overall contract price submitted, including contract extensions and a financial appraisal. Please refer to Appendix B in Document 1 Instructions & Information within the Tender Pack for the financial assessment process.\nAny answers which lead the Contracting Authority, acting reasonably to conclude, considering the risk that the relevant answer suggests about the Tenderer's ability to properly perform the specification, then the Tenderer may be rejected.\nProvide details on annual turnover, recent financial statements, and tax compliance.\nSubmit accounts for the last two years (must be audited accounts if you are required to have those accounts audited under Part 16 of the Companies Act 2006) or a letter of solvency if you are a new business.\nWhere further assurance is reasonably required, proportionate supporting evidence may also be requested, for example more recent management accounts, an accountant's confirmation or letter of solvency, relevant bank or financial references, or other verifiable financial information appropriate to the circumstances.\nInsurance requirements\ncan commit to obtain, prior to the award of the contract, the levels of insurance cover indicated below\na. Employer's (Compulsory) Liability Insurance* = £5m\nb. Public Liability Insurance = £5m\nc. Professional Indemnity Insurance = £1m\nd. Product Liability Insurance = £1m\ne. Cyber and Data Protection Insurance = £1m"
+                                    },
+                                    {
+                                        "type": "technical",
+                                        "description": "Relevant experience and contract examples\nIn Document 3, provide up to three relevant contract examples from the past three years from the education sector. Show how the work demonstrates the technical ability needed for this Contract, including delivery of a financial management system in a comparable multi-site or multi-entity environment with consolidated reporting and financial controls.\nTo pass, the Tenderer must provide sufficiently detailed, verifiable evidence of the technical ability to perform the Contract. The Trust will assess the relevance of the evidence to its requirements, including its academy-sector reporting obligations.\nIf you cannot provide at least one relevant contract example, explain why in your Document 3 response and provide alternative evidence with your Tender. This may include verifiable examples of comparable project or grant-funded work or evidence of relevant delivery experience of key personnel. Explain how the evidence demonstrates the same technical ability and how the Trust can verify it.\nGDPR\nPass: the Tenderer provides the confirmation required by Question 17 of Document 3 and, taking account of the response and the Trust is satisfied that the Tenderer has, or will have in place by the award of the Contract, the human and technical resources needed to comply with the UK GDPR in performing the Contract and to protect the rights of data subjects. Fail: the Tenderer does not provide the required confirmation, or the Trust is not satisfied, on the same basis, that the Tenderer meets this requirement."
+                                    }
+                                ]
+                            },
+                            "suitability": {
+                                "sme": true
+                            },
+                            "contractPeriod": {
+                                "startDate": "2027-04-01T00:00:00+01:00",
+                                "endDate": "2031-09-01T23:59:59+01:00",
+                                "maxExtentDate": "2032-09-01T23:59:59+01:00"
+                            },
+                            "hasRenewal": true,
+                            "renewal": {
+                                "description": "The possible extension of two (2) further years, in 12-month intervals (4 +1+1). The contract term is from system go live."
+                            },
+                            "hasOptions": true,
+                            "options": {
+                                "description": "To enable further schools to be added to the contract as they join the Trust.\nTo enable additional modules or services in relation to the software.\nThe contract value has been calculated to enable future growth of schools joining and to allow for CPI inflationary increases and potentially any additional modules, it is not the current budget available."
+                            }
+                        }
+                    ],
+                    "documents": [
+                        {
+                            "id": "conflictOfInterest",
+                            "documentType": "conflictOfInterest",
+                            "description": "Not published"
+                        },
+                        {
+                            "id": "117000-2026",
+                            "documentType": "tenderNotice",
+                            "noticeType": "UK4",
+                            "description": "Tender notice on Find a Tender",
+                            "url": "https://www.find-tender.service.gov.uk/Notice/117000-2026",
+                            "datePublished": "2026-12-10T11:41:26Z",
+                            "format": "text/html"
+                        },
+                        {
+                            "id": "118818-2026",
+                            "documentType": "tenderNotice",
+                            "noticeType": "UK4",
+                            "description": "Tender notice on Find a Tender",
+                            "url": "https://www.find-tender.service.gov.uk/Notice/118818-2026",
+                            "datePublished": "2026-12-15T15:59:05Z",
+                            "format": "text/html"
+                        }
+                    ],
+                    "hasRecurrence": true,
+                    "recurrence": {
+                        "dates": [
+                            {
+                                "startDate": "2033-09-01T23:59:59+01:00"
+                            }
+                        ]
+                    },
+                    "contractTerms": {
+                        "financialTerms": "The Trust requires the following payment profile:\na. Implementation Costs\ni. 25% invoiced upon Contract Signature\nii. 25% invoiced upon completion of the build\niii. 25% following completion of testing\niv. 25% following go live plus 1 month\nb. All Inclusive Cost\nv. Quarterly invoicing, 1st Invoice 2 months in Arrears following Go Live.\nWhere it has been identified, and agreed, that adjustments are required (in respect of service credits, additional works, errors or omissions), these will be taken account of within the next invoice."
+                    },
+                    "riskDetails": "Financial risks: Higher-than-expected costs, hidden charges, poor value for money.\nContract risks: Long, inflexible contracts, high exit fees, supplier lock‑in.\nData & cyber risks: GDPR breaches, weak security, system outages.\nOperational risks: System downtime, poor usability, inadequate support and training.\nCompliance risks: Failure to meet DfE/LA requirements, weak audit trails.\nImplementation risks: Poor data migration, ineffective change management.\nFraud & control risks: Weak approval controls, segregation of duties, payment errors.\nStrategic risks: Supplier failure, system becoming outdated or unsupported.\nOverall impact: Financial loss, non‑compliance, operational disruption, and reputational damage.",
+                    "amendments": [
+                        {
+                            "id": "118818-2026",
+                            "description": "The Trust has reviewed the Procurement documents and is issuing the following clarification. An updated version of Document 1 (Instructions and Information) is published alongside this notice, with the changes highlighted in yellow. Please use the updated version and disregard the previous version\n1. Change to evaluation weightings\nThe Trust has revised the balance between the quality and price assessments. The overall split is now 60% quality and 40% price.\nAssessment\t                      \nPrevious weighting\t55% quality 45% price\nRevised weighting         60% quality 40% price\nStage 3 - Quality Assessment (total)\t60%\n- Software Functionality\t(previous) 40%\t(revised) 45%\n- Quality Questions\t        (previous) 15%\t(revised) 15% (unchanged)\nStage 4 - Price Assessment\t(previous) 45%\t(revised) 40%\nThe Stage 4 price scoring formula in Document 1 now applies the revised 40% weighting: (Lowest Overall Price Position / Tenderer's Overall Price Position) x 40. \nThe scoring methodology and descriptors are otherwise unchanged.\n2. Further information on the financial and economic standing assessment (Appendix B)\nThe Trust has clarified how the financial assessment works and how it moves through its stages:\nStage 1a - Minimum annual turnover: This is unchanged. It is a Pass/Fail requirement of 5 x the overall contract price submitted, including extensions. It must be met before the assessment moves to Stage 1b.\nStage 1b - Credit check and standard accounting ratios: The credit reference agency is Creditsafe. Tenderers must hold a credit score above 50. Tenderers must also meet the minimum standards for the accounting ratios, calculated from their last reported set of financial accounts:\nCurrent ratio of 1.0 or greater.\nGearing ratio of 2.0 or lower.\nProfitable, with no minimum profit percentage.\nPositive overall net assets.\nStage 2 - Assessment of financial statements: If a Tenderer does not meet the Stage 1b credit check and/or accounting ratio requirements, the financial assessment continues to Stage 2. A financial expert will examine the Tenderer's accounts against the items listed in Appendix B.\nStage 3 - Alternative assessment: If a Tenderer does not meet the Stage 2 requirement, the assessment continues to Stage 3. There the Trust may consider alternative forms of security, such as a parent company guarantee or a performance bond. Any guarantor will itself be subject to the financial assessment.\nTenderers should review the updated Document 1 and take these changes into account when preparing their tenders. All other Procurement documents and the Procurement Timetable are unchanged."
+                        }
+                    ]
+                },
+                "language": "en",
+                "extensions": [
+                    "https://standard.open-contracting.org/profiles/eu/latest/en/extension.json",
+                    "https://raw.githubusercontent.com/open-contracting-extensions/ocds_amendment_rationale_classifications_extension/master/extension.json",
+                    "https://raw.githubusercontent.com/open-contracting-extensions/ocds_budget_breakdown_extension/master/extension.json",
+                    "https://raw.githubusercontent.com/open-contracting-extensions/ocds_contract_completion_extension/master/extension.json",
+                    "https://raw.githubusercontent.com/open-contracting-extensions/ocds_documentation_extension/master/extension.json",
+                    "https://raw.githubusercontent.com/open-contracting-extensions/ocds_pagination_extension/master/extension.json",
+                    "https://raw.githubusercontent.com/open-contracting-extensions/ocds_performance_failures_extension/master/extension.json",
+                    "https://raw.githubusercontent.com/open-contracting-extensions/ocds_suitability_extension/master/extension.json",
+                    "https://raw.githubusercontent.com/portaledcahn/ocds_Links_extension/main/extension.json",
+                    "https://raw.githubusercontent.com/cabinetoffice/ocds_uk_extension/main/extension.json"
+                ]
+            },
+            "versionedRelease": {
+                "ocid": "ocds-h6vhtk-07cf3e",
+                "initiationType": [
+                    {
+                        "releaseID": "117000-2026",
+                        "releaseDate": "2026-12-10T11:41:26Z",
+                        "releaseTag": [
+                            "tender"
+                        ],
+                        "value": "tender"
+                    }
+                ],
+                "parties": [
+                    {
+                        "id": "GB-COH-07819870",
+                        "name": [
+                            {
+                                "releaseID": "117000-2026",
+                                "releaseDate": "2026-12-10T11:41:26Z",
+                                "releaseTag": [
+                                    "tender"
+                                ],
+                                "value": "THE FIRST FEDERATION TRUST"
+                            }
+                        ],
+                        "identifier": {
+                            "scheme": [
+                                {
+                                    "releaseID": "117000-2026",
+                                    "releaseDate": "2026-12-10T11:41:26Z",
+                                    "releaseTag": [
+                                        "tender"
+                                    ],
+                                    "value": "GB-COH"
+                                }
+                            ],
+                            "id": [
+                                {
+                                    "releaseID": "117000-2026",
+                                    "releaseDate": "2026-12-10T11:41:26Z",
+                                    "releaseTag": [
+                                        "tender"
+                                    ],
+                                    "value": "07819870"
+                                }
+                            ]
+                        },
+                        "additionalIdentifiers": [
+                            {
+                                "releaseID": "117000-2026",
+                                "releaseDate": "2026-12-10T11:41:26Z",
+                                "releaseTag": [
+                                    "tender"
+                                ],
+                                "value": [
+                                    {
+                                        "scheme": "GB-PPON",
+                                        "id": "PVCJ-5187-QCLL"
+                                    }
+                                ]
+                            }
+                        ],
+                        "address": {
+                            "streetAddress": [
+                                {
+                                    "releaseID": "117000-2026",
+                                    "releaseDate": "2026-12-10T11:41:26Z",
+                                    "releaseTag": [
+                                        "tender"
+                                    ],
+                                    "value": "Blackpool C Of E Primary School"
+                                }
+                            ],
+                            "locality": [
+                                {
+                                    "releaseID": "117000-2026",
+                                    "releaseDate": "2026-12-10T11:41:26Z",
+                                    "releaseTag": [
+                                        "tender"
+                                    ],
+                                    "value": "Newton Abbot"
+                                }
+                            ],
+                            "postalCode": [
+                                {
+                                    "releaseID": "117000-2026",
+                                    "releaseDate": "2026-12-10T11:41:26Z",
+                                    "releaseTag": [
+                                        "tender"
+                                    ],
+                                    "value": "TQ12 6JB"
+                                }
+                            ],
+                            "country": [
+                                {
+                                    "releaseID": "117000-2026",
+                                    "releaseDate": "2026-12-10T11:41:26Z",
+                                    "releaseTag": [
+                                        "tender"
+                                    ],
+                                    "value": "GB"
+                                }
+                            ],
+                            "countryName": [
+                                {
+                                    "releaseID": "117000-2026",
+                                    "releaseDate": "2026-12-10T11:41:26Z",
+                                    "releaseTag": [
+                                        "tender"
+                                    ],
+                                    "value": "United Kingdom"
+                                }
+                            ],
+                            "region": [
+                                {
+                                    "releaseID": "117000-2026",
+                                    "releaseDate": "2026-12-10T11:41:26Z",
+                                    "releaseTag": [
+                                        "tender"
+                                    ],
+                                    "value": "UKK43"
+                                }
+                            ]
+                        },
+                        "contactPoint": {
+                            "email": [
+                                {
+                                    "releaseID": "117000-2026",
+                                    "releaseDate": "2026-12-10T11:41:26Z",
+                                    "releaseTag": [
+                                        "tender"
+                                    ],
+                                    "value": "michael.platten@firstfederation.org.uk"
+                                }
+                            ]
+                        },
+                        "roles": [
+                            {
+                                "releaseID": "117000-2026",
+                                "releaseDate": "2026-12-10T11:41:26Z",
+                                "releaseTag": [
+                                    "tender"
+                                ],
+                                "value": [
+                                    "buyer"
+                                ]
+                            }
+                        ],
+                        "details": {
+                            "classifications": [
+                                {
+                                    "releaseID": "117000-2026",
+                                    "releaseDate": "2026-12-10T11:41:26Z",
+                                    "releaseTag": [
+                                        "tender"
+                                    ],
+                                    "value": [
+                                        {
+                                            "scheme": "UK_CA_TYPE",
+                                            "id": "publicAuthoritySubCentralGovernment",
+                                            "description": "Public authority - sub-central government"
+                                        }
+                                    ]
+                                }
+                            ]
+                        }
+                    }
+                ],
+                "buyer": {
+                    "id": [
+                        {
+                            "releaseID": "117000-2026",
+                            "releaseDate": "2026-12-10T11:41:26Z",
+                            "releaseTag": [
+                                "tender"
+                            ],
+                            "value": "GB-COH-07819870"
+                        }
+                    ],
+                    "name": [
+                        {
+                            "releaseID": "117000-2026",
+                            "releaseDate": "2026-12-10T11:41:26Z",
+                            "releaseTag": [
+                                "tender"
+                            ],
+                            "value": "THE FIRST FEDERATION TRUST"
+                        }
+                    ]
+                },
+                "tender": {
+                    "id": [
+                        {
+                            "releaseID": "117000-2026",
+                            "releaseDate": "2026-12-10T11:41:26Z",
+                            "releaseTag": [
+                                "tender"
+                            ],
+                            "value": "FFT01.64"
+                        }
+                    ],
+                    "legalBasis": {
+                        "id": [
+                            {
+                                "releaseID": "117000-2026",
+                                "releaseDate": "2026-12-10T11:41:26Z",
+                                "releaseTag": [
+                                    "tender"
+                                ],
+                                "value": "2023/54"
+                            }
+                        ],
+                        "scheme": [
+                            {
+                                "releaseID": "117000-2026",
+                                "releaseDate": "2026-12-10T11:41:26Z",
+                                "releaseTag": [
+                                    "tender"
+                                ],
+                                "value": "UKPGA"
+                            }
+                        ],
+                        "uri": [
+                            {
+                                "releaseID": "117000-2026",
+                                "releaseDate": "2026-12-10T11:41:26Z",
+                                "releaseTag": [
+                                    "tender"
+                                ],
+                                "value": "https://www.legislation.gov.uk/ukpga/2023/54/contents"
+                            }
+                        ]
+                    },
+                    "title": [
+                        {
+                            "releaseID": "117000-2026",
+                            "releaseDate": "2026-12-10T11:41:26Z",
+                            "releaseTag": [
+                                "tender"
+                            ],
+                            "value": "Provision of Financial Management System"
+                        }
+                    ],
+                    "description": [
+                        {
+                            "releaseID": "117000-2026",
+                            "releaseDate": "2026-12-10T11:41:26Z",
+                            "releaseTag": [
+                                "tender"
+                            ],
+                            "value": "This tender opportunity has been issued by First Federation Trust (the Trust). The proposed contract will be for the provision of Financial Management System to the Trust. The Trust comprises multiple academies operating under a unified governance structure and financial framework. To support effective financial oversight and ensure regulatory compliance, the Trust requires a fully integrated Financial Management System. The system must enable compliant financial management in accordance with the Academy Trust Handbook 2026 (ATH), all DfE (and any successor) reporting obligations, and the Trust's Finance Policy. It must also provide the visibility and controls necessary to support efficient Trust wide financial operations.\nThe contract term is from system go live."
+                        }
+                    ],
+                    "status": [
+                        {
+                            "releaseID": "117000-2026",
+                            "releaseDate": "2026-12-10T11:41:26Z",
+                            "releaseTag": [
+                                "tender"
+                            ],
+                            "value": "active"
+                        }
+                    ],
+                    "items": [
+                        {
+                            "id": "1",
+                            "additionalClassifications": [
+                                {
+                                    "releaseID": "117000-2026",
+                                    "releaseDate": "2026-12-10T11:41:26Z",
+                                    "releaseTag": [
+                                        "tender"
+                                    ],
+                                    "value": [
+                                        {
+                                            "scheme": "CPV",
+                                            "id": "48440000",
+                                            "description": "Financial analysis and accounting software package"
+                                        }
+                                    ]
+                                }
+                            ],
+                            "deliveryAddresses": [
+                                {
+                                    "region": [
+                                        {
+                                            "releaseID": "117000-2026",
+                                            "releaseDate": "2026-12-10T11:41:26Z",
+                                            "releaseTag": [
+                                                "tender"
+                                            ],
+                                            "value": "UKK"
+                                        }
+                                    ],
+                                    "country": [
+                                        {
+                                            "releaseID": "117000-2026",
+                                            "releaseDate": "2026-12-10T11:41:26Z",
+                                            "releaseTag": [
+                                                "tender"
+                                            ],
+                                            "value": "GB"
+                                        }
+                                    ],
+                                    "countryName": [
+                                        {
+                                            "releaseID": "117000-2026",
+                                            "releaseDate": "2026-12-10T11:41:26Z",
+                                            "releaseTag": [
+                                                "tender"
+                                            ],
+                                            "value": "United Kingdom"
+                                        }
+                                    ]
+                                },
+                                {
+                                    "region": [
+                                        {
+                                            "releaseID": "118818-2026",
+                                            "releaseDate": "2026-12-15T15:59:05Z",
+                                            "releaseTag": [
+                                                "tenderUpdate"
+                                            ],
+                                            "value": "UKK"
+                                        }
+                                    ],
+                                    "country": [
+                                        {
+                                            "releaseID": "118818-2026",
+                                            "releaseDate": "2026-12-15T15:59:05Z",
+                                            "releaseTag": [
+                                                "tenderUpdate"
+                                            ],
+                                            "value": "GB"
+                                        }
+                                    ],
+                                    "countryName": [
+                                        {
+                                            "releaseID": "118818-2026",
+                                            "releaseDate": "2026-12-15T15:59:05Z",
+                                            "releaseTag": [
+                                                "tenderUpdate"
+                                            ],
+                                            "value": "United Kingdom"
+                                        }
+                                    ]
+                                }
+                            ],
+                            "relatedLot": [
+                                {
+                                    "releaseID": "117000-2026",
+                                    "releaseDate": "2026-12-10T11:41:26Z",
+                                    "releaseTag": [
+                                        "tender"
+                                    ],
+                                    "value": "1"
+                                }
+                            ]
+                        }
+                    ],
+                    "value": {
+                        "amountGross": [
+                            {
+                                "releaseID": "117000-2026",
+                                "releaseDate": "2026-12-10T11:41:26Z",
+                                "releaseTag": [
+                                    "tender"
+                                ],
+                                "value": 420000
+                            }
+                        ],
+                        "amount": [
+                            {
+                                "releaseID": "117000-2026",
+                                "releaseDate": "2026-12-10T11:41:26Z",
+                                "releaseTag": [
+                                    "tender"
+                                ],
+                                "value": 350000
+                            }
+                        ],
+                        "currency": [
+                            {
+                                "releaseID": "117000-2026",
+                                "releaseDate": "2026-12-10T11:41:26Z",
+                                "releaseTag": [
+                                    "tender"
+                                ],
+                                "value": "GBP"
+                            }
+                        ]
+                    },
+                    "procurementMethod": [
+                        {
+                            "releaseID": "117000-2026",
+                            "releaseDate": "2026-12-10T11:41:26Z",
+                            "releaseTag": [
+                                "tender"
+                            ],
+                            "value": "open"
+                        }
+                    ],
+                    "procurementMethodDetails": [
+                        {
+                            "releaseID": "117000-2026",
+                            "releaseDate": "2026-12-10T11:41:26Z",
+                            "releaseTag": [
+                                "tender"
+                            ],
+                            "value": "Open procedure"
+                        }
+                    ],
+                    "mainProcurementCategory": [
+                        {
+                            "releaseID": "117000-2026",
+                            "releaseDate": "2026-12-10T11:41:26Z",
+                            "releaseTag": [
+                                "tender"
+                            ],
+                            "value": "goods"
+                        }
+                    ],
+                    "additionalProcurementCategories": [
+                        {
+                            "releaseID": "117000-2026",
+                            "releaseDate": "2026-12-10T11:41:26Z",
+                            "releaseTag": [
+                                "tender"
+                            ],
+                            "value": [
+                                "services"
+                            ]
+                        }
+                    ],
+                    "aboveThreshold": [
+                        {
+                            "releaseID": "117000-2026",
+                            "releaseDate": "2026-12-10T11:41:26Z",
+                            "releaseTag": [
+                                "tender"
+                            ],
+                            "value": true
+                        }
+                    ],
+                    "coveredBy": [
+                        {
+                            "releaseID": "117000-2026",
+                            "releaseDate": "2026-12-10T11:41:26Z",
+                            "releaseTag": [
+                                "tender"
+                            ],
+                            "value": [
+                                "GPA"
+                            ]
+                        }
+                    ],
+                    "submissionMethodDetails": [
+                        {
+                            "releaseID": "117000-2026",
+                            "releaseDate": "2026-12-10T11:41:26Z",
+                            "releaseTag": [
+                                "tender"
+                            ],
+                            "value": "https://uk.eu-supply.com/login.asp?B=PHPLAWLLP"
+                        }
+                    ],
+                    "submissionTerms": {
+                        "electronicSubmissionPolicy": [
+                            {
+                                "releaseID": "117000-2026",
+                                "releaseDate": "2026-12-10T11:41:26Z",
+                                "releaseTag": [
+                                    "tender"
+                                ],
+                                "value": "allowed"
+                            }
+                        ],
+                        "languages": [
+                            {
+                                "releaseID": "117000-2026",
+                                "releaseDate": "2026-12-10T11:41:26Z",
+                                "releaseTag": [
+                                    "tender"
+                                ],
+                                "value": [
+                                    "en"
+                                ]
+                            }
+                        ]
+                    },
+                    "tenderPeriod": {
+                        "endDate": [
+                            {
+                                "releaseID": "117000-2026",
+                                "releaseDate": "2026-12-10T11:41:26Z",
+                                "releaseTag": [
+                                    "tender"
+                                ],
+                                "value": "2027-01-22T12:00:00Z"
+                            }
+                        ]
+                    },
+                    "enquiryPeriod": {
+                        "endDate": [
+                            {
+                                "releaseID": "117000-2026",
+                                "releaseDate": "2026-12-10T11:41:26Z",
+                                "releaseTag": [
+                                    "tender"
+                                ],
+                                "value": "2027-01-08T12:00:00Z"
+                            }
+                        ]
+                    },
+                    "awardPeriod": {
+                        "endDate": [
+                            {
+                                "releaseID": "117000-2026",
+                                "releaseDate": "2026-12-10T11:41:26Z",
+                                "releaseTag": [
+                                    "tender"
+                                ],
+                                "value": "2027-03-18T23:59:59Z"
+                            }
+                        ]
+                    },
+                    "lots": [
+                        {
+                            "id": "1",
+                            "status": [
+                                {
+                                    "releaseID": "117000-2026",
+                                    "releaseDate": "2026-12-10T11:41:26Z",
+                                    "releaseTag": [
+                                        "tender"
+                                    ],
+                                    "value": "active"
+                                }
+                            ],
+                            "value": {
+                                "amountGross": [
+                                    {
+                                        "releaseID": "117000-2026",
+                                        "releaseDate": "2026-12-10T11:41:26Z",
+                                        "releaseTag": [
+                                            "tender"
+                                        ],
+                                        "value": 420000
+                                    }
+                                ],
+                                "amount": [
+                                    {
+                                        "releaseID": "117000-2026",
+                                        "releaseDate": "2026-12-10T11:41:26Z",
+                                        "releaseTag": [
+                                            "tender"
+                                        ],
+                                        "value": 350000
+                                    }
+                                ],
+                                "currency": [
+                                    {
+                                        "releaseID": "117000-2026",
+                                        "releaseDate": "2026-12-10T11:41:26Z",
+                                        "releaseTag": [
+                                            "tender"
+                                        ],
+                                        "value": "GBP"
+                                    }
+                                ]
+                            },
+                            "awardCriteria": {
+                                "criteria": [
+                                    {
+                                        "releaseID": "117000-2026",
+                                        "releaseDate": "2026-12-10T11:41:26Z",
+                                        "releaseTag": [
+                                            "tender"
+                                        ],
+                                        "value": [
+                                            {
+                                                "type": "quality",
+                                                "name": "Quality",
+                                                "description": "(Software Functionality) 40%\nEach requirement marked Essential in column E of the Finance Spec tab in Document 4a is assessed on a pass/fail basis. \nNon-Essential functionality in Document 4a is scored from 0 to 5 using the applicable question weight of 1, 2, 3, 5 or 10. \n(Quality Questions) 15%\n Implementation & Transition Delivery 5.5%\n Quality of People & Support Team 3.0%\n Service Support Model, Responsiveness & Business as Usual 5.0%\nComplaint Resolution & Escalation 1.5%",
+                                                "numbers": [
+                                                    {
+                                                        "number": 55,
+                                                        "weight": "percentageExact"
+                                                    }
+                                                ]
+                                            },
+                                            {
+                                                "type": "price",
+                                                "name": "Price",
+                                                "description": "(Lowest Overall Price Position / Tenderer's Overall Price Position) x 45",
+                                                "numbers": [
+                                                    {
+                                                        "number": 45,
+                                                        "weight": "percentageExact"
+                                                    }
+                                                ]
+                                            }
+                                        ]
+                                    },
+                                    {
+                                        "releaseID": "118818-2026",
+                                        "releaseDate": "2026-12-15T15:59:05Z",
+                                        "releaseTag": [
+                                            "tenderUpdate"
+                                        ],
+                                        "value": [
+                                            {
+                                                "type": "quality",
+                                                "name": "Quality",
+                                                "description": "(Software Functionality) 45%\nEach requirement marked Essential in column E of the Finance Spec tab in Document 4a is assessed on a pass/fail basis.\nNon-Essential functionality in Document 4a is scored from 0 to 5 using the applicable question weight of 1, 2, 3, 5 or 10.\n(Quality Questions) 15%\nImplementation & Transition Delivery 5.5%\nQuality of People & Support Team 3.0%\nService Support Model, Responsiveness & Business as Usual 5.0%\nComplaint Resolution & Escalation 1.5%",
+                                                "numbers": [
+                                                    {
+                                                        "number": 60,
+                                                        "weight": "percentageExact"
+                                                    }
+                                                ]
+                                            },
+                                            {
+                                                "type": "price",
+                                                "name": "Price",
+                                                "description": "(Lowest Overall Price Position / Tenderer's Overall Price Position) x 40",
+                                                "numbers": [
+                                                    {
+                                                        "number": 40,
+                                                        "weight": "percentageExact"
+                                                    }
+                                                ]
+                                            }
+                                        ]
+                                    }
+                                ]
+                            },
+                            "selectionCriteria": {
+                                "criteria": [
+                                    {
+                                        "releaseID": "117000-2026",
+                                        "releaseDate": "2026-12-10T11:41:26Z",
+                                        "releaseTag": [
+                                            "tender"
+                                        ],
+                                        "value": [
+                                            {
+                                                "type": "economic",
+                                                "description": "Financial Assessment\nProvide details on annual turnover, recent financial statements, and tax compliance.\nSubmit accounts for the last two years (must be audited accounts if you are required to have those accounts audited under Part 16 of the Companies Act 2006) or a letter of solvency if you are a new business.\nWhere further assurance is reasonably required, proportionate supporting evidence may also be requested, for example more recent management accounts, an accountant's confirmation or letter of solvency, relevant bank or financial references, or other verifiable financial information appropriate to the circumstances.\nTo constitute a pass, Tenderers must demonstrate their economic and financial standing in accordance with the following:\nDue diligence checks will be undertaken to determine a Tenderer's financial standing. This will incorporate credit checks, a minimum annual turnover of 5 x the Overall contract price submitted, including contract extensions and a financial appraisal. Please refer to Appendix B in Document 1 Instructions & Information within the Tender Pack for the financial assessment process.\nAny answers which lead the Contracting Authority, acting reasonably to conclude, considering the risk that the relevant answer suggests about the Tenderer's ability to properly perform the specification, then the Tenderer may be rejected.\nProvide details on annual turnover, recent financial statements, and tax compliance.\nSubmit accounts for the last two years (must be audited accounts if you are required to have those accounts audited under Part 16 of the Companies Act 2006) or a letter of solvency if you are a new business.\nWhere further assurance is reasonably required, proportionate supporting evidence may also be requested, for example more recent management accounts, an accountant's confirmation or letter of solvency, relevant bank or financial references, or other verifiable financial information appropriate to the circumstances.\nInsurance requirements \ncan commit to obtain, prior to the award of the contract, the levels of insurance cover indicated below\na. Employer's (Compulsory) Liability Insurance* = £5m\nb. Public Liability Insurance = £5m\nc. Professional Indemnity Insurance = £1m\nd. Product Liability Insurance = £1m\ne. Cyber and Data Protection Insurance = £1m"
+                                            },
+                                            {
+                                                "type": "technical",
+                                                "description": "Relevant experience and contract examples\nIn Document 3, provide up to three relevant contract examples from the past three years from the education sector. Show how the work demonstrates the technical ability needed for this Contract, including delivery of a financial management system in a comparable multi-site or multi-entity environment with consolidated reporting and financial controls.\nTo pass, the Tenderer must provide sufficiently detailed, verifiable evidence of the technical ability to perform the Contract. The Trust will assess the relevance of the evidence to its requirements, including its academy-sector reporting obligations.\nIf you cannot provide at least one relevant contract example, explain why in your Document 3 response and provide alternative evidence with your Tender. This may include verifiable examples of comparable project or grant-funded work or evidence of relevant delivery experience of key personnel. Explain how the evidence demonstrates the same technical ability and how the Trust can verify it.\nGDPR\nPass: the Tenderer provides the confirmation required by Question 17 of Document 3 and, taking account of the response and the Trust is satisfied that the Tenderer has, or will have in place by the award of the Contract, the human and technical resources needed to comply with the UK GDPR in performing the Contract and to protect the rights of data subjects. Fail: the Tenderer does not provide the required confirmation, or the Trust is not satisfied, on the same basis, that the Tenderer meets this requirement."
+                                            }
+                                        ]
+                                    },
+                                    {
+                                        "releaseID": "118818-2026",
+                                        "releaseDate": "2026-12-15T15:59:05Z",
+                                        "releaseTag": [
+                                            "tenderUpdate"
+                                        ],
+                                        "value": [
+                                            {
+                                                "type": "economic",
+                                                "description": "Financial Assessment\nProvide details on annual turnover, recent financial statements, and tax compliance.\nSubmit accounts for the last two years (must be audited accounts if you are required to have those accounts audited under Part 16 of the Companies Act 2006) or a letter of solvency if you are a new business.\nWhere further assurance is reasonably required, proportionate supporting evidence may also be requested, for example more recent management accounts, an accountant's confirmation or letter of solvency, relevant bank or financial references, or other verifiable financial information appropriate to the circumstances.\nTo constitute a pass, Tenderers must demonstrate their economic and financial standing in accordance with the following:\nDue diligence checks will be undertaken to determine a Tenderer's financial standing. This will incorporate credit checks, a minimum annual turnover of 5 x the Overall contract price submitted, including contract extensions and a financial appraisal. Please refer to Appendix B in Document 1 Instructions & Information within the Tender Pack for the financial assessment process.\nAny answers which lead the Contracting Authority, acting reasonably to conclude, considering the risk that the relevant answer suggests about the Tenderer's ability to properly perform the specification, then the Tenderer may be rejected.\nProvide details on annual turnover, recent financial statements, and tax compliance.\nSubmit accounts for the last two years (must be audited accounts if you are required to have those accounts audited under Part 16 of the Companies Act 2006) or a letter of solvency if you are a new business.\nWhere further assurance is reasonably required, proportionate supporting evidence may also be requested, for example more recent management accounts, an accountant's confirmation or letter of solvency, relevant bank or financial references, or other verifiable financial information appropriate to the circumstances.\nInsurance requirements\ncan commit to obtain, prior to the award of the contract, the levels of insurance cover indicated below\na. Employer's (Compulsory) Liability Insurance* = £5m\nb. Public Liability Insurance = £5m\nc. Professional Indemnity Insurance = £1m\nd. Product Liability Insurance = £1m\ne. Cyber and Data Protection Insurance = £1m"
+                                            },
+                                            {
+                                                "type": "technical",
+                                                "description": "Relevant experience and contract examples\nIn Document 3, provide up to three relevant contract examples from the past three years from the education sector. Show how the work demonstrates the technical ability needed for this Contract, including delivery of a financial management system in a comparable multi-site or multi-entity environment with consolidated reporting and financial controls.\nTo pass, the Tenderer must provide sufficiently detailed, verifiable evidence of the technical ability to perform the Contract. The Trust will assess the relevance of the evidence to its requirements, including its academy-sector reporting obligations.\nIf you cannot provide at least one relevant contract example, explain why in your Document 3 response and provide alternative evidence with your Tender. This may include verifiable examples of comparable project or grant-funded work or evidence of relevant delivery experience of key personnel. Explain how the evidence demonstrates the same technical ability and how the Trust can verify it.\nGDPR\nPass: the Tenderer provides the confirmation required by Question 17 of Document 3 and, taking account of the response and the Trust is satisfied that the Tenderer has, or will have in place by the award of the Contract, the human and technical resources needed to comply with the UK GDPR in performing the Contract and to protect the rights of data subjects. Fail: the Tenderer does not provide the required confirmation, or the Trust is not satisfied, on the same basis, that the Tenderer meets this requirement."
+                                            }
+                                        ]
+                                    }
+                                ]
+                            },
+                            "suitability": {
+                                "sme": [
+                                    {
+                                        "releaseID": "117000-2026",
+                                        "releaseDate": "2026-12-10T11:41:26Z",
+                                        "releaseTag": [
+                                            "tender"
+                                        ],
+                                        "value": true
+                                    }
+                                ]
+                            },
+                            "contractPeriod": {
+                                "startDate": [
+                                    {
+                                        "releaseID": "117000-2026",
+                                        "releaseDate": "2026-12-10T11:41:26Z",
+                                        "releaseTag": [
+                                            "tender"
+                                        ],
+                                        "value": "2027-04-01T00:00:00+01:00"
+                                    }
+                                ],
+                                "endDate": [
+                                    {
+                                        "releaseID": "117000-2026",
+                                        "releaseDate": "2026-12-10T11:41:26Z",
+                                        "releaseTag": [
+                                            "tender"
+                                        ],
+                                        "value": "2031-09-01T23:59:59+01:00"
+                                    }
+                                ],
+                                "maxExtentDate": [
+                                    {
+                                        "releaseID": "117000-2026",
+                                        "releaseDate": "2026-12-10T11:41:26Z",
+                                        "releaseTag": [
+                                            "tender"
+                                        ],
+                                        "value": "2032-09-01T23:59:59+01:00"
+                                    }
+                                ]
+                            },
+                            "hasRenewal": [
+                                {
+                                    "releaseID": "117000-2026",
+                                    "releaseDate": "2026-12-10T11:41:26Z",
+                                    "releaseTag": [
+                                        "tender"
+                                    ],
+                                    "value": true
+                                }
+                            ],
+                            "renewal": {
+                                "description": [
+                                    {
+                                        "releaseID": "117000-2026",
+                                        "releaseDate": "2026-12-10T11:41:26Z",
+                                        "releaseTag": [
+                                            "tender"
+                                        ],
+                                        "value": "The possible extension of two (2) further years, in 12-month intervals (4 +1+1). The contract term is from system go live."
+                                    }
+                                ]
+                            },
+                            "hasOptions": [
+                                {
+                                    "releaseID": "117000-2026",
+                                    "releaseDate": "2026-12-10T11:41:26Z",
+                                    "releaseTag": [
+                                        "tender"
+                                    ],
+                                    "value": true
+                                }
+                            ],
+                            "options": {
+                                "description": [
+                                    {
+                                        "releaseID": "117000-2026",
+                                        "releaseDate": "2026-12-10T11:41:26Z",
+                                        "releaseTag": [
+                                            "tender"
+                                        ],
+                                        "value": "To enable further schools to be added to the contract as they join the Trust.\nTo enable additional modules or services in relation to the software.\nThe contract value has been calculated to enable future growth of schools joining and to allow for CPI inflationary increases and potentially any additional modules, it is not the current budget available."
+                                    }
+                                ]
+                            },
+                            "description": [
+                                {
+                                    "releaseID": "117000-2026",
+                                    "releaseDate": "2026-12-10T11:41:26Z",
+                                    "releaseTag": [
+                                        "tender"
+                                    ],
+                                    "value": null
+                                }
+                            ]
+                        }
+                    ],
+                    "documents": [
+                        {
+                            "id": "conflictOfInterest",
+                            "documentType": [
+                                {
+                                    "releaseID": "117000-2026",
+                                    "releaseDate": "2026-12-10T11:41:26Z",
+                                    "releaseTag": [
+                                        "tender"
+                                    ],
+                                    "value": "conflictOfInterest"
+                                }
+                            ],
+                            "description": [
+                                {
+                                    "releaseID": "117000-2026",
+                                    "releaseDate": "2026-12-10T11:41:26Z",
+                                    "releaseTag": [
+                                        "tender"
+                                    ],
+                                    "value": "Not published"
+                                }
+                            ]
+                        },
+                        {
+                            "id": "117000-2026",
+                            "documentType": [
+                                {
+                                    "releaseID": "117000-2026",
+                                    "releaseDate": "2026-12-10T11:41:26Z",
+                                    "releaseTag": [
+                                        "tender"
+                                    ],
+                                    "value": "tenderNotice"
+                                }
+                            ],
+                            "noticeType": [
+                                {
+                                    "releaseID": "117000-2026",
+                                    "releaseDate": "2026-12-10T11:41:26Z",
+                                    "releaseTag": [
+                                        "tender"
+                                    ],
+                                    "value": "UK4"
+                                }
+                            ],
+                            "description": [
+                                {
+                                    "releaseID": "117000-2026",
+                                    "releaseDate": "2026-12-10T11:41:26Z",
+                                    "releaseTag": [
+                                        "tender"
+                                    ],
+                                    "value": "Tender notice on Find a Tender"
+                                }
+                            ],
+                            "url": [
+                                {
+                                    "releaseID": "117000-2026",
+                                    "releaseDate": "2026-12-10T11:41:26Z",
+                                    "releaseTag": [
+                                        "tender"
+                                    ],
+                                    "value": "https://www.find-tender.service.gov.uk/Notice/117000-2026"
+                                }
+                            ],
+                            "datePublished": [
+                                {
+                                    "releaseID": "117000-2026",
+                                    "releaseDate": "2026-12-10T11:41:26Z",
+                                    "releaseTag": [
+                                        "tender"
+                                    ],
+                                    "value": "2026-12-10T11:41:26Z"
+                                }
+                            ],
+                            "format": [
+                                {
+                                    "releaseID": "117000-2026",
+                                    "releaseDate": "2026-12-10T11:41:26Z",
+                                    "releaseTag": [
+                                        "tender"
+                                    ],
+                                    "value": "text/html"
+                                }
+                            ]
+                        },
+                        {
+                            "id": "118818-2026",
+                            "documentType": [
+                                {
+                                    "releaseID": "118818-2026",
+                                    "releaseDate": "2026-12-15T15:59:05Z",
+                                    "releaseTag": [
+                                        "tenderUpdate"
+                                    ],
+                                    "value": "tenderNotice"
+                                }
+                            ],
+                            "noticeType": [
+                                {
+                                    "releaseID": "118818-2026",
+                                    "releaseDate": "2026-12-15T15:59:05Z",
+                                    "releaseTag": [
+                                        "tenderUpdate"
+                                    ],
+                                    "value": "UK4"
+                                }
+                            ],
+                            "description": [
+                                {
+                                    "releaseID": "118818-2026",
+                                    "releaseDate": "2026-12-15T15:59:05Z",
+                                    "releaseTag": [
+                                        "tenderUpdate"
+                                    ],
+                                    "value": "Tender notice on Find a Tender"
+                                }
+                            ],
+                            "url": [
+                                {
+                                    "releaseID": "118818-2026",
+                                    "releaseDate": "2026-12-15T15:59:05Z",
+                                    "releaseTag": [
+                                        "tenderUpdate"
+                                    ],
+                                    "value": "https://www.find-tender.service.gov.uk/Notice/118818-2026"
+                                }
+                            ],
+                            "datePublished": [
+                                {
+                                    "releaseID": "118818-2026",
+                                    "releaseDate": "2026-12-15T15:59:05Z",
+                                    "releaseTag": [
+                                        "tenderUpdate"
+                                    ],
+                                    "value": "2026-12-15T15:59:05Z"
+                                }
+                            ],
+                            "format": [
+                                {
+                                    "releaseID": "118818-2026",
+                                    "releaseDate": "2026-12-15T15:59:05Z",
+                                    "releaseTag": [
+                                        "tenderUpdate"
+                                    ],
+                                    "value": "text/html"
+                                }
+                            ]
+                        }
+                    ],
+                    "hasRecurrence": [
+                        {
+                            "releaseID": "117000-2026",
+                            "releaseDate": "2026-12-10T11:41:26Z",
+                            "releaseTag": [
+                                "tender"
+                            ],
+                            "value": true
+                        }
+                    ],
+                    "recurrence": {
+                        "dates": [
+                            {
+                                "releaseID": "117000-2026",
+                                "releaseDate": "2026-12-10T11:41:26Z",
+                                "releaseTag": [
+                                    "tender"
+                                ],
+                                "value": [
+                                    {
+                                        "startDate": "2033-09-01T23:59:59+01:00"
+                                    }
+                                ]
+                            }
+                        ]
+                    },
+                    "contractTerms": {
+                        "financialTerms": [
+                            {
+                                "releaseID": "117000-2026",
+                                "releaseDate": "2026-12-10T11:41:26Z",
+                                "releaseTag": [
+                                    "tender"
+                                ],
+                                "value": "The Trust requires the following payment profile:\na. Implementation Costs\ni. 25% invoiced upon Contract Signature\nii. 25% invoiced upon completion of the build\niii. 25% following completion of testing\niv. 25% following go live plus 1 month\nb. All Inclusive Cost\nv. Quarterly invoicing, 1st Invoice 2 months in Arrears following Go Live.\nWhere it has been identified, and agreed, that adjustments are required (in respect of service credits, additional works, errors or omissions), these will be taken account of within the next invoice."
+                            }
+                        ]
+                    },
+                    "riskDetails": [
+                        {
+                            "releaseID": "117000-2026",
+                            "releaseDate": "2026-12-10T11:41:26Z",
+                            "releaseTag": [
+                                "tender"
+                            ],
+                            "value": "Financial risks: Higher-than-expected costs, hidden charges, poor value for money.\nContract risks: Long, inflexible contracts, high exit fees, supplier lock‑in.\nData & cyber risks: GDPR breaches, weak security, system outages.\nOperational risks: System downtime, poor usability, inadequate support and training.\nCompliance risks: Failure to meet DfE/LA requirements, weak audit trails.\nImplementation risks: Poor data migration, ineffective change management.\nFraud & control risks: Weak approval controls, segregation of duties, payment errors.\nStrategic risks: Supplier failure, system becoming outdated or unsupported.\nOverall impact: Financial loss, non‑compliance, operational disruption, and reputational damage."
+                        }
+                    ],
+                    "amendments": [
+                        {
+                            "id": "118818-2026",
+                            "description": [
+                                {
+                                    "releaseID": "118818-2026",
+                                    "releaseDate": "2026-12-15T15:59:05Z",
+                                    "releaseTag": [
+                                        "tenderUpdate"
+                                    ],
+                                    "value": "The Trust has reviewed the Procurement documents and is issuing the following clarification. An updated version of Document 1 (Instructions and Information) is published alongside this notice, with the changes highlighted in yellow. Please use the updated version and disregard the previous version\n1. Change to evaluation weightings\nThe Trust has revised the balance between the quality and price assessments. The overall split is now 60% quality and 40% price.\nAssessment\t                      \nPrevious weighting\t55% quality 45% price\nRevised weighting         60% quality 40% price\nStage 3 - Quality Assessment (total)\t60%\n- Software Functionality\t(previous) 40%\t(revised) 45%\n- Quality Questions\t        (previous) 15%\t(revised) 15% (unchanged)\nStage 4 - Price Assessment\t(previous) 45%\t(revised) 40%\nThe Stage 4 price scoring formula in Document 1 now applies the revised 40% weighting: (Lowest Overall Price Position / Tenderer's Overall Price Position) x 40. \nThe scoring methodology and descriptors are otherwise unchanged.\n2. Further information on the financial and economic standing assessment (Appendix B)\nThe Trust has clarified how the financial assessment works and how it moves through its stages:\nStage 1a - Minimum annual turnover: This is unchanged. It is a Pass/Fail requirement of 5 x the overall contract price submitted, including extensions. It must be met before the assessment moves to Stage 1b.\nStage 1b - Credit check and standard accounting ratios: The credit reference agency is Creditsafe. Tenderers must hold a credit score above 50. Tenderers must also meet the minimum standards for the accounting ratios, calculated from their last reported set of financial accounts:\nCurrent ratio of 1.0 or greater.\nGearing ratio of 2.0 or lower.\nProfitable, with no minimum profit percentage.\nPositive overall net assets.\nStage 2 - Assessment of financial statements: If a Tenderer does not meet the Stage 1b credit check and/or accounting ratio requirements, the financial assessment continues to Stage 2. A financial expert will examine the Tenderer's accounts against the items listed in Appendix B.\nStage 3 - Alternative assessment: If a Tenderer does not meet the Stage 2 requirement, the assessment continues to Stage 3. There the Trust may consider alternative forms of security, such as a parent company guarantee or a performance bond. Any guarantor will itself be subject to the financial assessment.\nTenderers should review the updated Document 1 and take these changes into account when preparing their tenders. All other Procurement documents and the Procurement Timetable are unchanged."
+                                }
+                            ]
+                        }
+                    ]
+                },
+                "language": [
+                    {
+                        "releaseID": "117000-2026",
+                        "releaseDate": "2026-12-10T11:41:26Z",
+                        "releaseTag": [
+                            "tender"
+                        ],
+                        "value": "en"
+                    }
+                ],
+                "extensions": [
+                    {
+                        "releaseID": "117000-2026",
+                        "releaseDate": "2026-12-10T11:41:26Z",
+                        "releaseTag": [
+                            "tender"
+                        ],
+                        "value": [
+                            "https://standard.open-contracting.org/profiles/eu/latest/en/extension.json",
+                            "https://raw.githubusercontent.com/open-contracting-extensions/ocds_amendment_rationale_classifications_extension/master/extension.json",
+                            "https://raw.githubusercontent.com/open-contracting-extensions/ocds_budget_breakdown_extension/master/extension.json",
+                            "https://raw.githubusercontent.com/open-contracting-extensions/ocds_contract_completion_extension/master/extension.json",
+                            "https://raw.githubusercontent.com/open-contracting-extensions/ocds_documentation_extension/master/extension.json",
+                            "https://raw.githubusercontent.com/open-contracting-extensions/ocds_pagination_extension/master/extension.json",
+                            "https://raw.githubusercontent.com/open-contracting-extensions/ocds_performance_failures_extension/master/extension.json",
+                            "https://raw.githubusercontent.com/open-contracting-extensions/ocds_suitability_extension/master/extension.json",
+                            "https://raw.githubusercontent.com/portaledcahn/ocds_Links_extension/main/extension.json",
+                            "https://raw.githubusercontent.com/cabinetoffice/ocds_uk_extension/main/extension.json"
+                        ]
+                    }
+                ]
+            }
+        }
+    ]
+}

@@ -68,6 +68,12 @@ importers:
       '@tender/contract':
         specifier: workspace:*
         version: link:../../packages/contract
+      '@tender/demo':
+        specifier: workspace:*
+        version: link:../../packages/demo
+      '@tender/engine':
+        specifier: workspace:*
+        version: link:../../packages/engine
       cookie-parser:
         specifier: ^1.4.7
         version: 1.4.7
@@ -154,9 +160,25 @@ importers:
 
   packages/contract:
     dependencies:
+      '@tender/engine':
+        specifier: workspace:*
+        version: link:../engine
       zod:
         specifier: 'catalog:'
         version: 4.6.7
+    devDependencies:
+      typescript:
+        specifier: 'catalog:'
+        version: 6.0.3
+
+  packages/demo:
+    dependencies:
+      '@tender/contract':
+        specifier: workspace:*
+        version: link:../contract
+      '@tender/engine':
+        specifier: workspace:*
+        version: link:../engine
     devDependencies:
       typescript:
         specifier: 'catalog:'

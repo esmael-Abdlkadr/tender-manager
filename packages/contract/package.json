@@ -12,6 +12,7 @@
     "build": "tsc -b"
   },
   "dependencies": {
+    "@tender/engine": "workspace:*",
     "zod": "catalog:"
   },
   "devDependencies": {
