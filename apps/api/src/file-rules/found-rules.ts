@@ -10,7 +10,9 @@ export function toFileInput(
   pages: readonly PdfPage[],
 ): ChangeInput {
   return {
-    knownRules: toKnownRules(currentRules(ruleVersions)),
+    knownRules: toKnownRules(currentRules(ruleVersions)).toSorted((a, b) =>
+      a.id.localeCompare(b.id),
+    ),
     changedSections: pages.map(({ number, text }) => ({
       id: `page-${number}`,
       title: `Page ${number}`,
