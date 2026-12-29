@@ -1,10 +1,13 @@
-import { and, asc, desc, eq, lte } from 'drizzle-orm';
+import { and, asc, desc, eq, lte, sql } from 'drizzle-orm';
 import type { Transaction } from '../db/database.js';
 import { notice, ruleVersion, tender } from '../db/schema.js';
+import type { Release } from './notice-reader.js';
 
 export type NoticeRow = typeof notice.$inferSelect;
 export type TenderRow = typeof tender.$inferSelect;
 export type RuleVersionRow = typeof ruleVersion.$inferSelect;
+
+export type LatestNotice = Pick<NoticeRow, 'id' | 'publishedAt'>;
 
 export type TenderAtNotice = {
   tender: TenderRow;
@@ -41,4 +44,53 @@ export async function readTenderAt(tx: Transaction, noticeId: string): Promise<T
     .orderBy(asc(ruleVersion.ruleId), asc(ruleVersion.version));
 
   return { ...current, previousNotice, ruleVersions: rules.map((row) => row.ruleVersion) };
+}
+
+export async function listTenderIds(tx: Transaction): Promise<string[]> {
+  const rows = await tx.select({ id: tender.id }).from(tender).orderBy(asc(tender.id));
+  return rows.map(({ id }) => id);
+}
+
+export async function findLatestNotice(tx: Transaction, tenderId: string): Promise<LatestNotice> {
+  const [latest] = await tx
+    .select({ id: notice.id, publishedAt: notice.publishedAt })
+    .from(notice)
+    .where(eq(notice.tenderId, tenderId))
+    .orderBy(desc(notice.publishedAt))
+    .limit(1);
+  if (!latest) {
+    throw new Error(`The tender ${tenderId} has no notice`);
+  }
+  return latest;
+}
+
+export async function readLatestTender(tx: Transaction, tenderId: string): Promise<TenderAtNotice> {
+  return readTenderAt(tx, (await findLatestNotice(tx, tenderId)).id);
+}
+
+export async function saveTenderCheck(
+  tx: Transaction,
+  tenderId: string,
+  releases: readonly Release[],
+): Promise<void> {
+  const latest = releases.at(-1);
+  await tx
+    .update(tender)
+    .set({
+      checkedAt: sql`now()`,
+      latestNoticeId: latest?.id,
+      latestNoticeAt: latest?.publishedAt,
+    })
+    .where(eq(tender.id, tenderId));
+}
+
+export async function insertNotice(
+  tx: Transaction,
+  newNotice: NoticeRow,
+  changedRules: readonly RuleVersionRow[],
+): Promise<void> {
+  const { rowCount } = await tx.insert(notice).values(newNotice).onConflictDoNothing();
+  if (rowCount === 1 && changedRules.length > 0) {
+    await tx.insert(ruleVersion).values([...changedRules]);
+  }
 }

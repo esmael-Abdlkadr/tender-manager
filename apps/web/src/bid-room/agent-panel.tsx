@@ -53,11 +53,7 @@ export function AgentPanel({ bid, change, chosenId, nextOpen, promise }: AgentPa
         {!promise && (
           <section>
             <h2>Every promise is safe</h2>
-            <p>
-              {bid.readiness.isReady
-                ? 'Nothing waits for you. The bid is ready to send.'
-                : 'Some of the buyer’s rules have no answer yet.'}
-            </p>
+            <NextStep readiness={bid.readiness} />
           </section>
         )}
         {promise && !isSafe(promise) && (
@@ -82,5 +78,29 @@ export function AgentPanel({ bid, change, chosenId, nextOpen, promise }: AgentPa
         )}
       </div>
     </aside>
+  );
+}
+
+function NextStep({ readiness }: Pick<Bid, 'readiness'>) {
+  if (readiness.isReady) {
+    return <p>Nothing waits for you. The bid is ready to send.</p>;
+  }
+  if (readiness.hasUnreadFile) {
+    return (
+      <>
+        <p>The buyer also changed a file. The agent cannot see it, so please read it yourself.</p>
+        <Link className={styles.next} to="/documents">
+          Open buyer documents
+          <ArrowRight aria-hidden size={15} />
+        </Link>
+      </>
+    );
+  }
+  return (
+    <p>
+      {readiness.hasNewerNotice
+        ? 'The buyer published a new notice.'
+        : 'Some of the buyer’s rules have no answer yet.'}
+    </p>
   );
 }

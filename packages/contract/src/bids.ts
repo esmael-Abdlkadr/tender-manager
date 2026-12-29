@@ -101,21 +101,34 @@ export const promiseSchema = z.object({
     .nullable(),
 });
 
+const noticeSchema = z.object({
+  id: z.string(),
+  url: z.url(),
+  publishedAt: instantSchema,
+});
+
 export const bidSchema = z.object({
   id: z.uuid(),
   title: z.string(),
   buyer: z.string(),
-  notice: z.object({
-    id: z.string(),
-    url: z.url(),
-    publishedAt: instantSchema,
-    closesAt: instantSchema,
-  }),
+  notice: noticeSchema.extend({ closesAt: instantSchema }),
   readiness: z.object({
     isReady: z.boolean(),
     openPromises: z.array(z.string()).readonly(),
     unansweredRules: z.array(z.string()).readonly(),
+    hasUnreadFile: z.boolean(),
+    hasNewerNotice: z.boolean(),
   }) satisfies z.ZodType<BidReadiness>,
+  watch: z.object({
+    checkedAt: instantSchema.nullable(),
+    newerNotice: noticeSchema.extend({ isRead: z.boolean() }).nullable(),
+  }),
+  fileNews: z
+    .object({
+      quotes: z.array(z.string()).readonly(),
+      check: z.object({ note: z.string(), checkedAt: instantSchema }).nullable(),
+    })
+    .nullable(),
   unexplainedChanges: z.array(
     z.object({
       id: z.string(),
@@ -135,6 +148,13 @@ export const approvalRequestSchema = z.object({
   sourceVersions: sourceVersionsSchema,
 });
 
+export const noticeChoiceSchema = z.object({ noticeId: z.string() });
+
+export const fileCheckSchema = z.object({
+  noticeId: z.string(),
+  note: z.string().trim().min(1).max(1000),
+});
+
 export const factChangeSchema = z.object({
   version: versionSchema,
   value: valueSchema,
@@ -147,4 +167,6 @@ export type Rule = z.infer<typeof ruleSchema>;
 export type BidPromise = z.infer<typeof promiseSchema>;
 export type Bid = z.infer<typeof bidSchema>;
 export type ApprovalRequest = z.infer<typeof approvalRequestSchema>;
+export type NoticeChoice = z.infer<typeof noticeChoiceSchema>;
+export type FileCheck = z.infer<typeof fileCheckSchema>;
 export type FactChange = z.infer<typeof factChangeSchema>;

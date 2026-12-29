@@ -101,3 +101,15 @@ If the server stops, the job stays open. When the page asks for it and nothing h
 ## The buyer can accept another way
 
 If a check fails and the buyer wrote what happens then, the sentence can follow these words, for example "we will have the insurance before the award". The check is then excused, not passed, and the page says so. Without such words from the buyer, the promise stays broken.
+
+## The timer asks the real tender site
+
+Every 30 minutes the timer reads each tender from the public API of Find a Tender. It first saves which notice is the newest there. Then the AI reads the change, and the notice is saved together with its rules, or not at all. If the AI is busy, the next run tries again, and until then the page says that a new notice is not read yet.
+
+## A new notice never moves a bid by itself
+
+The page shows the new notice and the bid is not ready. The bid moves only when its person says so, because the move opens promises again and removes suggested sentences.
+
+## A changed file blocks the bid until a person reads it
+
+Often the real change is in a file behind the login of the buyer, and the agent cannot see it. So plain code looks for sentences about new or changed files in the message from the buyer. The bid is not ready until a person reads the file and writes what is different. In 90 real messages from December 2026, 22 had such a sentence. The words can miss a file, so this is a help and not a proof.

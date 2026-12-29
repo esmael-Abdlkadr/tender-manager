@@ -15,7 +15,21 @@
       "functions",
       "finance"
     ],
-    "unansweredRules": []
+    "unansweredRules": [],
+    "hasUnreadFile": true,
+    "hasNewerNotice": false
+  },
+  "watch": {
+    "checkedAt": null,
+    "newerNotice": null
+  },
+  "fileNews": {
+    "quotes": [
+      "An updated version of Document 1 (Instructions and Information) is published alongside this notice, with the changes highlighted in yellow.",
+      "The Stage 4 price scoring formula in Document 1 now applies the revised 40% weighting: (Lowest Overall Price Position / Tenderer's Overall Price Position) x 40.",
+      "Tenderers should review the updated Document 1 and take these changes into account when preparing their tenders."
+    ],
+    "check": null
   },
   "unexplainedChanges": [],
   "rules": [

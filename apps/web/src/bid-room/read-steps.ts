@@ -3,7 +3,10 @@ import type { BuyerChange } from '../bid/buyer-change';
 import { formatCount } from '../text/format';
 import type { AgentStep } from './agent-steps';
 
-export function readReviewSteps({ promises, readiness }: Bid, { rules }: BuyerChange): AgentStep[] {
+export function readReviewSteps(
+  { fileNews, promises, readiness }: Bid,
+  { rules }: BuyerChange,
+): AgentStep[] {
   const openCount = readiness.openPromises.length;
 
   return [
@@ -13,7 +16,14 @@ export function readReviewSteps({ promises, readiness }: Bid, { rules }: BuyerCh
     openCount === 0
       ? { title: 'You approved every new answer', state: 'done' }
       : { title: `Waiting for you: ${formatCount(openCount, 'answer')}`, state: 'active' },
+    ...(fileNews ? [readFileStep(fileNews)] : []),
   ];
+}
+
+function readFileStep({ check }: NonNullable<Bid['fileNews']>): AgentStep {
+  return check
+    ? { title: 'You read the new buyer file', state: 'done' }
+    : { title: 'Waiting for you: a new buyer file', state: 'active' };
 }
 
 export function readWritingSteps({ state }: Job): AgentStep[] {

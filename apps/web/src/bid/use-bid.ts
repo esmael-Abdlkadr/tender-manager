@@ -5,7 +5,14 @@ import {
   useQuery,
   useQueryClient,
 } from '@tanstack/react-query';
-import { type ApprovalRequest, type Bid, type BidPromise, bidSchema } from '@tender/contract';
+import {
+  type ApprovalRequest,
+  type Bid,
+  type BidPromise,
+  bidSchema,
+  type FileCheck,
+  type NoticeChoice,
+} from '@tender/contract';
 import { request, send, sendJson } from '../api/request';
 import { useVisit, visitQuery } from '../visitor/use-visit';
 import firstBidFile from './first-bid.json';
@@ -33,6 +40,31 @@ export function useApprove() {
       const { approvalVersion, id } = promise;
       const body: ApprovalRequest = { approvalVersion, sentence, sourceVersions };
       await sendJson('POST', `bids/${bidId}/promises/${id}/approve`, body);
+    },
+    onSettled: () => refreshBid(queryClient),
+  });
+}
+
+export function useTakeNotice() {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: async (noticeId: string) => {
+      const { bidId } = await queryClient.query(visitQuery);
+      const body: NoticeChoice = { noticeId };
+      await sendJson('POST', `bids/${bidId}/notice`, body);
+    },
+    onSettled: () => refreshBid(queryClient),
+  });
+}
+
+export function useCheckFile() {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: async (check: FileCheck) => {
+      const { bidId } = await queryClient.query(visitQuery);
+      await sendJson('POST', `bids/${bidId}/file-check`, check);
     },
     onSettled: () => refreshBid(queryClient),
   });

@@ -41,7 +41,14 @@ export async function insertDemoBid(
 export function createDemoBid(id: string, before: TenderAtNotice, after: TenderAtNotice): SavedBid {
   const facts = [...demoFacts];
   const sources = readSources({ facts, ruleVersions: before.ruleVersions });
-  return { ...after, id, facts, promises: createPromises(sources) };
+  return {
+    ...after,
+    id,
+    latestNotice: after.notice,
+    fileCheck: null,
+    facts,
+    promises: createPromises(sources),
+  };
 }
 
 export function findOpenPromises(saved: SavedBid): SavedPromise[] {

@@ -36,6 +36,8 @@ describe('bids', () => {
       isReady: false,
       openPromises: ['price', 'functions', 'finance'],
       unansweredRules: [],
+      hasUnreadFile: true,
+      hasNewerNotice: false,
     });
     expect(findPromise(bid, 'finance').status).toEqual({
       kind: 'checkAgain',
@@ -67,7 +69,7 @@ describe('bids', () => {
     ]);
   });
 
-  it('is ready again after a person approves the three sentences', async () => {
+  it('is ready again after a person approves three sentences and reads the new file', async () => {
     const visitor = await TestVisitor.start(testApp.url);
     const bid = await visitor.readBid();
 
@@ -75,10 +77,38 @@ describe('bids', () => {
       expect((await visitor.approve(bid, findPromise(bid, promiseId))).status).toBe(204);
     }
 
+    const approved = await visitor.readBid();
+    expect(approved.readiness).toMatchObject({ isReady: false, openPromises: [] });
+    expect((await visitor.checkFile(bid, 'Only the marks are different.')).status).toBe(204);
+
     const after = await visitor.readBid();
     expect(after.readiness.isReady).toBe(true);
+    expect(after.fileNews?.check?.note).toBe('Only the marks are different.');
     expect(after.promises.every(({ draft }) => draft === null)).toBe(true);
     expect(findPromise(after, 'finance').wording.sentence).toContain('{credit-score}');
+  });
+
+  it('shows the words of the buyer about the new file', async () => {
+    const visitor = await TestVisitor.start(testApp.url);
+
+    const { fileNews } = await visitor.readBid();
+
+    expect(fileNews?.check).toBeNull();
+    expect(fileNews?.quotes[0]).toBe(
+      'An updated version of Document 1 (Instructions and Information) is published alongside this notice, with the changes highlighted in yellow.',
+    );
+  });
+
+  it('saves what a person found in the new file only once', async () => {
+    const visitor = await TestVisitor.start(testApp.url);
+    const bid = await visitor.readBid();
+    const oldNotice = { ...bid, notice: { ...bid.notice, id: '117000-2026' } };
+
+    expect((await visitor.checkFile(oldNotice, 'The marks.')).status).toBe(409);
+    expect((await visitor.checkFile(bid, '   ')).status).toBe(400);
+    expect((await visitor.checkFile(bid, 'The marks.')).status).toBe(204);
+    expect((await visitor.checkFile(bid, 'Nothing.')).status).toBe(409);
+    expect((await visitor.readBid()).fileNews?.check?.note).toBe('The marks.');
   });
 
   it('keeps the words that the person wrote', async () => {
@@ -159,6 +189,7 @@ describe('bids', () => {
     await visitor.approve(bid, findPromise(bid, 'price'));
     const lowSales = { version: 1, value: { kind: 'money', pence: 100 } };
     await visitor.sendJson('PUT', 'facts/yearly-sales', lowSales);
+    await visitor.checkFile(bid, 'Nothing.');
 
     await visitor.replay();
 
@@ -173,6 +204,7 @@ describe('bids', () => {
     expect((await bob.request(`bids/${alice.bidId}`)).status).toBe(404);
     expect((await bob.replay(alice.bidId)).status).toBe(404);
     expect((await bob.approve(bid, findPromise(bid, 'price'))).status).toBe(404);
+    expect((await bob.checkFile(bid, 'Nothing.')).status).toBe(404);
     expect(await alice.readBid()).toEqual(bid);
   });
 

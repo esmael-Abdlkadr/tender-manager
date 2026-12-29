@@ -5,16 +5,23 @@ import { AppModule } from '../app.module.js';
 import { LANGUAGE_MODELS, type LanguageModel } from '../ai/language-model.js';
 import { ENVIRONMENT, type Environment } from '../config/environment.js';
 import { configureApp } from '../configure-app.js';
+import { FindTender } from '../tenders/find-tender.js';
+import { FakeFindTender } from './fake-find-tender.js';
 
 export const timerSecret = 'timer-secret-that-is-only-for-tests';
 
-type TestAppOptions = { databaseUrl?: string; models?: readonly LanguageModel[] };
+type TestAppOptions = {
+  databaseUrl?: string;
+  models?: readonly LanguageModel[];
+  findTender?: Pick<FindTender, 'readRecord'>;
+};
 
 export type TestApp = { app: NestExpressApplication; url: string };
 
 export async function startTestApp({
-  databaseUrl = inject('databaseUrls').app,
+  databaseUrl = inject('databases').app,
   models = [],
+  findTender = new FakeFindTender(),
 }: TestAppOptions = {}): Promise<TestApp> {
   const environment: Environment = {
     NODE_ENV: 'test',
@@ -28,6 +35,8 @@ export async function startTestApp({
     .useValue(environment)
     .overrideProvider(LANGUAGE_MODELS)
     .useValue(models)
+    .overrideProvider(FindTender)
+    .useValue(findTender)
     .compile();
 
   const app = testingModule.createNestApplication<NestExpressApplication>({ logger: false });

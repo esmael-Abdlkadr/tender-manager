@@ -1,6 +1,8 @@
 import type { Section } from '@tender/engine';
 import { z } from 'zod';
 
+export const messageSectionId = 'message';
+
 const instantSchema = z.iso.datetime({ offset: true });
 
 const awardCriterionSchema = z.object({
@@ -19,24 +21,24 @@ const lotSchema = z.object({
   }),
 });
 
-const releaseSchema = z.object({
-  id: z.string(),
-  date: instantSchema,
-  tender: z.object({
-    description: z.string(),
-    tenderPeriod: z.object({ endDate: instantSchema }),
-    contractTerms: z.object({ financialTerms: z.string() }),
-    riskDetails: z.string(),
-    lots: z.tuple([lotSchema]),
-    amendments: z.array(z.object({ description: z.string() })).default([]),
-  }),
+const tenderSchema = z.object({
+  description: z.string(),
+  tenderPeriod: z.object({ endDate: instantSchema }),
+  contractTerms: z.object({ financialTerms: z.string() }),
+  riskDetails: z.string(),
+  lots: z.tuple([lotSchema]),
+  amendments: z.array(z.object({ description: z.string() })).default([]),
 });
+
+const releaseSchema = z
+  .object({ id: z.string(), date: instantSchema, tender: z.unknown() })
+  .transform(({ id, date, tender }) => ({ id, publishedAt: new Date(date), tender }));
 
 const recordPackageSchema = z.object({
-  records: z.tuple([z.object({ ocid: z.string(), releases: z.array(releaseSchema) })]),
+  records: z.tuple([z.object({ releases: z.array(releaseSchema).min(1) })]),
 });
 
-type Release = z.infer<typeof releaseSchema>;
+export type Release = z.infer<typeof releaseSchema>;
 
 export type Notice = {
   id: string;
@@ -46,18 +48,29 @@ export type Notice = {
   sections: Section[];
 };
 
-export function readNotices(recordPackage: unknown): Notice[] {
+export function readReleases(recordPackage: unknown): Release[] {
   const [record] = recordPackageSchema.parse(recordPackage).records;
-  return record.releases.map((release) => ({
-    id: release.id,
-    url: `https://www.find-tender.service.gov.uk/Notice/${release.id}`,
-    publishedAt: new Date(release.date),
-    closesAt: new Date(release.tender.tenderPeriod.endDate),
-    sections: readSections(release),
-  }));
+  return record.releases.toSorted(
+    (left, right) => left.publishedAt.getTime() - right.publishedAt.getTime(),
+  );
 }
 
-function readSections({ tender }: Release): Section[] {
+export function readNotice({ id, publishedAt, tender: data }: Release): Notice {
+  const tender = tenderSchema.parse(data);
+  return {
+    id,
+    url: noticeUrl(id),
+    publishedAt,
+    closesAt: new Date(tender.tenderPeriod.endDate),
+    sections: readSections(tender),
+  };
+}
+
+export function noticeUrl(noticeId: string): string {
+  return `https://www.find-tender.service.gov.uk/Notice/${noticeId}`;
+}
+
+function readSections(tender: z.infer<typeof tenderSchema>): Section[] {
   const [lot] = tender.lots;
   const sections: Section[] = [
     { id: 'description', title: 'What the buyer needs', text: tender.description },
@@ -85,7 +98,7 @@ function readSections({ tender }: Release): Section[] {
       text: description,
     })),
     ...tender.amendments.map(({ description }) => ({
-      id: 'message',
+      id: messageSectionId,
       title: 'The message from the buyer',
       text: description,
     })),

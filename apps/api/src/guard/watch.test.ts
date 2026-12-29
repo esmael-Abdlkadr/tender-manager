@@ -1,0 +1,158 @@
+import type { Bid } from '@tender/contract';
+import { afterEach, beforeEach, describe, expect, inject, it } from 'vitest';
+import { FakeFindTender } from '../testing/fake-find-tender.js';
+import { answered, FakeModel } from '../testing/fake-model.js';
+import { startTestApp, type TestApp, timerSecret } from '../testing/test-app.js';
+import { createTestDatabase, type TestDatabase } from '../testing/test-database.js';
+import { TestVisitor } from '../testing/test-visitor.js';
+
+const message = 'The last day to send your tender is now 20 January 2027.';
+
+const earlierDeadline = {
+  id: '119999-2026',
+  date: '2026-12-30T10:00:00Z',
+  tender: {
+    tenderPeriod: { endDate: '2027-01-20T12:00:00Z' },
+    amendments: [{ description: message }],
+  },
+};
+
+const deadlineReading = answered({
+  rules: [
+    {
+      ruleId: 'last-day',
+      title: 'Last day to send',
+      value: '2027-01-20T12:00:00Z',
+      quotes: [
+        { sectionId: 'last-day', text: '2027-01-20T12:00:00Z', limit: null },
+        { sectionId: 'message', text: message, limit: null },
+      ],
+      otherWay: null,
+    },
+  ],
+});
+
+describe('watching a tender', () => {
+  let database: TestDatabase;
+  let findTender: FakeFindTender;
+  let model: FakeModel;
+  let testApp: TestApp;
+  let visitor: TestVisitor;
+
+  beforeEach(async () => {
+    database = await createTestDatabase(inject('databases').template);
+    findTender = new FakeFindTender();
+    model = new FakeModel();
+    testApp = await startTestApp({ databaseUrl: database.app, findTender, models: [model] });
+    visitor = await TestVisitor.start(testApp.url);
+  });
+
+  afterEach(async () => {
+    await testApp.app.close();
+    await database.drop();
+  });
+
+  async function runTimer(): Promise<unknown> {
+    const response = await fetch(`${testApp.url}/api/timer`, {
+      method: 'POST',
+      headers: { authorization: `Bearer ${timerSecret}` },
+    });
+    return response.json();
+  }
+
+  function useNotice(noticeId: string): Promise<Response> {
+    return visitor.sendJson('POST', `bids/${visitor.bidId}/notice`, { noticeId });
+  }
+
+  function openPromises({ readiness }: Bid): readonly string[] {
+    return readiness.openPromises;
+  }
+
+  it('saves the time of the check when nothing is new', async () => {
+    expect((await visitor.readBid()).watch).toEqual({ checkedAt: null, newerNotice: null });
+
+    expect(await runTimer()).toMatchObject({ checkedTenders: 1, newNotices: 0, failures: 0 });
+
+    const { watch } = await visitor.readBid();
+    expect(Date.parse(watch.checkedAt ?? '')).toBeGreaterThan(Date.now() - 60_000);
+    expect(watch.newerNotice).toBeNull();
+    expect(model.questions).toEqual([]);
+  });
+
+  it('reads a new notice and moves the bid only when the person says so', async () => {
+    findTender.publish(earlierDeadline);
+    model.willReply(deadlineReading);
+
+    expect(await runTimer()).toMatchObject({ newNotices: 1, failures: 0 });
+
+    const before = await visitor.readBid();
+    expect(before.notice.id).toBe('118818-2026');
+    expect(before.readiness).toMatchObject({ isReady: false, hasNewerNotice: true });
+    expect(before.watch.newerNotice).toMatchObject({ id: earlierDeadline.id, isRead: true });
+    expect(openPromises(before)).toEqual(['price', 'functions', 'finance']);
+
+    expect((await useNotice(earlierDeadline.id)).status).toBe(204);
+
+    const after = await visitor.readBid();
+    expect(after.notice).toMatchObject({
+      id: earlierDeadline.id,
+      closesAt: '2027-01-20T12:00:00.000Z',
+    });
+    expect(after.watch.newerNotice).toBeNull();
+    expect(after.fileNews).toBeNull();
+    expect(after.unexplainedChanges).toEqual([]);
+    expect(openPromises(after)).toContain('deadline');
+    expect(after.promises.every(({ draft }) => draft === null)).toBe(true);
+    expect((await useNotice(earlierDeadline.id)).status).toBe(409);
+  });
+
+  it('says that a notice is not read while the model is busy, then reads it later', async () => {
+    findTender.publish(earlierDeadline);
+    model.willReply({ kind: 'busy' });
+
+    expect(await runTimer()).toMatchObject({ checkedTenders: 1, failures: 1 });
+
+    const { readiness, watch } = await visitor.readBid();
+    expect(readiness.hasNewerNotice).toBe(true);
+    expect(watch.newerNotice).toMatchObject({ id: earlierDeadline.id, isRead: false });
+    expect((await useNotice(earlierDeadline.id)).status).toBe(409);
+
+    model.willReply(deadlineReading);
+    expect(await runTimer()).toMatchObject({ failures: 0 });
+    expect((await visitor.readBid()).watch.newerNotice?.isRead).toBe(true);
+  });
+
+  it('shows a notice that it cannot read', async () => {
+    findTender.publish({ ...earlierDeadline, tender: { lots: [] } });
+
+    expect(await runTimer()).toMatchObject({ failures: 1 });
+
+    expect((await visitor.readBid()).watch.newerNotice).toEqual({
+      id: earlierDeadline.id,
+      url: 'https://www.find-tender.service.gov.uk/Notice/119999-2026',
+      publishedAt: '2026-12-30T10:00:00.000Z',
+      isRead: false,
+    });
+    expect(model.questions).toEqual([]);
+  });
+
+  it('does not say that it checked when the site is down', async () => {
+    findTender.goDown();
+
+    expect(await runTimer()).toMatchObject({ checkedTenders: 0, failures: 1 });
+
+    expect((await visitor.readBid()).watch.checkedAt).toBeNull();
+  });
+
+  it('saves a new notice once when the timer runs two times together', async () => {
+    findTender.publish(earlierDeadline);
+    model.willReply(deadlineReading, deadlineReading);
+
+    await Promise.all([runTimer(), runTimer()]);
+
+    expect((await visitor.readBid()).watch.newerNotice?.isRead).toBe(true);
+    expect((await useNotice(earlierDeadline.id)).status).toBe(204);
+    const lastDay = (await visitor.readBid()).rules.find(({ id }) => id === 'last-day');
+    expect(lastDay?.version).toBe(2);
+  });
+});

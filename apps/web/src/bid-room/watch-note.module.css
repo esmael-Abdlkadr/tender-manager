@@ -1,0 +1,22 @@
+.quiet {
+  color: var(--color-text-quiet);
+}
+
+.news {
+  display: grid;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  border-radius: var(--radius);
+  background: var(--color-open-soft);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-4);
+  align-items: center;
+}
+
+.error {
+  color: var(--color-broken);
+}

@@ -35,6 +35,14 @@ test('a person answers the change of 15 December and replays it', async ({ page 
   await approve(page);
   await page.getByRole('link', { name: `Next: ${finance}` }).click();
   await approve(page);
+  await expect(page.getByText('Not ready: new buyer file to read')).toBeVisible();
+
+  await page.getByRole('link', { name: 'Buyer documents' }).click();
+  await expect(page.getByText('An updated version of Document 1')).toBeVisible();
+  await expect(page.getByRole('button', { name: 'I read the new file' })).toBeDisabled();
+  await page.getByRole('textbox', { name: 'What is different?' }).fill('Only the marks.');
+  await page.getByRole('button', { name: 'I read the new file' }).click();
+  await expect(page.getByText('Only the marks.')).toBeVisible();
   await expect(page.getByText('Ready to send')).toBeVisible();
 
   await page.reload();

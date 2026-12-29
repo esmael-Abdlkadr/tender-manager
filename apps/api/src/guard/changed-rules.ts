@@ -5,6 +5,11 @@ import type { ChangeInput, ChangeReading } from './read-change.js';
 
 type Sections = Pick<NoticeRow, 'sections'>;
 
+export function currentRules(ruleVersions: readonly RuleVersionRow[]): RuleVersionRow[] {
+  const versionsByRule = Map.groupBy(ruleVersions, ({ ruleId }) => ruleId);
+  return [...versionsByRule.values()].flatMap((versions) => versions.at(-1) ?? []);
+}
+
 export function toChangeInput(
   rules: readonly RuleVersionRow[],
   before: Sections,

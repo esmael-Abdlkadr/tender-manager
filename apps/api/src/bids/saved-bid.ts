@@ -2,13 +2,15 @@ import type { Bid, BidPromise, Rule } from '@tender/contract';
 import {
   bidReadiness,
   compareSections,
+  findFileNews,
   promiseStatus,
   type SectionChange,
   type Source,
   type Sources,
   type Wording,
 } from '@tender/engine';
-import type { TenderAtNotice } from '../tenders/tenders.queries.js';
+import { messageSectionId, noticeUrl } from '../tenders/notice-reader.js';
+import type { LatestNotice, TenderAtNotice } from '../tenders/tenders.queries.js';
 import type { PromiseApproval, PromiseDraft, SavedBid, SavedPromise } from './bids.queries.js';
 
 export function toBid(saved: SavedBid): Bid {
@@ -18,6 +20,8 @@ export function toBid(saved: SavedBid): Bid {
   const promises = saved.promises.map((promise) =>
     checkPromise(promise, sources, notice.publishedAt),
   );
+  const newerNotice = findNewerNotice(saved);
+  const fileNews = readFileNews(saved);
 
   return {
     id,
@@ -29,15 +33,50 @@ export function toBid(saved: SavedBid): Bid {
       publishedAt: notice.publishedAt.toISOString(),
       closesAt: notice.closesAt.toISOString(),
     },
-    readiness: bidReadiness(
+    readiness: bidReadiness({
       promises,
-      rules.map((rule) => rule.id),
-    ),
+      ruleIds: rules.map((rule) => rule.id),
+      hasUnreadFile: fileNews?.check === null,
+      hasNewerNotice: newerNotice !== null,
+    }),
+    watch: { checkedAt: tender.checkedAt?.toISOString() ?? null, newerNotice },
+    fileNews,
     unexplainedChanges: findUnexplainedChanges(saved),
     rules,
     facts,
     promises,
   };
+}
+
+function findNewerNotice({
+  notice,
+  latestNotice,
+  tender: { latestNoticeId, latestNoticeAt },
+}: SavedBid): Bid['watch']['newerNotice'] {
+  const onSite: LatestNotice =
+    latestNoticeId && latestNoticeAt
+      ? { id: latestNoticeId, publishedAt: latestNoticeAt }
+      : latestNotice;
+  const isRead = onSite.publishedAt <= latestNotice.publishedAt;
+  const { id, publishedAt } = isRead ? latestNotice : onSite;
+
+  return publishedAt > notice.publishedAt
+    ? { id, url: noticeUrl(id), publishedAt: publishedAt.toISOString(), isRead }
+    : null;
+}
+
+function readFileNews({ fileCheck, notice }: SavedBid): Bid['fileNews'] {
+  const message = notice.sections.find(({ id }) => id === messageSectionId);
+  const quotes = findFileNews(message?.text ?? '');
+  return quotes.length === 0
+    ? null
+    : {
+        quotes,
+        check: fileCheck && {
+          note: fileCheck.note,
+          checkedAt: fileCheck.checkedAt.toISOString(),
+        },
+      };
 }
 
 export function readSources({

@@ -65,6 +65,10 @@ export class TestVisitor {
     });
   }
 
+  checkFile({ id, notice }: Bid, note: string): Promise<Response> {
+    return this.sendJson('POST', `bids/${id}/file-check`, { noticeId: notice.id, note });
+  }
+
   askAgent(promiseId: string): Promise<Response> {
     return this.request(`bids/${this.bidId}/promises/${promiseId}/draft`, { method: 'POST' });
   }

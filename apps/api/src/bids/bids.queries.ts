@@ -1,10 +1,15 @@
-import type { Fact, Job } from '@tender/contract';
+import type { Fact, FileCheck, Job } from '@tender/contract';
 import type { Wording } from '@tender/engine';
-import { and, asc, desc, eq } from 'drizzle-orm';
+import { and, asc, desc, eq, inArray } from 'drizzle-orm';
 import { listFacts } from '../company/company.queries.js';
 import type { Transaction } from '../db/database.js';
-import { approval, bid, bidPromise, draft, job } from '../db/schema.js';
-import { readTenderAt, type TenderAtNotice } from '../tenders/tenders.queries.js';
+import { approval, bid, bidPromise, draft, fileCheck, job } from '../db/schema.js';
+import {
+  findLatestNotice,
+  type LatestNotice,
+  readTenderAt,
+  type TenderAtNotice,
+} from '../tenders/tenders.queries.js';
 import type { VisitorId } from '../visitors/visitor-id.js';
 
 export type PromiseApproval = Wording & { promiseId: string; version: number };
@@ -26,8 +31,12 @@ export type SavedPromise = {
   job: Job | null;
 };
 
+export type SavedFileCheck = { note: string; checkedAt: Date };
+
 export type SavedBid = TenderAtNotice & {
   id: string;
+  latestNotice: LatestNotice;
+  fileCheck: SavedFileCheck | null;
   facts: Fact[];
   promises: SavedPromise[];
 };
@@ -44,9 +53,12 @@ export async function readBid(
   if (!row) {
     return null;
   }
+  const current = await readTenderAt(tx, row.noticeId);
   return {
-    ...(await readTenderAt(tx, row.noticeId)),
+    ...current,
     id: row.id,
+    latestNotice: await findLatestNotice(tx, current.tender.id),
+    fileCheck: await findFileCheck(tx, visitorId, bidId, row.noticeId),
     facts: await listFacts(tx, visitorId),
     promises: await listPromises(tx, visitorId, bidId),
   };
@@ -70,6 +82,52 @@ export async function deleteBid(
     .delete(bid)
     .where(and(eq(bid.visitorId, visitorId), eq(bid.id, bidId)));
   return rowCount === 1;
+}
+
+export async function moveBid(
+  tx: Transaction,
+  visitorId: VisitorId,
+  bidId: string,
+  noticeId: string,
+): Promise<void> {
+  const ofBid = and(eq(bid.visitorId, visitorId), eq(bid.id, bidId));
+  await tx.update(bid).set({ noticeId }).where(ofBid);
+
+  const promiseIds = tx
+    .select({ id: bidPromise.id })
+    .from(bidPromise)
+    .where(and(eq(bidPromise.visitorId, visitorId), eq(bidPromise.bidId, bidId)));
+  await tx
+    .delete(draft)
+    .where(and(eq(draft.visitorId, visitorId), inArray(draft.promiseId, promiseIds)));
+}
+
+export async function insertFileCheck(
+  tx: Transaction,
+  visitorId: VisitorId,
+  bidId: string,
+  check: FileCheck,
+): Promise<void> {
+  await tx.insert(fileCheck).values({ ...check, visitorId, bidId });
+}
+
+async function findFileCheck(
+  tx: Transaction,
+  visitorId: VisitorId,
+  bidId: string,
+  noticeId: string,
+): Promise<SavedFileCheck | null> {
+  const [row] = await tx
+    .select({ note: fileCheck.note, checkedAt: fileCheck.checkedAt })
+    .from(fileCheck)
+    .where(
+      and(
+        eq(fileCheck.visitorId, visitorId),
+        eq(fileCheck.bidId, bidId),
+        eq(fileCheck.noticeId, noticeId),
+      ),
+    );
+  return row ?? null;
 }
 
 export async function insertPromises(

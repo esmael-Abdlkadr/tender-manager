@@ -1,8 +1,13 @@
 import { Inject, Injectable } from '@nestjs/common';
 import { Database } from '../db/database.js';
-import type { VisitorId } from '../visitors/visitor-id.js';
 import { type AiTask, askModels, type AskResult } from './ai-task.js';
-import { findAnswer, insertAnswer, type SavedAnswer, takeCall } from './ai.queries.js';
+import {
+  findAnswer,
+  insertAnswer,
+  type SavedAnswer,
+  type Spender,
+  takeCall,
+} from './ai.queries.js';
 import { LANGUAGE_MODELS, type LanguageModel } from './language-model.js';
 
 export type AiFailure = Exclude<AskResult<never>, { kind: 'answered' }> | { kind: 'notConnected' };
@@ -23,7 +28,7 @@ export class AiService {
   ) {}
 
   async ask<Input extends object, Answer>(
-    visitorId: VisitorId,
+    spender: Spender,
     task: AiTask<Input, Answer>,
     input: Input,
   ): Promise<AiResult<Answer>> {
@@ -36,7 +41,7 @@ export class AiService {
     }
 
     const result = await askModels(this.models, task, input, () =>
-      this.database.asSystem((tx) => takeCall(tx, visitorId)),
+      this.database.asSystem((tx) => takeCall(tx, spender)),
     );
     if (result.kind !== 'answered') {
       return result;

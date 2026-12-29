@@ -26,11 +26,19 @@ export function BidBar() {
   );
 }
 
-function describeReadiness({ isReady, openPromises, unansweredRules }: Bid['readiness']): string {
+function describeReadiness(readiness: Bid['readiness']): string {
+  const { hasNewerNotice, hasUnreadFile, isReady, openPromises, unansweredRules } = readiness;
   if (isReady) {
     return 'Ready to send';
   }
-  return openPromises.length > 0
-    ? `Not ready: ${formatCount(openPromises.length, 'promise')} to check`
-    : `Not ready: ${formatCount(unansweredRules.length, 'rule')} without an answer`;
+  if (hasNewerNotice) {
+    return 'Not ready: new notice from the buyer';
+  }
+  if (openPromises.length > 0) {
+    return `Not ready: ${formatCount(openPromises.length, 'promise')} to check`;
+  }
+  if (hasUnreadFile) {
+    return 'Not ready: new buyer file to read';
+  }
+  return `Not ready: ${formatCount(unansweredRules.length, 'rule')} without an answer`;
 }

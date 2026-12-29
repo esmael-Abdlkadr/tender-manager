@@ -1,7 +1,7 @@
-import type { DatabaseUrls } from './test-database.js';
+import type { SharedDatabases } from './test-database.js';
 
 declare module 'vitest' {
   export interface ProvidedContext {
-    databaseUrls: DatabaseUrls;
+    databases: SharedDatabases;
   }
 }

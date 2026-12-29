@@ -87,7 +87,8 @@ test('private answers are never cached', async ({ request }) => {
   expect(response.headers()['cache-control']).toBe('no-store');
 });
 
-test('the timer needs the right secret', async ({ request }) => {
+test('the timer needs the right secret', async ({ isMobile, request }) => {
+  test.skip(isMobile, 'The timer asks the real tender site, so it runs once');
   const runTimer = (secret: string) =>
     request.post('/api/timer', { headers: { authorization: `Bearer ${secret}` } });
 

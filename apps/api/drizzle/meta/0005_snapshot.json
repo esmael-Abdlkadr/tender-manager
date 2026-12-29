@@ -1,0 +1,1248 @@
+{
+  "id": "d944875c-56d3-46ed-aca5-8c1c32723e59",
+  "prevId": "4176c2bc-8228-403a-af67-1ea082e7cf0c",
+  "version": "7",
+  "dialect": "postgresql",
+  "tables": {
+    "public.ai_answer": {
+      "name": "ai_answer",
+      "schema": "",
+      "columns": {
+        "key": {
+          "name": "key",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "task": {
+          "name": "task",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "task_version": {
+          "name": "task_version",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "model": {
+          "name": "model",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "answer": {
+          "name": "answer",
+          "type": "jsonb",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "answered_at": {
+          "name": "answered_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.ai_usage": {
+      "name": "ai_usage",
+      "schema": "",
+      "columns": {
+        "day": {
+          "name": "day",
+          "type": "date",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "spender": {
+          "name": "spender",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "calls": {
+          "name": "calls",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {},
+      "compositePrimaryKeys": {
+        "ai_usage_day_spender_pk": {
+          "name": "ai_usage_day_spender_pk",
+          "columns": [
+            "day",
+            "spender"
+          ]
+        }
+      },
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.approval": {
+      "name": "approval",
+      "schema": "",
+      "columns": {
+        "visitor_id": {
+          "name": "visitor_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "promise_id": {
+          "name": "promise_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "version": {
+          "name": "version",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "sentence": {
+          "name": "sentence",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "checks": {
+          "name": "checks",
+          "type": "jsonb",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "source_versions": {
+          "name": "source_versions",
+          "type": "jsonb",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "approved_at": {
+          "name": "approved_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {
+        "approval_visitor_id_index": {
+          "name": "approval_visitor_id_index",
+          "columns": [
+            {
+              "expression": "visitor_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "with": {},
+          "method": "btree",
+          "concurrently": false
+        }
+      },
+      "foreignKeys": {
+        "approval_visitor_id_visitor_id_fk": {
+          "name": "approval_visitor_id_visitor_id_fk",
+          "tableFrom": "approval",
+          "columnsFrom": [
+            "visitor_id"
+          ],
+          "tableTo": "visitor",
+          "columnsTo": [
+            "id"
+          ],
+          "onUpdate": "no action",
+          "onDelete": "cascade"
+        },
+        "approval_promise_id_bid_promise_id_fk": {
+          "name": "approval_promise_id_bid_promise_id_fk",
+          "tableFrom": "approval",
+          "columnsFrom": [
+            "promise_id"
+          ],
+          "tableTo": "bid_promise",
+          "columnsTo": [
+            "id"
+          ],
+          "onUpdate": "no action",
+          "onDelete": "cascade"
+        }
+      },
+      "compositePrimaryKeys": {
+        "approval_promise_id_version_pk": {
+          "name": "approval_promise_id_version_pk",
+          "columns": [
+            "promise_id",
+            "version"
+          ]
+        }
+      },
+      "uniqueConstraints": {},
+      "policies": {
+        "visible_to_owner": {
+          "name": "visible_to_owner",
+          "as": "PERMISSIVE",
+          "for": "ALL",
+          "to": [
+            "tender_app"
+          ],
+          "using": "\"approval\".\"visitor_id\" = nullif(current_setting('app.visitor_id', true), '')::uuid",
+          "withCheck": "\"approval\".\"visitor_id\" = nullif(current_setting('app.visitor_id', true), '')::uuid"
+        }
+      },
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.bid": {
+      "name": "bid",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "visitor_id": {
+          "name": "visitor_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "notice_id": {
+          "name": "notice_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        }
+      },
+      "indexes": {
+        "bid_visitor_id_index": {
+          "name": "bid_visitor_id_index",
+          "columns": [
+            {
+              "expression": "visitor_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "with": {},
+          "method": "btree",
+          "concurrently": false
+        }
+      },
+      "foreignKeys": {
+        "bid_visitor_id_visitor_id_fk": {
+          "name": "bid_visitor_id_visitor_id_fk",
+          "tableFrom": "bid",
+          "columnsFrom": [
+            "visitor_id"
+          ],
+          "tableTo": "visitor",
+          "columnsTo": [
+            "id"
+          ],
+          "onUpdate": "no action",
+          "onDelete": "cascade"
+        },
+        "bid_notice_id_notice_id_fk": {
+          "name": "bid_notice_id_notice_id_fk",
+          "tableFrom": "bid",
+          "columnsFrom": [
+            "notice_id"
+          ],
+          "tableTo": "notice",
+          "columnsTo": [
+            "id"
+          ],
+          "onUpdate": "no action",
+          "onDelete": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {
+        "visible_to_owner": {
+          "name": "visible_to_owner",
+          "as": "PERMISSIVE",
+          "for": "ALL",
+          "to": [
+            "tender_app"
+          ],
+          "using": "\"bid\".\"visitor_id\" = nullif(current_setting('app.visitor_id', true), '')::uuid",
+          "withCheck": "\"bid\".\"visitor_id\" = nullif(current_setting('app.visitor_id', true), '')::uuid"
+        }
+      },
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.bid_promise": {
+      "name": "bid_promise",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "visitor_id": {
+          "name": "visitor_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "bid_id": {
+          "name": "bid_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "key": {
+          "name": "key",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "position": {
+          "name": "position",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "title": {
+          "name": "title",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "bid_promise_visitor_id_visitor_id_fk": {
+          "name": "bid_promise_visitor_id_visitor_id_fk",
+          "tableFrom": "bid_promise",
+          "columnsFrom": [
+            "visitor_id"
+          ],
+          "tableTo": "visitor",
+          "columnsTo": [
+            "id"
+          ],
+          "onUpdate": "no action",
+          "onDelete": "cascade"
+        },
+        "bid_promise_bid_id_bid_id_fk": {
+          "name": "bid_promise_bid_id_bid_id_fk",
+          "tableFrom": "bid_promise",
+          "columnsFrom": [
+            "bid_id"
+          ],
+          "tableTo": "bid",
+          "columnsTo": [
+            "id"
+          ],
+          "onUpdate": "no action",
+          "onDelete": "cascade"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {
+        "bid_promise_bidId_key_unique": {
+          "name": "bid_promise_bidId_key_unique",
+          "columns": [
+            "bid_id",
+            "key"
+          ],
+          "nullsNotDistinct": false
+        }
+      },
+      "policies": {
+        "visible_to_owner": {
+          "name": "visible_to_owner",
+          "as": "PERMISSIVE",
+          "for": "ALL",
+          "to": [
+            "tender_app"
+          ],
+          "using": "\"bid_promise\".\"visitor_id\" = nullif(current_setting('app.visitor_id', true), '')::uuid",
+          "withCheck": "\"bid_promise\".\"visitor_id\" = nullif(current_setting('app.visitor_id', true), '')::uuid"
+        }
+      },
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.draft": {
+      "name": "draft",
+      "schema": "",
+      "columns": {
+        "promise_id": {
+          "name": "promise_id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "visitor_id": {
+          "name": "visitor_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "meaning": {
+          "name": "meaning",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "sentence": {
+          "name": "sentence",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "checks": {
+          "name": "checks",
+          "type": "jsonb",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "source_versions": {
+          "name": "source_versions",
+          "type": "jsonb",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "unproven": {
+          "name": "unproven",
+          "type": "jsonb",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "model": {
+          "name": "model",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "answered_at": {
+          "name": "answered_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "is_saved_answer": {
+          "name": "is_saved_answer",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": true
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "draft_promise_id_bid_promise_id_fk": {
+          "name": "draft_promise_id_bid_promise_id_fk",
+          "tableFrom": "draft",
+          "columnsFrom": [
+            "promise_id"
+          ],
+          "tableTo": "bid_promise",
+          "columnsTo": [
+            "id"
+          ],
+          "onUpdate": "no action",
+          "onDelete": "cascade"
+        },
+        "draft_visitor_id_visitor_id_fk": {
+          "name": "draft_visitor_id_visitor_id_fk",
+          "tableFrom": "draft",
+          "columnsFrom": [
+            "visitor_id"
+          ],
+          "tableTo": "visitor",
+          "columnsTo": [
+            "id"
+          ],
+          "onUpdate": "no action",
+          "onDelete": "cascade"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {
+        "visible_to_owner": {
+          "name": "visible_to_owner",
+          "as": "PERMISSIVE",
+          "for": "ALL",
+          "to": [
+            "tender_app"
+          ],
+          "using": "\"draft\".\"visitor_id\" = nullif(current_setting('app.visitor_id', true), '')::uuid",
+          "withCheck": "\"draft\".\"visitor_id\" = nullif(current_setting('app.visitor_id', true), '')::uuid"
+        }
+      },
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.fact_version": {
+      "name": "fact_version",
+      "schema": "",
+      "columns": {
+        "visitor_id": {
+          "name": "visitor_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "fact_id": {
+          "name": "fact_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "version": {
+          "name": "version",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "title": {
+          "name": "title",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "value": {
+          "name": "value",
+          "type": "jsonb",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "is_private": {
+          "name": "is_private",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "fact_version_visitor_id_visitor_id_fk": {
+          "name": "fact_version_visitor_id_visitor_id_fk",
+          "tableFrom": "fact_version",
+          "columnsFrom": [
+            "visitor_id"
+          ],
+          "tableTo": "visitor",
+          "columnsTo": [
+            "id"
+          ],
+          "onUpdate": "no action",
+          "onDelete": "cascade"
+        }
+      },
+      "compositePrimaryKeys": {
+        "fact_version_visitor_id_fact_id_version_pk": {
+          "name": "fact_version_visitor_id_fact_id_version_pk",
+          "columns": [
+            "visitor_id",
+            "fact_id",
+            "version"
+          ]
+        }
+      },
+      "uniqueConstraints": {},
+      "policies": {
+        "visible_to_owner": {
+          "name": "visible_to_owner",
+          "as": "PERMISSIVE",
+          "for": "ALL",
+          "to": [
+            "tender_app"
+          ],
+          "using": "\"fact_version\".\"visitor_id\" = nullif(current_setting('app.visitor_id', true), '')::uuid",
+          "withCheck": "\"fact_version\".\"visitor_id\" = nullif(current_setting('app.visitor_id', true), '')::uuid"
+        }
+      },
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.file_check": {
+      "name": "file_check",
+      "schema": "",
+      "columns": {
+        "visitor_id": {
+          "name": "visitor_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "bid_id": {
+          "name": "bid_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "notice_id": {
+          "name": "notice_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "note": {
+          "name": "note",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "checked_at": {
+          "name": "checked_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {
+        "file_check_visitor_id_index": {
+          "name": "file_check_visitor_id_index",
+          "columns": [
+            {
+              "expression": "visitor_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "with": {},
+          "method": "btree",
+          "concurrently": false
+        }
+      },
+      "foreignKeys": {
+        "file_check_visitor_id_visitor_id_fk": {
+          "name": "file_check_visitor_id_visitor_id_fk",
+          "tableFrom": "file_check",
+          "columnsFrom": [
+            "visitor_id"
+          ],
+          "tableTo": "visitor",
+          "columnsTo": [
+            "id"
+          ],
+          "onUpdate": "no action",
+          "onDelete": "cascade"
+        },
+        "file_check_bid_id_bid_id_fk": {
+          "name": "file_check_bid_id_bid_id_fk",
+          "tableFrom": "file_check",
+          "columnsFrom": [
+            "bid_id"
+          ],
+          "tableTo": "bid",
+          "columnsTo": [
+            "id"
+          ],
+          "onUpdate": "no action",
+          "onDelete": "cascade"
+        },
+        "file_check_notice_id_notice_id_fk": {
+          "name": "file_check_notice_id_notice_id_fk",
+          "tableFrom": "file_check",
+          "columnsFrom": [
+            "notice_id"
+          ],
+          "tableTo": "notice",
+          "columnsTo": [
+            "id"
+          ],
+          "onUpdate": "no action",
+          "onDelete": "no action"
+        }
+      },
+      "compositePrimaryKeys": {
+        "file_check_bid_id_notice_id_pk": {
+          "name": "file_check_bid_id_notice_id_pk",
+          "columns": [
+            "bid_id",
+            "notice_id"
+          ]
+        }
+      },
+      "uniqueConstraints": {},
+      "policies": {
+        "visible_to_owner": {
+          "name": "visible_to_owner",
+          "as": "PERMISSIVE",
+          "for": "ALL",
+          "to": [
+            "tender_app"
+          ],
+          "using": "\"file_check\".\"visitor_id\" = nullif(current_setting('app.visitor_id', true), '')::uuid",
+          "withCheck": "\"file_check\".\"visitor_id\" = nullif(current_setting('app.visitor_id', true), '')::uuid"
+        }
+      },
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.job": {
+      "name": "job",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "gen_random_uuid()"
+        },
+        "visitor_id": {
+          "name": "visitor_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "promise_id": {
+          "name": "promise_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "state": {
+          "name": "state",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'waiting'"
+        },
+        "failure": {
+          "name": "failure",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "tries": {
+          "name": "tries",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "default": 1
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "touched_at": {
+          "name": "touched_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {
+        "job_visitor_id_index": {
+          "name": "job_visitor_id_index",
+          "columns": [
+            {
+              "expression": "visitor_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "with": {},
+          "method": "btree",
+          "concurrently": false
+        },
+        "one_open_job": {
+          "name": "one_open_job",
+          "columns": [
+            {
+              "expression": "promise_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": true,
+          "with": {},
+          "method": "btree",
+          "where": "\"job\".\"state\" not in ('done', 'failed')",
+          "concurrently": false
+        }
+      },
+      "foreignKeys": {
+        "job_visitor_id_visitor_id_fk": {
+          "name": "job_visitor_id_visitor_id_fk",
+          "tableFrom": "job",
+          "columnsFrom": [
+            "visitor_id"
+          ],
+          "tableTo": "visitor",
+          "columnsTo": [
+            "id"
+          ],
+          "onUpdate": "no action",
+          "onDelete": "cascade"
+        },
+        "job_promise_id_bid_promise_id_fk": {
+          "name": "job_promise_id_bid_promise_id_fk",
+          "tableFrom": "job",
+          "columnsFrom": [
+            "promise_id"
+          ],
+          "tableTo": "bid_promise",
+          "columnsTo": [
+            "id"
+          ],
+          "onUpdate": "no action",
+          "onDelete": "cascade"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {
+        "visible_to_owner": {
+          "name": "visible_to_owner",
+          "as": "PERMISSIVE",
+          "for": "ALL",
+          "to": [
+            "tender_app"
+          ],
+          "using": "\"job\".\"visitor_id\" = nullif(current_setting('app.visitor_id', true), '')::uuid",
+          "withCheck": "\"job\".\"visitor_id\" = nullif(current_setting('app.visitor_id', true), '')::uuid"
+        }
+      },
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.notice": {
+      "name": "notice",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "tender_id": {
+          "name": "tender_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "url": {
+          "name": "url",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "published_at": {
+          "name": "published_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "closes_at": {
+          "name": "closes_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "sections": {
+          "name": "sections",
+          "type": "jsonb",
+          "primaryKey": false,
+          "notNull": true
+        }
+      },
+      "indexes": {
+        "notice_tender_id_published_at_index": {
+          "name": "notice_tender_id_published_at_index",
+          "columns": [
+            {
+              "expression": "tender_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "published_at",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "with": {},
+          "method": "btree",
+          "concurrently": false
+        }
+      },
+      "foreignKeys": {
+        "notice_tender_id_tender_id_fk": {
+          "name": "notice_tender_id_tender_id_fk",
+          "tableFrom": "notice",
+          "columnsFrom": [
+            "tender_id"
+          ],
+          "tableTo": "tender",
+          "columnsTo": [
+            "id"
+          ],
+          "onUpdate": "no action",
+          "onDelete": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.rule_version": {
+      "name": "rule_version",
+      "schema": "",
+      "columns": {
+        "tender_id": {
+          "name": "tender_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "rule_id": {
+          "name": "rule_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "version": {
+          "name": "version",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "notice_id": {
+          "name": "notice_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "title": {
+          "name": "title",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "value": {
+          "name": "value",
+          "type": "jsonb",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "quotes": {
+          "name": "quotes",
+          "type": "jsonb",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "other_way": {
+          "name": "other_way",
+          "type": "jsonb",
+          "primaryKey": false,
+          "notNull": false
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "rule_version_tender_id_tender_id_fk": {
+          "name": "rule_version_tender_id_tender_id_fk",
+          "tableFrom": "rule_version",
+          "columnsFrom": [
+            "tender_id"
+          ],
+          "tableTo": "tender",
+          "columnsTo": [
+            "id"
+          ],
+          "onUpdate": "no action",
+          "onDelete": "no action"
+        },
+        "rule_version_notice_id_notice_id_fk": {
+          "name": "rule_version_notice_id_notice_id_fk",
+          "tableFrom": "rule_version",
+          "columnsFrom": [
+            "notice_id"
+          ],
+          "tableTo": "notice",
+          "columnsTo": [
+            "id"
+          ],
+          "onUpdate": "no action",
+          "onDelete": "no action"
+        }
+      },
+      "compositePrimaryKeys": {
+        "rule_version_tender_id_rule_id_version_pk": {
+          "name": "rule_version_tender_id_rule_id_version_pk",
+          "columns": [
+            "tender_id",
+            "rule_id",
+            "version"
+          ]
+        }
+      },
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.tender": {
+      "name": "tender",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "title": {
+          "name": "title",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "buyer": {
+          "name": "buyer",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "checked_at": {
+          "name": "checked_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "latest_notice_id": {
+          "name": "latest_notice_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "latest_notice_at": {
+          "name": "latest_notice_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.upload": {
+      "name": "upload",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "gen_random_uuid()"
+        },
+        "visitor_id": {
+          "name": "visitor_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "file_name": {
+          "name": "file_name",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "content": {
+          "name": "content",
+          "type": "bytea",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "byte_size": {
+          "name": "byte_size",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "generated": {
+            "type": "stored",
+            "as": "octet_length(content)"
+          }
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "expires_at": {
+          "name": "expires_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now() + interval '7 days'"
+        }
+      },
+      "indexes": {
+        "upload_visitor_id_index": {
+          "name": "upload_visitor_id_index",
+          "columns": [
+            {
+              "expression": "visitor_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "with": {},
+          "method": "btree",
+          "concurrently": false
+        },
+        "upload_expires_at_index": {
+          "name": "upload_expires_at_index",
+          "columns": [
+            {
+              "expression": "expires_at",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "with": {},
+          "method": "btree",
+          "concurrently": false
+        }
+      },
+      "foreignKeys": {
+        "upload_visitor_id_visitor_id_fk": {
+          "name": "upload_visitor_id_visitor_id_fk",
+          "tableFrom": "upload",
+          "columnsFrom": [
+            "visitor_id"
+          ],
+          "tableTo": "visitor",
+          "columnsTo": [
+            "id"
+          ],
+          "onUpdate": "no action",
+          "onDelete": "cascade"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {
+        "visible_to_owner": {
+          "name": "visible_to_owner",
+          "as": "PERMISSIVE",
+          "for": "ALL",
+          "to": [
+            "tender_app"
+          ],
+          "using": "\"upload\".\"visitor_id\" = nullif(current_setting('app.visitor_id', true), '')::uuid",
+          "withCheck": "\"upload\".\"visitor_id\" = nullif(current_setting('app.visitor_id', true), '')::uuid"
+        }
+      },
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.visitor": {
+      "name": "visitor",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "started_at": {
+          "name": "started_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {
+        "visible_to_owner": {
+          "name": "visible_to_owner",
+          "as": "PERMISSIVE",
+          "for": "ALL",
+          "to": [
+            "tender_app"
+          ],
+          "using": "\"visitor\".\"id\" = nullif(current_setting('app.visitor_id', true), '')::uuid",
+          "withCheck": "\"visitor\".\"id\" = nullif(current_setting('app.visitor_id', true), '')::uuid"
+        }
+      },
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    }
+  },
+  "enums": {},
+  "schemas": {},
+  "views": {},
+  "sequences": {},
+  "roles": {},
+  "policies": {},
+  "_meta": {
+    "columns": {},
+    "schemas": {},
+    "tables": {}
+  }
+}

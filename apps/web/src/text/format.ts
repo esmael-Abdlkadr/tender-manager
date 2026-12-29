@@ -17,6 +17,12 @@ const dayFormat = new Intl.DateTimeFormat('en-GB', {
 
 const poundsFormat = new Intl.NumberFormat('en-GB', { maximumFractionDigits: 2 });
 
+const agoFormat = new Intl.RelativeTimeFormat('en-GB', { numeric: 'always' });
+
+const minute = 60_000;
+const hour = 60 * minute;
+const day = 24 * hour;
+
 const units = ['byte', 'kilobyte', 'megabyte'] as const;
 
 export function formatDate(instant: string): string {
@@ -29,6 +35,19 @@ export function formatDateTime(instant: string): string {
 
 export function formatDay(instant: string): string {
   return dayFormat.format(new Date(instant));
+}
+
+export function formatAgo(instant: string, now: Date): string {
+  const passed = now.getTime() - Date.parse(instant);
+  if (passed < minute) {
+    return 'just now';
+  }
+  if (passed < hour) {
+    return agoFormat.format(-Math.floor(passed / minute), 'minute');
+  }
+  return passed < day
+    ? agoFormat.format(-Math.floor(passed / hour), 'hour')
+    : agoFormat.format(-Math.floor(passed / day), 'day');
 }
 
 export function formatCount(count: number, noun: string): string {

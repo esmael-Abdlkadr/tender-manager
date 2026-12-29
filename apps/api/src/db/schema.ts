@@ -46,6 +46,9 @@ export const tender = pgTable('tender', {
   id: text().primaryKey(),
   title: text().notNull(),
   buyer: text().notNull(),
+  checkedAt: instant(),
+  latestNoticeId: text(),
+  latestNoticeAt: instant(),
 });
 
 export const notice = pgTable(
@@ -159,6 +162,26 @@ export const bid = pgTable(
       .references(() => notice.id),
   },
   (table) => [index().on(table.visitorId), visibleToOwner(table.visitorId)],
+);
+
+export const fileCheck = pgTable(
+  'file_check',
+  {
+    visitorId: visitorId(),
+    bidId: uuid()
+      .notNull()
+      .references(() => bid.id, { onDelete: 'cascade' }),
+    noticeId: text()
+      .notNull()
+      .references(() => notice.id),
+    note: text().notNull(),
+    checkedAt: instant().notNull().defaultNow(),
+  },
+  (table) => [
+    primaryKey({ columns: [table.bidId, table.noticeId] }),
+    index().on(table.visitorId),
+    visibleToOwner(table.visitorId),
+  ],
 );
 
 export const bidPromise = pgTable(

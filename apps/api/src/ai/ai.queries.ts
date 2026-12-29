@@ -4,9 +4,11 @@ import { aiAnswer, aiUsage } from '../db/schema.js';
 import type { VisitorId } from '../visitors/visitor-id.js';
 import { type AiTask, answerKey, checkAnswer } from './ai-task.js';
 
+export type Spender = VisitorId | 'guard';
+
 export type SavedAnswer<Answer> = { answer: Answer; model: string; answeredAt: Date };
 
-const callsPerDay = { visitor: 10, app: 40 };
+const callsPerDay = { spender: 10, app: 40 };
 const dayAtGoogle = sql`(now() at time zone 'America/Los_Angeles')::date`;
 
 export async function findAnswer<Input extends object, Answer>(
@@ -44,9 +46,9 @@ export async function insertAnswer<Input extends object, Answer>(
     .onConflictDoNothing();
 }
 
-export async function takeCall(tx: Transaction, visitorId: VisitorId): Promise<boolean> {
+export async function takeCall(tx: Transaction, spender: Spender): Promise<boolean> {
   return (
-    (await countCall(tx, visitorId, callsPerDay.visitor)) &&
+    (await countCall(tx, spender, callsPerDay.spender)) &&
     (await countCall(tx, 'app', callsPerDay.app))
   );
 }

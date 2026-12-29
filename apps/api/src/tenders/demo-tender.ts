@@ -8,7 +8,7 @@ import { readRecordedAnswers } from '../ai/recorded-answers.js';
 import { aiAnswer, notice, ruleVersion, tender } from '../db/schema.js';
 import { toChangeInput, toRuleVersions } from '../guard/changed-rules.js';
 import { readChange } from '../guard/read-change.js';
-import { readNotices } from './notice-reader.js';
+import { readNotice, readReleases } from './notice-reader.js';
 import type { NoticeRow, RuleVersionRow } from './tenders.queries.js';
 
 const noticesFolder = join(import.meta.dirname, '../../../../fixtures/notices');
@@ -17,8 +17,8 @@ export type DemoNotices = { first: NoticeRow; change: NoticeRow };
 
 export async function readDemoNotices(): Promise<DemoNotices> {
   const file = await readFile(join(noticesFolder, `${demoTender.id}.json`), 'utf8');
-  const [first, change] = readNotices(JSON.parse(file)).map((item) => ({
-    ...item,
+  const [first, change] = readReleases(JSON.parse(file)).map((release) => ({
+    ...readNotice(release),
     tenderId: demoTender.id,
   }));
   if (!first || !change) {

@@ -29,6 +29,20 @@
       "when": 1798540392290,
       "tag": "0003_bid_access",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1798541304789,
+      "tag": "0004_tender_watch",
+      "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1798541305263,
+      "tag": "0005_watch_access",
+      "breakpoints": true
     }
   ]
 }

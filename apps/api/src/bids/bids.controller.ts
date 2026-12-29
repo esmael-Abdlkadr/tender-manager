@@ -12,10 +12,18 @@ import {
   UnprocessableEntityException,
   UseGuards,
 } from '@nestjs/common';
-import { type ApprovalRequest, approvalRequestSchema, type Bid } from '@tender/contract';
+import {
+  type ApprovalRequest,
+  approvalRequestSchema,
+  type Bid,
+  type FileCheck,
+  fileCheckSchema,
+  type NoticeChoice,
+  noticeChoiceSchema,
+} from '@tender/contract';
 import type { VisitorId } from '../visitors/visitor-id.js';
 import { CurrentVisitorId, VisitorGuard } from '../visitors/visitor.guard.js';
-import { BidsService } from './bids.service.js';
+import { type BidChangeResult, BidsService } from './bids.service.js';
 
 @Controller('bids')
 @UseGuards(VisitorGuard)
@@ -45,6 +53,26 @@ export class BidsController {
     }
   }
 
+  @Post(':id/notice')
+  @HttpCode(HttpStatus.NO_CONTENT)
+  async useNotice(
+    @CurrentVisitorId() visitorId: VisitorId,
+    @Param('id', ParseUUIDPipe) bidId: string,
+    @Body({ schema: noticeChoiceSchema }) { noticeId }: NoticeChoice,
+  ): Promise<void> {
+    assertSaved(await this.bids.useNotice(visitorId, bidId, noticeId));
+  }
+
+  @Post(':id/file-check')
+  @HttpCode(HttpStatus.NO_CONTENT)
+  async checkFile(
+    @CurrentVisitorId() visitorId: VisitorId,
+    @Param('id', ParseUUIDPipe) bidId: string,
+    @Body({ schema: fileCheckSchema }) check: FileCheck,
+  ): Promise<void> {
+    assertSaved(await this.bids.checkFile(visitorId, bidId, check));
+  }
+
   @Post(':id/promises/:promiseId/approve')
   @HttpCode(HttpStatus.NO_CONTENT)
   async approve(
@@ -67,5 +95,16 @@ export class BidsController {
           status: result.status,
         });
     }
+  }
+}
+
+function assertSaved(result: BidChangeResult): void {
+  switch (result) {
+    case 'saved':
+      return;
+    case 'notFound':
+      throw new NotFoundException('This does not exist');
+    case 'tooLate':
+      throw new ConflictException('Something changed after you opened this page');
   }
 }

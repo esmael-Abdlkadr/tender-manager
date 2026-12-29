@@ -51,7 +51,14 @@ await writeRecordedAnswers(usedKeys.flatMap((key) => recorded.get(key) ?? []));
 async function readStory(): Promise<SavedBid> {
   const { first, change } = await readDemoNotices();
   const { id, title, buyer } = demoTender;
-  const tender = { id, title, buyer };
+  const tender = {
+    id,
+    title,
+    buyer,
+    checkedAt: null,
+    latestNoticeId: null,
+    latestNoticeAt: null,
+  };
   const firstRules = readFirstRules({ first, change });
 
   const reading = await askAndRecord(readChange, toChangeInput(firstRules, first, change));

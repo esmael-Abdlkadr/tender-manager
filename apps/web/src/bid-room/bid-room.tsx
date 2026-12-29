@@ -7,6 +7,7 @@ import { Button } from '../ui/button';
 import { AgentPanel } from './agent-panel';
 import styles from './bid-room.module.css';
 import type { BidRoomView } from './use-bid-room';
+import { WatchNote } from './watch-note';
 
 export function BidRoom() {
   const bid = useBid();
@@ -36,6 +37,7 @@ export function BidRoom() {
             Replay change
           </Button>
         </header>
+        <WatchNote watch={bid.watch} />
         {replay.isError && (
           <p className={styles.error} role="alert">
             {replay.error.message}

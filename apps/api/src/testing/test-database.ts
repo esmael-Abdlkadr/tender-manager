@@ -3,7 +3,8 @@ import { Client } from 'pg';
 import type { TestProject } from 'vitest/node';
 import { prepareDatabase } from '../db/prepare-database.js';
 
-export type DatabaseUrls = { owner: string; app: string; empty: string };
+export type TestDatabase = { owner: string; app: string; drop: () => Promise<void> };
+export type SharedDatabases = { owner: string; app: string; empty: string; template: string };
 
 const ownerUrl =
   process.env.DATABASE_OWNER_URL ?? 'postgres://postgres:postgres@localhost:54317/tender';
@@ -11,20 +12,43 @@ const appUrl =
   process.env.DATABASE_URL ?? 'postgres://tender_app:local-app-password@localhost:54317/tender';
 
 export default async function setup(project: TestProject): Promise<() => Promise<void>> {
-  const migrated = `test_${randomUUID()}`;
-  const empty = `test_${randomUUID()}`;
-  const databaseUrls = {
-    owner: withDatabase(ownerUrl, migrated),
-    app: withDatabase(appUrl, migrated),
+  const template = newName();
+  await asOwner(`create database "${template}"`);
+  await prepareDatabase(withDatabase(ownerUrl, template), withDatabase(appUrl, template));
+
+  const shared = await createTestDatabase(template);
+  const empty = newName();
+  await asOwner(`create database "${empty}"`);
+  project.provide('databases', {
+    owner: shared.owner,
+    app: shared.app,
     empty: withDatabase(appUrl, empty),
+    template,
+  });
+
+  return async () => {
+    await shared.drop();
+    await dropDatabase(empty);
+    await dropDatabase(template);
   };
+}
 
-  await asOwner(`create database "${migrated}"`, `create database "${empty}"`);
-  await prepareDatabase(databaseUrls.owner, databaseUrls.app);
-  project.provide('databaseUrls', databaseUrls);
+export async function createTestDatabase(template: string): Promise<TestDatabase> {
+  const name = newName();
+  await asOwner(`create database "${name}" template "${template}"`);
+  return {
+    owner: withDatabase(ownerUrl, name),
+    app: withDatabase(appUrl, name),
+    drop: () => dropDatabase(name),
+  };
+}
 
-  return () =>
-    asOwner(`drop database "${migrated}" with (force)`, `drop database "${empty}" with (force)`);
+function newName(): string {
+  return `test_${randomUUID()}`;
+}
+
+function dropDatabase(name: string): Promise<void> {
+  return asOwner(`drop database "${name}" with (force)`);
 }
 
 function withDatabase(url: string, name: string): string {
