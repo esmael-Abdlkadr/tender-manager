@@ -11,12 +11,13 @@ if (!liveUrl && existsSync(envFile)) {
   process.loadEnvFile(envFile);
 }
 
-const withoutOutsideServices = {
+const withoutOutsideWork = {
   GEMINI_API_KEY: '',
   GMAIL_CLIENT_ID: '',
   GMAIL_CLIENT_SECRET: '',
   GMAIL_REFRESH_TOKEN: '',
   GMAIL_RECIPIENT: '',
+  AGENT_EVERY_MINUTES: '0',
 };
 
 export default defineConfig({
@@ -37,7 +38,7 @@ export default defineConfig({
         {
           command: 'pnpm db:migrate && pnpm --filter @tender/api start',
           cwd: projectRoot,
-          env: withoutOutsideServices,
+          env: withoutOutsideWork,
           url: 'http://localhost:3000/api/health',
         },
         {

@@ -13,6 +13,7 @@ import { FakeFindTender } from './fake-find-tender.js';
 export const timerSecret = 'timer-secret-that-is-only-for-tests';
 
 type TestAppOptions = {
+  agentEveryMinutes?: number;
   databaseUrl?: string;
   models?: readonly LanguageModel[];
   findTender?: Pick<FindTender, 'readRecord' | 'readReleases'>;
@@ -26,6 +27,7 @@ export type TestApp = {
 };
 
 export async function startTestApp({
+  agentEveryMinutes = 0,
   databaseUrl = inject('databases').app,
   models = [],
   findTender = new FakeFindTender(),
@@ -37,6 +39,7 @@ export async function startTestApp({
     DATABASE_URL: databaseUrl,
     COOKIE_SECRET: 'cookie-secret-that-is-only-for-tests',
     TIMER_SECRET: timerSecret,
+    AGENT_EVERY_MINUTES: agentEveryMinutes,
     APP_URL: 'https://tender.test',
   };
   const testingModule = await Test.createTestingModule({ imports: [AppModule] })

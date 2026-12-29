@@ -6,7 +6,7 @@ Every bid is a list of promises. When the buyer changes a rule, or a fact about 
 
 ## What the agent does by itself
 
-A [GitHub workflow](.github/workflows/agent-timer.yml) calls the API every 30 minutes. Then the agent:
+A [GitHub workflow](.github/workflows/agent-timer.yml) calls the live API every 30 minutes. On your computer the server starts the agent by itself, every `AGENT_EVERY_MINUTES` minutes. Then the agent:
 
 1. reads every new notice on Find a Tender, the UK site for public contracts, and keeps the software tenders
 2. reads their strict rules and says "bid", "bid if", "read the file first" or "do not bid", with the line from the notice
@@ -31,7 +31,7 @@ pnpm db:migrate
 pnpm dev
 ```
 
-The app also works without `GEMINI_API_KEY`. Then it shows the saved AI answers, but it does not write new ones and does not read new files. Without the four `GMAIL_` values it writes the emails and shows them, but does not send them.
+The app also works without `GEMINI_API_KEY`. Then it shows the saved AI answers, but it does not write new ones and does not read new files. Without the four `GMAIL_` values it writes the emails and shows them, but does not send them. `AGENT_EVERY_MINUTES=0` stops the agent from starting by itself.
 
 The page is on http://localhost:5480 and the API is on http://localhost:3000/api.
 

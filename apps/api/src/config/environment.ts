@@ -26,6 +26,7 @@ const environmentSchema = z
     GMAIL_CLIENT_SECRET: optionalSchema,
     GMAIL_REFRESH_TOKEN: optionalSchema,
     GMAIL_RECIPIENT: z.email().or(z.literal('')).optional(),
+    AGENT_EVERY_MINUTES: z.coerce.number().int().min(0).max(1440).default(0),
     APP_URL: z.url().default('http://localhost:5480'),
   })
   .superRefine((environment, context) => {

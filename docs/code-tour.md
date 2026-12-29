@@ -25,7 +25,7 @@ The API and the page both import this package, so they cannot disagree.
 
 ## 2. What happens when the buyer changes a rule?
 
-- `apps/api/src/timer/timer.service.ts`: the timer starts the guard and the scout every 30 minutes.
+- `apps/api/src/timer/timer.service.ts`: starts the guard and the scout every 30 minutes, by a call from GitHub or by its own clock.
 - `apps/api/src/guard/watch.service.ts`: asks Find a Tender for new notices of our tender and saves a notice together with its rules and the email.
 - `packages/engine/src/compare-sections.ts`: finds the sections that are different.
 - `apps/api/src/guard/read-change.ts`: the question to Gemini and the checks of its answer.

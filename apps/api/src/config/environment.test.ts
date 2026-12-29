@@ -13,9 +13,26 @@ describe('readEnvironment', () => {
       ...complete,
       NODE_ENV: 'development',
       PORT: 3000,
+      AGENT_EVERY_MINUTES: 0,
       APP_URL: 'http://localhost:5480',
     });
   });
+
+  it.each([
+    ['', 0],
+    ['30', 30],
+  ])('reads the pause of the agent from %j', (AGENT_EVERY_MINUTES, minutes) => {
+    expect(readEnvironment({ ...complete, AGENT_EVERY_MINUTES }).AGENT_EVERY_MINUTES).toBe(minutes);
+  });
+
+  it.each(['-5', 'often', '1441'])(
+    'refuses %j as the pause of the agent',
+    (AGENT_EVERY_MINUTES) => {
+      expect(() => readEnvironment({ ...complete, AGENT_EVERY_MINUTES })).toThrow(
+        /AGENT_EVERY_MINUTES/,
+      );
+    },
+  );
 
   it('wants all values for Gmail or none', () => {
     const empty = { GEMINI_API_KEY: '', GMAIL_CLIENT_ID: '', GMAIL_RECIPIENT: '' };

@@ -66,11 +66,15 @@ function asOwner(statement: string): Promise<void> {
   return runIn(ownerUrl, statement);
 }
 
-async function runIn(databaseUrl: string, statement: string): Promise<void> {
+export async function runIn(
+  databaseUrl: string,
+  statement: string,
+  values: readonly string[] = [],
+): Promise<void> {
   const client = new Client({ connectionString: databaseUrl });
   await client.connect();
   try {
-    await client.query(statement);
+    await client.query(statement, [...values]);
   } finally {
     await client.end();
   }

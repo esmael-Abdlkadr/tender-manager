@@ -10,9 +10,11 @@ Reason: the default Neon role skips row security without any warning.
 
 The app role sees only one visitor at a time, so it cannot delete the old files of everyone. `delete_expired_uploads` runs with the rights of the owner and does only this one thing.
 
-## The API never asks the database for work in a loop
+## The live API does not ask the database for work in a loop
 
 The free database has a limit of compute hours, and a loop would keep it awake all month. A GitHub workflow, `agent-timer.yml`, calls `POST /api/timer` every 30 minutes. The answer comes at once and the work goes on after it, because reading the tender site can take two minutes. A call during a run starts nothing. Between these calls the workflow asks `/api/health`, which does not use the database, so the free server stays awake. GitHub can start a run some minutes late.
+
+On a server that is always on, such as your own computer, `AGENT_EVERY_MINUTES` does the same job without GitHub. The server looks when it starts and after every pause. It skips a turn when the last run ended less than half a pause ago, so a restart or a second timer does not start the agent twice.
 
 ## The page calls the API through its own address
 

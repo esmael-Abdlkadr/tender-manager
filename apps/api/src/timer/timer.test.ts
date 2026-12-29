@@ -1,10 +1,12 @@
 import { uploadSchema } from '@tender/contract';
-import { Client } from 'pg';
 import { afterAll, beforeAll, describe, expect, inject, it, vi } from 'vitest';
+import { Database } from '../db/database.js';
+import { findLastRun } from '../scout/scout.queries.js';
 import { FakeFindTender } from '../testing/fake-find-tender.js';
 import { startTestApp, type TestApp, timerSecret } from '../testing/test-app.js';
-import { createTestDatabase, type TestDatabase } from '../testing/test-database.js';
+import { createTestDatabase, runIn, type TestDatabase } from '../testing/test-database.js';
 import { pdf, TestVisitor } from '../testing/test-visitor.js';
+import { TimerService } from './timer.service.js';
 
 describe('POST /api/timer', () => {
   let database: TestDatabase;
@@ -37,7 +39,7 @@ describe('POST /api/timer', () => {
     const visitor = await TestVisitor.start(testApp.url);
     const old = uploadSchema.parse(await (await visitor.upload(pdf('old.pdf'))).json());
     await visitor.upload(pdf('new.pdf'));
-    await expire(database.owner, old.id);
+    await runIn(database.owner, 'update upload set expires_at = now() where id = $1', [old.id]);
 
     const response = await runTimer({ authorization: `Bearer ${timerSecret}` });
 
@@ -67,9 +69,44 @@ describe('POST /api/timer', () => {
   });
 });
 
-async function expire(ownerUrl: string, uploadId: string): Promise<void> {
-  const owner = new Client({ connectionString: ownerUrl });
-  await owner.connect();
-  await owner.query('update upload set expires_at = now() where id = $1', [uploadId]);
-  await owner.end();
-}
+describe('an agent that starts itself', () => {
+  let database: TestDatabase;
+  let testApp: TestApp;
+  const findTender = new FakeFindTender();
+  const readReleases = vi.spyOn(findTender, 'readReleases');
+
+  beforeAll(async () => {
+    vi.useFakeTimers({ toFake: ['setInterval', 'clearInterval'] });
+    database = await createTestDatabase(inject('databases').template);
+    testApp = await startTestApp({ agentEveryMinutes: 30, databaseUrl: database.app, findTender });
+  });
+
+  afterAll(async () => {
+    vi.useRealTimers();
+    await testApp.app.close();
+    await database.drop();
+  });
+
+  it('starts with the server and again when the last run is old', async () => {
+    await vi.waitFor(async () => {
+      expect(await testApp.app.get(Database).asSystem(findLastRun)).not.toBeNull();
+    });
+    expect(readReleases).toHaveBeenCalledTimes(1);
+    await runIn(database.owner, "update scout_run set finished_at = now() - interval '30 minutes'");
+
+    await vi.waitFor(() => {
+      vi.advanceTimersByTime(30 * 60_000);
+      expect(readReleases).toHaveBeenCalledTimes(2);
+    });
+  });
+
+  it('waits when somebody else started it a moment ago', async () => {
+    const timer = testApp.app.get(TimerService);
+    await timer.run();
+    const start = vi.spyOn(timer, 'start');
+
+    await timer.startWhenDue();
+
+    expect(start).not.toHaveBeenCalled();
+  });
+});
