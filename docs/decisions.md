@@ -177,3 +177,13 @@ The scout and the guard share a limit of emails. So new tenders come in one emai
 ## A question to the buyer needs a person
 
 The agent writes the question when the buyer changes a file that the agent cannot see. Nothing goes out before a person approves the words, one time for each notice, and not after the buyer's last day for questions. The address is a server setting, so no text from a tender or a visitor can choose where an email goes. In the demo it is our own test inbox.
+
+## The results test is small and fair
+
+- The test uses 8 real changes from Find a Tender. A script picked them by fixed rules: the newest first, one for each buyer, not only new dates or links, and short enough to read by hand. We did not use any of them while we built the agent.
+- A person marks each changed part as important, not important or not sure, before any AI sees it. Parts marked "not sure" count for nothing.
+- The first 4 changes are for practice. The other 4 are the final test, and each question is asked one time.
+- The agent is compared with the simple way: give Gemini both versions and ask what changed. Both ways use the same model.
+- Code counts the results. An important part is found when a quote in the answer is about it. An answer that does not pass our checks counts as a miss.
+- The answers and marks are in `fixtures/results`. A test checks that the Results page shows exactly these answers.
+- This test only checks if the agent reads changes well. It does not check the sentences that the agent writes.

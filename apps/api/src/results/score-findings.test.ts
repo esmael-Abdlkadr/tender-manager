@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import type { Mark, MarkedChange, MarkedItem } from './marked-change.js';
+import type { MarkedChange, MarkedItem } from './marked-change.js';
 import { scoreFindings } from './score-findings.js';
 
-const item = (after: string, isImportant: Mark, before = ''): MarkedItem => ({
+const item = (after: string, isImportant: MarkedItem['isImportant'], before = ''): MarkedItem => ({
   sectionId: 'message',
   title: 'The message from the buyer',
   before,
@@ -19,6 +19,8 @@ const change: MarkedChange = {
   tenderId: 'ocds-1',
   title: 'School meals',
   buyer: 'Leeds City Council',
+  noticeUrl: 'https://example.com/notice',
+  group: 'final',
   before: [{ id: 'message', title: '', text: `${removed.before}\n${spelling.before}` }],
   after: [
     { id: 'message', title: '', text: `${insurance.after}\n${spelling.after}\n${visit.after}` },

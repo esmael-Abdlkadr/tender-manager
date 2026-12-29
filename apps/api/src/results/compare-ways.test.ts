@@ -7,6 +7,8 @@ const change: MarkedChange = {
   tenderId: 'ocds-1',
   title: 'School meals',
   buyer: 'Leeds City Council',
+  noticeUrl: 'https://example.com/notice',
+  group: 'practice',
   before: [
     { id: 'description', title: 'What the buyer needs', text: 'School meals' },
     { id: 'last-day', title: 'Last day to send', text: '2027-01-15T12:00:00Z' },

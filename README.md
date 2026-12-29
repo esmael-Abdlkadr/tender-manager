@@ -44,6 +44,8 @@ To check a live address: `BASE_URL=https://... TIMER_SECRET=... pnpm test:e2e`
 
 `pnpm ai:record` asks Gemini for the saved answers of the demo again. Run it after a change in a prompt, a demo fact or a demo promise. It asks only for the answers that are missing. No test calls Gemini.
 
+`pnpm results:ask practice` and `pnpm results:ask final` ask both ways about the marked changes in `fixtures/results`. The numbers are on the Results page.
+
 ## Where things are
 
 | Folder              | What is inside                                                      |

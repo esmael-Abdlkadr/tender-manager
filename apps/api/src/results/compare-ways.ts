@@ -6,7 +6,9 @@ import { readBasicRules } from './basic-rules.js';
 import type { Finding, MarkedChange } from './marked-change.js';
 import { findChanges } from './simple-way.js';
 
-export type Way = 'agent' | 'simple';
+export const ways = ['agent', 'simple'] as const;
+
+export type Way = (typeof ways)[number];
 
 export async function askWay(
   way: Way,

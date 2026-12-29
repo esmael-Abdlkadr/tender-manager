@@ -1,0 +1,21 @@
+.section {
+  display: grid;
+  gap: var(--space-4);
+}
+
+.section + .section {
+  margin-top: var(--space-4);
+}
+
+.quiet {
+  max-width: 62ch;
+  margin-top: calc(-1 * var(--space-3));
+  color: var(--color-text-quiet);
+}
+
+.empty {
+  padding: var(--space-5);
+  border: 1px dashed var(--color-line-strong);
+  border-radius: var(--radius-large);
+  color: var(--color-text-quiet);
+}

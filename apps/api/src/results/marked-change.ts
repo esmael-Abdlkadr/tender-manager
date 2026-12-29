@@ -1,22 +1,28 @@
-import type { Section } from '@tender/engine';
+import { z } from 'zod';
 
-export type Mark = 'yes' | 'no' | 'unsure';
+const sectionSchema = z.object({ id: z.string(), title: z.string(), text: z.string() });
 
-export type MarkedItem = {
-  sectionId: string;
-  title: string;
-  before: string;
-  after: string;
-  isImportant: Mark;
-};
+const markedItemSchema = z.object({
+  sectionId: z.string(),
+  title: z.string(),
+  before: z.string(),
+  after: z.string(),
+  isImportant: z.enum(['yes', 'no', 'unsure']),
+});
 
-export type MarkedChange = {
-  tenderId: string;
-  title: string;
-  buyer: string;
-  before: readonly Section[];
-  after: readonly Section[];
-  items: readonly MarkedItem[];
-};
+export const markedChangeSchema = z.object({
+  tenderId: z.string(),
+  title: z.string(),
+  buyer: z.string(),
+  noticeUrl: z.url(),
+  group: z.enum(['practice', 'final']),
+  before: z.array(sectionSchema),
+  after: z.array(sectionSchema),
+  items: z.array(markedItemSchema),
+});
 
-export type Finding = { title: string; quotes: readonly string[] };
+export const findingSchema = z.object({ title: z.string(), quotes: z.array(z.string()) });
+
+export type MarkedItem = z.infer<typeof markedItemSchema>;
+export type MarkedChange = z.infer<typeof markedChangeSchema>;
+export type Finding = z.infer<typeof findingSchema>;
