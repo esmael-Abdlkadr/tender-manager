@@ -44,7 +44,7 @@ The page is on http://localhost:5480 and the API is on http://localhost:3000/api
 
 To check a live address: `BASE_URL=https://... TIMER_SECRET=... pnpm test:e2e`
 
-`pnpm ai:record` asks Gemini for the saved answers of the demo again. Run it after a change in a prompt, a demo fact or a demo promise. It asks only for the answers that are missing. No test calls Gemini.
+`pnpm ai:record` asks Gemini for the saved answers of the demo again. Run it after a change in a prompt, a demo fact or a demo promise. It asks only for the answers that are missing. With a model name, such as `pnpm ai:record gemini-helium`, it asks only that model. No test calls Gemini.
 
 `pnpm results:ask practice` and `pnpm results:ask final` ask both ways about the marked changes in `fixtures/results`. The numbers are on the Results page.
 

@@ -1,6 +1,6 @@
 services:
   - type: web
-    name: tender-manager-api
+    name: esmael-tender-manager-api
     runtime: node
     region: frankfurt
     plan: free
@@ -20,7 +20,7 @@ services:
       - key: GEMINI_API_KEY
         sync: false
       - key: APP_URL
-        value: https://tender-manager.onrender.com
+        value: https://esmael-tender-manager.onrender.com
       - key: GMAIL_CLIENT_ID
         sync: false
       - key: GMAIL_CLIENT_SECRET
@@ -31,7 +31,7 @@ services:
         sync: false
 
   - type: web
-    name: tender-manager
+    name: esmael-tender-manager
     runtime: static
     autoDeployTrigger: checksPass
     buildCommand: pnpm install --frozen-lockfile && pnpm --filter @tender/web build
@@ -39,7 +39,7 @@ services:
     routes:
       - type: rewrite
         source: /api/*
-        destination: https://tender-manager-api.onrender.com/api/*
+        destination: https://esmael-tender-manager-api.onrender.com/api/*
       - type: rewrite
         source: /*
         destination: /index.html
