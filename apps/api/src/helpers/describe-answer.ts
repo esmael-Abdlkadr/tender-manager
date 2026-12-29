@@ -50,11 +50,12 @@ function describeOutcome(bid: Bid, asked: readonly NewQuestion[]): Outcome {
   }
   if (asked.length > 0) {
     const wishes = asked.map(({ title, value }) => `${title}: ${formatValue(value)}.`).join(' ');
+    const values = asked.map(({ value }) => formatValue(value)).join(' and ');
     return {
       agent: 'rescuer',
       words: 'I asked our team by myself',
       detail: `${wishes} With a yes, no promise is broken anymore.`,
-      news: `So I asked our team. ${wishes}`,
+      news: `So I asked our team if ${values} is possible for them.`,
     };
   }
   if (bid.rescue === null) {

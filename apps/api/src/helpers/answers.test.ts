@@ -146,7 +146,7 @@ describe('answers in own words', () => {
     await answer(questionId, { offer: middle, words: buyerWords });
     const news = async () => (await visitor.readMorning()).shift?.answer;
     expect(await news()).toBe(
-      `The buyer wrote: “${buyerWords}” So I asked our team. Team is free from: 15 April 2027.`,
+      `The buyer wrote: “${buyerWords}” So I asked our team if 15 April 2027 is possible for them.`,
     );
 
     await answer(findOpenQuestion(await visitor.readBid()), { isAgreed: true });
