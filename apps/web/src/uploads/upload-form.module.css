@@ -1,0 +1,35 @@
+.form {
+  margin-block: var(--space-4);
+}
+
+.button {
+  display: inline-block;
+  padding: var(--space-2) var(--space-4);
+  border-radius: var(--radius);
+  background: var(--color-text);
+  color: var(--color-surface);
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.button:has(:disabled) {
+  background: var(--color-text-quiet);
+  cursor: not-allowed;
+}
+
+.button:has(:focus-visible) {
+  outline: 3px solid var(--color-changed);
+  outline-offset: 2px;
+}
+
+.input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+.error {
+  color: var(--color-broken);
+}

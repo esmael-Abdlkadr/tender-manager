@@ -1,0 +1,29 @@
+@import './tokens.css';
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--color-page);
+  color: var(--color-text);
+  font: 400 1.0625rem / 1.5 var(--font-text);
+}
+
+h1 {
+  margin: 0 0 var(--space-3);
+  font-size: 2rem;
+  line-height: 1.2;
+}
+
+a {
+  color: inherit;
+}
+
+:focus-visible {
+  outline: 3px solid var(--color-changed);
+  outline-offset: 2px;
+}

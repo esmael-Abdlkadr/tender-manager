@@ -1,0 +1,12 @@
+.status {
+  margin: 0;
+  color: var(--color-text-quiet);
+}
+
+.status[data-status='success'] {
+  color: var(--color-safe);
+}
+
+.status[data-status='error'] {
+  color: var(--color-broken);
+}

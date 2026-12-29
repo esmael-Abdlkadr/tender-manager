@@ -1,0 +1,26 @@
+import { z } from 'zod';
+import { ApiError } from './api-error';
+
+const errorBodySchema = z.object({ message: z.string() });
+
+export async function request<T>(
+  schema: z.ZodType<T>,
+  path: string,
+  init?: RequestInit,
+): Promise<T> {
+  const response = await send(path, init);
+  return schema.parse(await response.json());
+}
+
+export async function send(path: string, init?: RequestInit): Promise<Response> {
+  const response = await fetch(`/api/${path}`, init);
+  if (!response.ok) {
+    throw new ApiError(response.status, await readMessage(response));
+  }
+  return response;
+}
+
+async function readMessage(response: Response): Promise<string> {
+  const body: unknown = await response.json().catch(() => null);
+  return errorBodySchema.safeParse(body).data?.message ?? 'The server did not answer correctly';
+}

@@ -1,0 +1,19 @@
+:root {
+  --color-page: #ebf5f5;
+  --color-surface: #ffffff;
+  --color-text: #0e262d;
+  --color-text-quiet: #4a6167;
+  --color-divider: #c5d7d6;
+  --color-changed: #fdd721;
+  --color-safe: #006b60;
+  --color-broken: #b42318;
+
+  --space-2: 0.5rem;
+  --space-3: 1rem;
+  --space-4: 1.5rem;
+  --space-6: 3rem;
+  --page-margin: clamp(1rem, 4vw, 3rem);
+
+  --radius: 6px;
+  --font-text: system-ui, sans-serif;
+}
