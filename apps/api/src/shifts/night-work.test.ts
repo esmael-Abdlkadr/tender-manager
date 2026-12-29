@@ -6,6 +6,7 @@ import {
 } from '@tender/contract';
 import { instant, money } from '@tender/engine';
 import { afterEach, beforeEach, describe, expect, inject, it } from 'vitest';
+import type { Reply } from '../ai/language-model.js';
 import { FakeFindTender } from '../testing/fake-find-tender.js';
 import { FakeMailer } from '../testing/fake-mailer.js';
 import { answered, FakeModel } from '../testing/fake-model.js';
@@ -303,6 +304,20 @@ describe('the night work', () => {
 
     expect(bids).toHaveLength(1);
     expect(shift?.steps.map(({ detail }) => detail)).toContain('The council needs a map system.');
+  });
+
+  it('asks for nothing that can still change while it works', async () => {
+    const reply = Promise.withResolvers<Reply>();
+    model.willReply(reply.promise);
+    await visitor.request('morning/shift', { method: 'POST' });
+    const during = await visitor.readMorning();
+    expect(during.shift?.state).toBe('working');
+    expect(during.decisions).toEqual([]);
+
+    reply.resolve(choice(false));
+    await expect.poll(async () => (await visitor.readMorning()).shift?.state).toBe('done');
+    const { decisions } = await visitor.readMorning();
+    expect(decisions.map(({ kind }) => kind)).toEqual(['approve']);
   });
 
   it('starts no bid twice', async () => {

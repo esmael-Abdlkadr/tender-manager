@@ -1,6 +1,6 @@
 import { Inject, Injectable, Logger, type OnModuleDestroy } from '@nestjs/common';
 import { isQuestion, type Morning, type MorningDecision, type Shift } from '@tender/contract';
-import { formatCount, formatMove, writeMorningReport } from '@tender/text';
+import { formatCount, formatMove, shortenTitle, writeMorningReport } from '@tender/text';
 import { listBidTenders, readBid } from '../bids/bids.queries.js';
 import { CalendarService } from '../calendar/calendar.service.js';
 import { ENVIRONMENT, type Environment } from '../config/environment.js';
@@ -19,6 +19,8 @@ import {
   saveWorksAlone,
   worksAlone,
 } from './shifts.queries.js';
+
+const changesDuringWork = new Set<MorningDecision['kind']>(['approve', 'clash', 'proof']);
 
 @Injectable()
 export class ShiftsService implements OnModuleDestroy {
@@ -70,10 +72,15 @@ export class ShiftsService implements OnModuleDestroy {
         bids.push((await readBid(tx, visitorId, bidId)) ?? []);
       }
       const saved = bids.flat();
+      const shift = toShift(await findLastShift(tx, visitorId));
+      const decisions = readDecisions(saved, new Date());
       return {
         worksAlone: await worksAlone(tx, visitorId),
-        shift: toShift(await findLastShift(tx, visitorId)),
-        decisions: readDecisions(saved, new Date()),
+        shift,
+        decisions:
+          shift?.state === 'working'
+            ? decisions.filter(({ kind }) => !changesDuringWork.has(kind))
+            : decisions,
         bids: saved.map(summarizeBid),
         dates,
         hasCalendar: this.calendar.isConnected,
@@ -133,15 +140,15 @@ function toShift(saved: Awaited<ReturnType<typeof findLastShift>>): Shift | null
 function describeNeed(decision: MorningDecision): string {
   switch (decision.kind) {
     case 'answer':
-      return `${decision.tender}: did they say yes to “${decision.question.title}”?`;
+      return `${shortenTitle(decision.tender)}: did they say yes to “${decision.question.title}”?`;
     case 'rescue':
-      return `${decision.tender}: ${decision.plans[0]?.moves.map(formatMove).join('. ') ?? ''}`;
+      return `${shortenTitle(decision.tender)}: ${decision.plans[0]?.moves.map(formatMove).join('. ') ?? ''}`;
     case 'stop':
-      return `${decision.tender}: stop this bid, no way works.`;
+      return `${shortenTitle(decision.tender)}: stop this bid, no way works.`;
     case 'clash':
-      return `${decision.first.tender} and ${decision.second.tender} start too close to each other.`;
+      return `${shortenTitle(decision.first.tender)} and ${shortenTitle(decision.second.tender)} start too close to each other.`;
     case 'proof':
-      return `${decision.tender}: give me a proof for ${formatCount(decision.gaps.length, 'answer')}.`;
+      return `${shortenTitle(decision.tender)}: give me a proof for ${formatCount(decision.gaps.length, 'answer')}.`;
     case 'approve':
       return `Put ${formatCount(decision.bids.flatMap(({ approvals }) => approvals).length, 'ready sentence')} in ${formatCount(decision.bids.length, 'bid')}.`;
   }

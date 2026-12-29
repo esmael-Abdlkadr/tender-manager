@@ -1,4 +1,4 @@
-import { isQuestion, type Morning } from '@tender/contract';
+import { isQuestion, type Morning, type MorningDecision } from '@tender/contract';
 import { describeNeeds, formatCount } from '@tender/text';
 import { DecisionList } from '../decisions/decision-list';
 import { useMorning } from '../decisions/use-morning';
@@ -19,7 +19,7 @@ export function TodayPage() {
     <div className={styles.page}>
       <div className={styles.work}>
         <header>
-          <h1>{morning ? describeNeeds({ decisions: yeses, questions }) : 'Today'}</h1>
+          <h1>{describeTitle(morning, yeses, questions)}</h1>
           <p className={styles.quiet}>{morning ? describeWork(morning) : 'Loading your bids.'}</p>
         </header>
         {error && (
@@ -49,6 +49,19 @@ export function TodayPage() {
   );
 }
 
+function describeTitle(
+  morning: Morning | undefined,
+  decisions: readonly MorningDecision[],
+  questions: readonly MorningDecision[],
+): string {
+  if (!morning) {
+    return 'Today';
+  }
+  return morning.shift?.state === 'working' && decisions.length === 0
+    ? 'Your agent is working'
+    : describeNeeds({ decisions, questions });
+}
+
 function describeQuestions(count: number): string {
   return count === 1 ? 'One question for you' : `${count} questions for you`;
 }
@@ -59,6 +72,6 @@ function describeWork({ shift }: Morning): string {
   }
   const count = formatCount(shift.steps.length, 'thing');
   return shift.state === 'working'
-    ? `The agent is working now. It did ${count} until now.`
+    ? `It did ${count} until now. Then you see what needs your yes.`
     : `The agent did ${count} by itself. Nothing went to a buyer.`;
 }
