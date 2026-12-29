@@ -1,45 +1,69 @@
 import type { SourceId, Sources, Value } from './sources.js';
 
-type Comparison = {
+export type Comparison = {
   kind: 'comparison';
   left: SourceId;
   operator: 'above' | 'atLeast' | 'atMost';
   right: SourceId | Value;
-  times?: number;
+  times: number;
 };
 
-type Deadline = { kind: 'deadline'; deadline: SourceId };
+export type Deadline = { kind: 'deadline'; deadline: SourceId };
 
 export type Check = Comparison | Deadline;
 
-export type CheckResult =
-  { kind: 'passed' } | { kind: 'failed' } | { kind: 'missing'; sourceId: SourceId };
+export type CheckResult = 'passed' | 'failed' | 'cannotCompare';
+
+export function compare(
+  left: SourceId,
+  operator: Comparison['operator'],
+  right: SourceId | Value,
+  times = 1,
+): Comparison {
+  return { kind: 'comparison', left, operator, right, times };
+}
+
+export function sentBefore(deadline: SourceId): Deadline {
+  return { kind: 'deadline', deadline };
+}
+
+export function sourcesOfCheck(check: Check): SourceId[] {
+  switch (check.kind) {
+    case 'comparison':
+      return typeof check.right === 'string' ? [check.left, check.right] : [check.left];
+    case 'deadline':
+      return [check.deadline];
+  }
+}
 
 export function runCheck(check: Check, sources: Sources, now: Date): CheckResult {
   switch (check.kind) {
     case 'comparison':
-      return compare(check, sources);
+      return runComparison(check, sources);
     case 'deadline': {
       const deadline = sources.get(check.deadline)?.value;
       return deadline?.kind === 'instant'
         ? toResult(now.getTime() <= Date.parse(deadline.time))
-        : { kind: 'missing', sourceId: check.deadline };
+        : 'cannotCompare';
     }
   }
 }
 
-function compare({ left, operator, right, times = 1 }: Comparison, sources: Sources): CheckResult {
+function runComparison(
+  { left, operator, right, times }: Comparison,
+  sources: Sources,
+): CheckResult {
   const leftValue = sources.get(left)?.value;
   const rightValue = typeof right === 'string' ? sources.get(right)?.value : right;
-  if (!leftValue) {
-    return { kind: 'missing', sourceId: left };
-  }
-  if (rightValue?.kind !== leftValue.kind) {
-    return { kind: 'missing', sourceId: typeof right === 'string' ? right : left };
+  if (!leftValue || leftValue.kind !== rightValue?.kind) {
+    return 'cannotCompare';
   }
 
   const ours = toNumber(leftValue);
   const limit = toNumber(rightValue) * times;
+  if (Number.isNaN(ours) || Number.isNaN(limit)) {
+    return 'cannotCompare';
+  }
   switch (operator) {
     case 'above':
       return toResult(ours > limit);
@@ -58,9 +82,11 @@ function toNumber(value: Value): number {
       return Date.parse(value.time);
     case 'number':
       return value.amount;
+    case 'text':
+      return Number.NaN;
   }
 }
 
 function toResult(hasPassed: boolean): CheckResult {
-  return { kind: hasPassed ? 'passed' : 'failed' };
+  return hasPassed ? 'passed' : 'failed';
 }

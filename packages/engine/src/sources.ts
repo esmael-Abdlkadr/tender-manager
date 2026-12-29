@@ -3,12 +3,13 @@ export type SourceId = string;
 export type Value =
   | { kind: 'money'; pence: number }
   | { kind: 'instant'; time: string }
-  | { kind: 'number'; amount: number };
+  | { kind: 'number'; amount: number }
+  | { kind: 'text'; text: string };
 
 export type Source = {
   id: SourceId;
   version: number;
-  value: Value | null;
+  value: Value;
 };
 
 export type Sources = ReadonlyMap<SourceId, Source>;
@@ -23,4 +24,8 @@ export function instant(time: string): Value {
 
 export function number(amount: number): Value {
   return { kind: 'number', amount };
+}
+
+export function text(words: string): Value {
+  return { kind: 'text', text: words };
 }

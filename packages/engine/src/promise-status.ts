@@ -1,23 +1,19 @@
 import { type Check, runCheck } from './check.js';
+import { typedNumbers } from './sentence.js';
 import type { SourceId, Sources } from './sources.js';
+import { sourcesOf, type Wording } from './wording.js';
 
-export type Approval = {
-  promiseVersion: number;
-  sourceVersions: ReadonlyMap<SourceId, number>;
-};
-
-export type BidPromise = {
-  id: string;
-  version: number;
-  uses: readonly SourceId[];
-  checks: readonly Check[];
-  approval: Approval | null;
+export type WrittenPromise = {
+  wording: Wording;
+  isApproved: boolean;
 };
 
 export type Reason =
   | { kind: 'checkFailed'; check: Check }
+  | { kind: 'cannotCompare'; check: Check }
   | { kind: 'sourceMissing'; sourceId: SourceId }
   | { kind: 'sourceChanged'; sourceId: SourceId }
+  | { kind: 'numberWithoutSource'; number: string }
   | { kind: 'notApproved' }
   | { kind: 'sourceUnchanged'; sourceId: SourceId };
 
@@ -26,43 +22,48 @@ export type PromiseStatus = {
   reasons: readonly Reason[];
 };
 
-export function promiseStatus(promise: BidPromise, sources: Sources, now: Date): PromiseStatus {
-  const results = promise.checks.map((check) => ({ check, result: runCheck(check, sources, now) }));
+export function promiseStatus(
+  { wording, isApproved }: WrittenPromise,
+  sources: Sources,
+  now: Date,
+): PromiseStatus {
+  const results = wording.checks.map((check) => ({ check, result: runCheck(check, sources, now) }));
+  const checksWith = (result: 'failed' | 'cannotCompare') =>
+    results.filter((item) => item.result === result).map(({ check }) => check);
 
-  const broken = results
-    .filter(({ result }) => result.kind === 'failed')
-    .map(({ check }): Reason => ({ kind: 'checkFailed', check }));
+  const broken = checksWith('failed').map((check): Reason => ({ kind: 'checkFailed', check }));
   if (broken.length > 0) {
     return { kind: 'broken', reasons: broken };
   }
 
   const unclear = [
-    ...results.flatMap(({ result }): Reason[] =>
-      result.kind === 'missing' ? [{ kind: 'sourceMissing', sourceId: result.sourceId }] : [],
-    ),
-    ...promise.uses.flatMap((sourceId) => findUnclear(sourceId, promise.approval, sources)),
+    ...checksWith('cannotCompare').map((check): Reason => ({ kind: 'cannotCompare', check })),
+    ...sourcesOf(wording).flatMap((sourceId) => findChange(sourceId, wording, sources)),
+    ...typedNumbers(wording.sentence).map((number): Reason => ({
+      kind: 'numberWithoutSource',
+      number,
+    })),
   ];
   if (unclear.length > 0) {
     return { kind: 'checkAgain', reasons: unclear };
   }
 
-  if (promise.approval?.promiseVersion !== promise.version) {
+  if (!isApproved) {
     return { kind: 'waitingForApproval', reasons: [{ kind: 'notApproved' }] };
   }
 
   return {
     kind: 'safe',
-    reasons: promise.uses.map((sourceId) => ({ kind: 'sourceUnchanged', sourceId })),
+    reasons: sourcesOf(wording).map((sourceId) => ({ kind: 'sourceUnchanged', sourceId })),
   };
 }
 
-function findUnclear(sourceId: SourceId, approval: Approval | null, sources: Sources): Reason[] {
+function findChange(sourceId: SourceId, wording: Wording, sources: Sources): Reason[] {
   const source = sources.get(sourceId);
   if (!source) {
     return [{ kind: 'sourceMissing', sourceId }];
   }
-  if (approval && approval.sourceVersions.get(sourceId) !== source.version) {
-    return [{ kind: 'sourceChanged', sourceId }];
-  }
-  return [];
+  return source.version === wording.sourceVersions[sourceId]
+    ? []
+    : [{ kind: 'sourceChanged', sourceId }];
 }
