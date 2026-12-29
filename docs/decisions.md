@@ -149,3 +149,7 @@ The activity page is built from the rows that already exist: approvals, versions
 ## The Word file is only for the buyer
 
 The file has the approved sentences and nothing else. Our checks, the notes of the team and private facts stay in the app. The API makes the file only when the bid is ready, and calculates this again for every download.
+
+## "Try to break it" asks no server and no AI
+
+The page makes a copy of the bid with every suggested answer approved. When a slider moves, the browser calls the same `promiseStatus` as the API and the bid room, so it cannot show another result. The green part of a slider is found in the same way: it tries every step and keeps the ones where the checks pass. Nothing is saved.

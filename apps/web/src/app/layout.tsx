@@ -1,4 +1,4 @@
-import { Building2, FileText, Layers } from 'lucide-react';
+import { Building2, FileText, Layers, Zap } from 'lucide-react';
 import { Link, NavLink, Outlet, useLocation } from 'react-router';
 import { BidBar } from './bid-bar';
 import styles from './layout.module.css';
@@ -27,6 +27,10 @@ export function Layout() {
           <NavLink to="/facts">
             <Building2 aria-hidden size={17} />
             Company facts
+          </NavLink>
+          <NavLink to="/try-to-break">
+            <Zap aria-hidden size={17} />
+            Try to break it
           </NavLink>
         </nav>
         <div className={styles.status}>

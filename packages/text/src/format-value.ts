@@ -4,7 +4,8 @@ import { formatDate, formatDateTime, formatMoney } from './format.js';
 export type TitledSource = Source & { title: string };
 export type TitledSources = ReadonlyMap<SourceId, TitledSource>;
 
-const operatorWords = { above: 'above', atLeast: 'at least', atMost: 'at most' };
+const amountWords = { above: 'above', atLeast: 'at least', atMost: 'at most' };
+const dateWords = { above: 'after', atLeast: 'on or after', atMost: 'on or before' };
 
 export function formatValue(value: Value): string {
   switch (value.kind) {
@@ -21,11 +22,12 @@ export function formatValue(value: Value): string {
 
 export function formatRequirement(check: Check, sources: TitledSources): string {
   if (check.kind === 'deadline') {
-    return `not after ${formatSourceValue(check.deadline, sources)}`;
+    return `not after ${formatLimit(sources.get(check.deadline)?.value)}`;
   }
   const { operator, right, times } = check;
-  const limit = typeof right === 'string' ? formatSourceValue(right, sources) : formatValue(right);
-  return `${operatorWords[operator]} ${times === 1 ? '' : `${times} × `}${limit}`;
+  const limit = typeof right === 'string' ? sources.get(right)?.value : right;
+  const words = limit?.kind === 'instant' ? dateWords : amountWords;
+  return `${words[operator]} ${times === 1 ? '' : `${times} × `}${formatLimit(limit)}`;
 }
 
 export function formatReason(reason: Reason, sources: TitledSources): string {
@@ -51,9 +53,8 @@ export function formatReason(reason: Reason, sources: TitledSources): string {
   }
 }
 
-function formatSourceValue(sourceId: string, sources: TitledSources): string {
-  const source = sources.get(sourceId);
-  return source ? formatValue(source.value) : 'a value that we do not know';
+function formatLimit(limit: Value | undefined): string {
+  return limit ? formatValue(limit) : 'a value that we do not know';
 }
 
 function formatCheckedTitle(check: Check, sources: TitledSources): string {
