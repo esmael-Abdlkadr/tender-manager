@@ -32,6 +32,18 @@ export class AiService {
     task: AiTask<Input, Answer>,
     input: Input,
   ): Promise<AiResult<Answer>> {
+    const result = await this.askPrivately(spender, task, input);
+    if (result.kind === 'answered' && !result.isSaved) {
+      await this.database.asSystem((tx) => insertAnswer(tx, task, input, result));
+    }
+    return result;
+  }
+
+  async askPrivately<Input extends object, Answer>(
+    spender: Spender,
+    task: AiTask<Input, Answer>,
+    input: Input,
+  ): Promise<AiResult<Answer>> {
     const saved = await this.database.asSystem((tx) => findAnswer(tx, task, input));
     if (saved) {
       return { kind: 'answered', isSaved: true, ...saved };
@@ -43,11 +55,8 @@ export class AiService {
     const result = await askModels(this.models, task, input, () =>
       this.database.asSystem((tx) => takeCall(tx, spender)),
     );
-    if (result.kind !== 'answered') {
-      return result;
-    }
-    const answered = { answer: result.answer, model: result.model, answeredAt: new Date() };
-    await this.database.asSystem((tx) => insertAnswer(tx, task, input, answered));
-    return { kind: 'answered', isSaved: false, ...answered };
+    return result.kind === 'answered'
+      ? { ...result, isSaved: false, answeredAt: new Date() }
+      : result;
   }
 }

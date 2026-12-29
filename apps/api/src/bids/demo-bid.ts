@@ -50,6 +50,7 @@ export function createDemoBid(
     ...after,
     ...start,
     latestNotice: after.notice,
+    fileRules: [],
     fileCheck: null,
     buyerQuestion: null,
     facts,

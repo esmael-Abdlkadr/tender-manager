@@ -1,3 +1,4 @@
+import { valueSchema } from '@tender/contract';
 import { instant, money, number, numbersIn, text, type Value } from '@tender/engine';
 import { z } from 'zod';
 
@@ -25,7 +26,7 @@ export function readValue(kind: Value['kind'], written: string): Value | null {
     case 'instant':
       return instantSchema.safeParse(written).success ? instant(written) : null;
     case 'text':
-      return written.trim() === '' ? null : text(written.trim());
+      return valueSchema.safeParse(text(written)).data ?? null;
   }
 }
 

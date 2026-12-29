@@ -1,0 +1,81 @@
+.section {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.heading {
+  display: flex;
+  gap: var(--space-2);
+  align-items: center;
+}
+
+.heading svg {
+  color: var(--color-open);
+}
+
+.rules {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.rule {
+  display: grid;
+  gap: var(--space-2);
+  padding: var(--space-4);
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-large);
+  background: var(--color-canvas);
+}
+
+.rule h3 {
+  font-size: var(--text-body);
+  font-weight: 600;
+}
+
+.rule h3 span {
+  margin-left: var(--space-2);
+  color: var(--color-text-quiet);
+  font-weight: 400;
+}
+
+.quote {
+  max-width: 75ch;
+  color: var(--color-text-quiet);
+  font-size: var(--text-small);
+  overflow-wrap: anywhere;
+}
+
+.form {
+  display: grid;
+  gap: var(--space-2);
+  justify-items: start;
+}
+
+.form label {
+  font-weight: 500;
+}
+
+.input {
+  width: 100%;
+  min-height: 4rem;
+  padding: var(--space-3);
+  border: 1px solid var(--color-line-strong);
+  border-radius: var(--radius);
+  background: var(--color-surface);
+  field-sizing: content;
+  resize: vertical;
+}
+
+.problems {
+  display: grid;
+  gap: var(--space-1);
+  padding: var(--space-3);
+  border-radius: var(--radius-small);
+  background: var(--color-open-soft);
+  color: var(--color-open-text);
+  font-size: var(--text-small);
+}
+
+.error {
+  color: var(--color-broken);
+}

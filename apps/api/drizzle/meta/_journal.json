@@ -85,6 +85,20 @@
       "when": 1798545984047,
       "tag": "0011_buyer_questions",
       "breakpoints": true
+    },
+    {
+      "idx": 12,
+      "version": "7",
+      "when": 1798550876336,
+      "tag": "0012_buyer_files",
+      "breakpoints": true
+    },
+    {
+      "idx": 13,
+      "version": "7",
+      "when": 1798550946591,
+      "tag": "0013_buyer_file_access",
+      "breakpoints": true
     }
   ]
 }

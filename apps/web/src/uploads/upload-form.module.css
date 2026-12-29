@@ -47,6 +47,28 @@
   cursor: not-allowed;
 }
 
+.example {
+  margin-top: var(--space-2);
+  color: var(--color-text-quiet);
+  font-size: var(--text-small);
+}
+
+.example button {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--color-text);
+  cursor: pointer;
+  font-weight: 500;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+.example button:disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+
 .error {
   margin-top: var(--space-3);
   color: var(--color-broken);

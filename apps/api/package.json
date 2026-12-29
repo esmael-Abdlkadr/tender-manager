@@ -18,6 +18,7 @@
     "@tender/contract": "workspace:*",
     "@tender/demo": "workspace:*",
     "@tender/engine": "workspace:*",
+    "@tender/pdf": "workspace:*",
     "@tender/text": "workspace:*",
     "cookie-parser": "^1.4.7",
     "docx": "^9.22.0",

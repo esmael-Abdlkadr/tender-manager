@@ -1,7 +1,8 @@
 import type { ActivityEntry } from '@tender/contract';
-import { formatAgo, formatDateTime } from '@tender/text';
+import { formatAgo, formatCount, formatDateTime } from '@tender/text';
 import {
   Check,
+  FilePlus2,
   FileText,
   type LucideIcon,
   Mail,
@@ -19,6 +20,7 @@ const icons: Record<ActivityEntry['kind'], LucideIcon> = {
   fact: SlidersHorizontal,
   file: FileText,
   notice: Megaphone,
+  rules: FilePlus2,
   sentence: PenLine,
 };
 
@@ -57,6 +59,8 @@ function readTitle(entry: ActivityEntry): string {
       return 'You read the new buyer file';
     case 'notice':
       return 'The buyer published this notice';
+    case 'rules':
+      return `You used ${formatCount(entry.titles.length, 'rule')} from ${entry.fileName}`;
     case 'sentence':
       return entry.isWritten
         ? `The agent wrote a new sentence: ${entry.promise}`
@@ -87,6 +91,8 @@ function readDetails(entry: ActivityEntry): ReactNode {
           </a>
         </p>
       );
+    case 'rules':
+      return <p className={styles.note}>{entry.titles.join(', ')}</p>;
     case 'sentence':
       return null;
   }

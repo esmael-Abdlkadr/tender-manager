@@ -90,7 +90,7 @@ function NextStep({ readiness }: Pick<Bid, 'readiness'>) {
   if (readiness.hasUnreadFile) {
     return (
       <>
-        <p>The buyer also changed a file. The agent cannot see it, so please read it yourself.</p>
+        <p>The buyer also changed a file. Add it, and the agent finds what is different.</p>
         <Link className={styles.next} to="/documents">
           Open buyer documents
           <ArrowRight aria-hidden size={15} />
@@ -102,7 +102,7 @@ function NextStep({ readiness }: Pick<Bid, 'readiness'>) {
     <p>
       {readiness.hasNewerNotice
         ? 'The buyer published a new notice.'
-        : 'Some of the buyer’s rules have no answer yet.'}
+        : 'Some of the buyer’s rules have no answer yet. Answer them on the impact map.'}
     </p>
   );
 }

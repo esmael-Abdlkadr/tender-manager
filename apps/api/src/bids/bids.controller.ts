@@ -20,6 +20,8 @@ import {
   type Bid,
   type FileCheck,
   fileCheckSchema,
+  type FirstAnswer,
+  firstAnswerSchema,
   type NoticeChoice,
   noticeChoiceSchema,
   type QuestionToBuyer,
@@ -28,7 +30,7 @@ import {
 import type { Response } from 'express';
 import type { VisitorId } from '../visitors/visitor-id.js';
 import { CurrentVisitorId, VisitorGuard } from '../visitors/visitor.guard.js';
-import { type BidChangeResult, BidsService } from './bids.service.js';
+import { type ApproveResult, type BidChangeResult, BidsService } from './bids.service.js';
 
 @Controller('bids')
 @UseGuards(VisitorGuard)
@@ -114,24 +116,38 @@ export class BidsController {
     @Param('promiseId') promiseId: string,
     @Body({ schema: approvalRequestSchema }) request: ApprovalRequest,
   ): Promise<void> {
-    const result = await this.bids.approve(visitorId, bidId, promiseId, request);
-    switch (result.kind) {
-      case 'approved':
-        return;
-      case 'notFound':
-        throw new NotFoundException('This promise does not exist');
-      case 'tooLate':
-        throw new ConflictException('Something changed after you opened this promise');
-      case 'notSafe':
-        throw new UnprocessableEntityException({
-          message: 'This sentence is not safe to approve',
-          status: result.status,
-        });
-    }
+    assertApproved(await this.bids.approve(visitorId, bidId, promiseId, request));
+  }
+
+  @Post(':id/rules/:ruleId/answer')
+  @HttpCode(HttpStatus.NO_CONTENT)
+  async answerRule(
+    @CurrentVisitorId() visitorId: VisitorId,
+    @Param('id', ParseUUIDPipe) bidId: string,
+    @Param('ruleId') ruleId: string,
+    @Body({ schema: firstAnswerSchema }) answer: FirstAnswer,
+  ): Promise<void> {
+    assertApproved(await this.bids.answerRule(visitorId, bidId, ruleId, answer));
   }
 }
 
-function assertSaved(result: BidChangeResult): void {
+function assertApproved(result: ApproveResult): void {
+  switch (result.kind) {
+    case 'approved':
+      return;
+    case 'notFound':
+      throw new NotFoundException('This promise does not exist');
+    case 'tooLate':
+      throw new ConflictException('Something changed after you opened this promise');
+    case 'notSafe':
+      throw new UnprocessableEntityException({
+        message: 'This sentence is not safe to approve',
+        status: result.status,
+      });
+  }
+}
+
+export function assertSaved(result: BidChangeResult): void {
   switch (result) {
     case 'saved':
       return;

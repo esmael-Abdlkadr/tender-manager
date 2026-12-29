@@ -30,6 +30,11 @@ const activityEntrySchema = z.discriminatedUnion('kind', [
   entrySchema.extend({ kind: z.literal('approval'), promise: z.string(), sentence: z.string() }),
   entrySchema.extend({ kind: z.literal('file'), note: z.string() }),
   entrySchema.extend({
+    kind: z.literal('rules'),
+    fileName: z.string(),
+    titles: z.array(z.string()),
+  }),
+  entrySchema.extend({
     kind: z.literal('email'),
     recipient: emailRecipientSchema,
     subject: z.string(),

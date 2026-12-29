@@ -13,6 +13,7 @@ import {
   type NoticeRow,
   readLatestTender,
   type RuleVersionRow,
+  type SavedRule,
   saveTenderCheck,
 } from '../tenders/tenders.queries.js';
 import { currentRules, toChangeInput, toRuleVersions } from './changed-rules.js';
@@ -85,7 +86,7 @@ export class WatchService {
     release: Release,
     notice: NoticeRow,
     changedRules: readonly RuleVersionRow[],
-    oldRules: readonly RuleVersionRow[],
+    oldRules: readonly SavedRule[],
   ): Promise<void> {
     const causes = changedRules.map(({ ruleId, title, value }) => ({
       title,

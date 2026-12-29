@@ -68,6 +68,34 @@ test('a file that cannot be removed gets a clear answer', async ({ page }) => {
   await expect(page.getByText('notice.pdf')).toBeVisible();
 });
 
+test('a file that the agent cannot open gets a clear answer', async ({ page }) => {
+  await page.goto('/documents');
+  await expect(page.getByText('Server is ready')).toBeVisible();
+  await page.getByLabel('Add a PDF').setInputFiles({
+    name: 'broken.pdf',
+    mimeType: 'application/pdf',
+    buffer: Buffer.from('%PDF-1.7 broken'),
+  });
+  await page.getByRole('button', { name: 'Let the agent read it' }).click();
+
+  await expect(page.getByText('The agent cannot open this PDF.')).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Try again' })).toBeEnabled();
+});
+
+test('the example file can fail to load and load again', async ({ page }) => {
+  await page.route('**/example-buyer-file.pdf', (route) => route.abort());
+  await page.goto('/documents');
+  await expect(page.getByText('Server is ready')).toBeVisible();
+  await page.getByRole('button', { name: 'Add our example file' }).click();
+  await expect(page.getByText('The example file did not load.')).toBeVisible();
+
+  await page.unroute('**/example-buyer-file.pdf');
+  await page.getByRole('button', { name: 'Add our example file' }).click();
+
+  await expect(page.getByText('Example, not from the buyer.pdf')).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Let the agent read it' })).toBeEnabled();
+});
+
 test('a team cannot have -5 people', async ({ page }) => {
   await openBidRoom(page);
   await page.getByRole('link', { name: 'Company facts' }).click();

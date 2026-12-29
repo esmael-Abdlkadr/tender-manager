@@ -11,6 +11,7 @@ import {
   type BidPromise,
   bidSchema,
   type FileCheck,
+  type FirstAnswer,
   type NoticeChoice,
   type QuestionToBuyer,
 } from '@tender/contract';
@@ -96,6 +97,18 @@ export function useAskBuyer() {
     mutationFn: async (question: QuestionToBuyer) => {
       const { bidId } = await queryClient.query(visitQuery);
       await sendJson('POST', `bids/${bidId}/question`, question);
+    },
+    onSettled: () => refreshBid(queryClient),
+  });
+}
+
+export function useAnswerRule() {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: async ({ ruleId, ...answer }: FirstAnswer & { ruleId: string }) => {
+      const { bidId } = await queryClient.query(visitQuery);
+      await sendJson('POST', `bids/${bidId}/rules/${ruleId}/answer`, answer);
     },
     onSettled: () => refreshBid(queryClient),
   });

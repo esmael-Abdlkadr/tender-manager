@@ -64,6 +64,10 @@ export function promiseStatus(
   };
 }
 
+export function canStart({ kind, reasons }: PromiseStatus): boolean {
+  return kind === 'safe' || reasons.every((reason) => reason.kind === 'limitNotChecked');
+}
+
 function findProblem(sourceId: SourceId, wording: Wording, sources: Sources): Reason[] {
   const source = sources.get(sourceId);
   if (!source) {

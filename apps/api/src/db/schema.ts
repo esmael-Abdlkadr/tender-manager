@@ -1,4 +1,12 @@
-import type { EmailRecipient, EmailState, Job, Passage, Quote } from '@tender/contract';
+import type {
+  EmailRecipient,
+  EmailState,
+  FileReading,
+  FoundRule,
+  Job,
+  Passage,
+  Quote,
+} from '@tender/contract';
 import type { Check, Section, SourceVersions, Value } from '@tender/engine';
 import type { StrictRule } from '../scout/read-rules.js';
 import { type SQL, sql } from 'drizzle-orm';
@@ -31,6 +39,13 @@ const wording = () => ({
   sentence: text().notNull(),
   checks: jsonb().$type<readonly Check[]>().notNull(),
   sourceVersions: jsonb().$type<SourceVersions>().notNull(),
+});
+
+const ruleText = () => ({
+  title: text().notNull(),
+  value: jsonb().$type<Value>().notNull(),
+  quotes: jsonb().$type<readonly Quote[]>().notNull(),
+  otherWay: jsonb().$type<Passage>(),
 });
 
 function visibleToOwner(ownerId: AnyPgColumn) {
@@ -78,10 +93,7 @@ export const ruleVersion = pgTable(
     noticeId: text()
       .notNull()
       .references(() => notice.id),
-    title: text().notNull(),
-    value: jsonb().$type<Value>().notNull(),
-    quotes: jsonb().$type<readonly Quote[]>().notNull(),
-    otherWay: jsonb().$type<Passage>(),
+    ...ruleText(),
   },
   (table) => [primaryKey({ columns: [table.tenderId, table.ruleId, table.version] })],
 );
@@ -178,6 +190,26 @@ export const upload = pgTable(
   ],
 );
 
+export const fileReading = pgTable(
+  'file_reading',
+  {
+    uploadId: uuid()
+      .primaryKey()
+      .references(() => upload.id, { onDelete: 'cascade' }),
+    visitorId: visitorId(),
+    noticeId: text()
+      .notNull()
+      .references(() => notice.id),
+    state: text().$type<FileReading['state']>().notNull().default('reading'),
+    failure: text().$type<FileReading['failure']>(),
+    readPages: integer().notNull().default(0),
+    pageCount: integer().notNull().default(0),
+    rules: jsonb().$type<readonly FoundRule[]>().notNull().default([]),
+    startedAt: instant().notNull().defaultNow(),
+  },
+  (table) => [index().on(table.visitorId), visibleToOwner(table.visitorId)],
+);
+
 export const factVersion = pgTable(
   'fact_version',
   {
@@ -223,6 +255,30 @@ export const fileCheck = pgTable(
   },
   (table) => [
     primaryKey({ columns: [table.bidId, table.noticeId] }),
+    index().on(table.visitorId),
+    visibleToOwner(table.visitorId),
+  ],
+);
+
+export const fileRule = pgTable(
+  'file_rule',
+  {
+    visitorId: visitorId(),
+    bidId: uuid()
+      .notNull()
+      .references(() => bid.id, { onDelete: 'cascade' }),
+    noticeId: text()
+      .notNull()
+      .references(() => notice.id),
+    ruleId: text().notNull(),
+    version: integer().notNull(),
+    ...ruleText(),
+    uploadId: uuid().notNull(),
+    fileName: text().notNull(),
+    usedAt: instant().notNull().defaultNow(),
+  },
+  (table) => [
+    primaryKey({ columns: [table.bidId, table.ruleId, table.version] }),
     index().on(table.visitorId),
     visibleToOwner(table.visitorId),
   ],

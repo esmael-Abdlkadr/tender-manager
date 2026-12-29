@@ -1,8 +1,25 @@
-import { and, asc, eq } from 'drizzle-orm';
+import type { FileReading } from '@tender/contract';
+import { and, asc, eq, sql } from 'drizzle-orm';
 import type { Transaction } from '../db/database.js';
-import { upload } from '../db/schema.js';
+import { fileReading, fileRule, upload } from '../db/schema.js';
+import { isSilentReading } from '../file-rules/file-rules.queries.js';
 import type { VisitorId } from '../visitors/visitor-id.js';
 import type { PdfFile } from './pdf-file.pipe.js';
+
+const readingDetails = {
+  noticeId: fileReading.noticeId,
+  state: fileReading.state,
+  failure: fileReading.failure,
+  readPages: fileReading.readPages,
+  pageCount: fileReading.pageCount,
+  rules: fileReading.rules,
+  isSilent: isSilentReading,
+  isUsed: sql<boolean>`exists (
+    select from ${fileRule}
+    where ${fileRule.uploadId} = ${fileReading.uploadId}
+      and ${fileRule.noticeId} = ${fileReading.noticeId}
+  )`,
+};
 
 const uploadDetails = {
   id: upload.id,
@@ -13,11 +30,13 @@ const uploadDetails = {
 };
 
 export type UploadRow = Omit<typeof upload.$inferSelect, 'content' | 'visitorId'>;
+export type ReadUploadRow = UploadRow & { reading: (FileReading & { isSilent: boolean }) | null };
 
-export function listUploads(tx: Transaction, visitorId: VisitorId): Promise<UploadRow[]> {
+export function listUploads(tx: Transaction, visitorId: VisitorId): Promise<ReadUploadRow[]> {
   return tx
-    .select(uploadDetails)
+    .select({ ...uploadDetails, reading: readingDetails })
     .from(upload)
+    .leftJoin(fileReading, eq(fileReading.uploadId, upload.id))
     .where(eq(upload.visitorId, visitorId))
     .orderBy(asc(upload.createdAt));
 }

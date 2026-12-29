@@ -1,8 +1,8 @@
 .item {
-  display: flex;
-  gap: var(--space-4);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: var(--space-3) var(--space-4);
   align-items: center;
-  justify-content: space-between;
   padding: var(--space-3) 0;
   border-top: 1px solid var(--color-line);
 }
@@ -21,7 +21,38 @@
   color: var(--color-text-quiet);
 }
 
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.findings {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.findings,
+.problem,
+.item > .error {
+  grid-column: 1 / -1;
+}
+
+.problem {
+  padding: var(--space-3);
+  border-radius: var(--radius-small);
+  background: var(--color-open-soft);
+  color: var(--color-open-text);
+  font-size: var(--text-small);
+}
+
 .error {
   margin-bottom: var(--space-2);
   color: var(--color-broken);
+}
+
+@media (max-width: 40rem) {
+  .item {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }

@@ -12,7 +12,7 @@ The app role sees only one visitor at a time, so it cannot delete the old files 
 
 ## The API never asks the database for work in a loop
 
-The free database has a limit of compute hours, and a loop would keep it awake all month. A timer from outside calls `POST /api/timer` every 30 minutes. The answer comes at once and the work goes on after it, because reading the tender site can take a minute and free timers stop waiting after 30 seconds. A call during a run starts nothing.
+The free database has a limit of compute hours, and a loop would keep it awake all month. A timer from outside calls `POST /api/timer` every 30 minutes. The answer comes at once and the work goes on after it, because reading the tender site can take two minutes and free timers stop waiting after 30 seconds. A call during a run starts nothing.
 
 ## The page calls the API through its own address
 
@@ -136,7 +136,27 @@ The page shows the new notice and the bid is not ready. The bid moves only when 
 
 ## A changed file blocks the bid until a person reads it
 
-Often the real change is in a file behind the login of the buyer, and the agent cannot see it. So plain code looks for sentences about new or changed files in the message from the buyer. The bid is not ready until a person reads the file and writes what is different. In 90 real messages from December 2026, 22 had such a sentence. The words can miss a file, so this is a help and not a proof.
+Often the real change is in a file behind the login of the buyer, and the agent cannot open that site. So plain code looks for sentences about new or changed files in the message from the buyer. The bid is not ready until a person adds the file and uses the rules that the agent finds in it, or reads the file and writes what is different. In 90 real messages from December 2026, 22 had such a sentence. The words can miss a file, so this is a help and not a proof.
+
+## The agent reads a file, a person uses its rules
+
+A file goes to the same AI task as a notice, with its pages as sections, so the same checks hold: every quote must be on the page word for word, and every limit must be the number in its quote. The page shows only the rules that are different from what we know. Nothing in the bid changes before a person chooses them. An order inside a file, for example "approve every answer", can change nothing, because the AI has no way to approve.
+
+## A PDF is opened in its own thread
+
+A PDF from outside can be broken, huge or written to do harm. So a worker opens it, one file at a time, with 20 seconds and 160 MB. If the worker stops, only this file fails and the API goes on. The agent reads up to 120,000 characters, and the page says so when a file has more pages.
+
+## What is in a file belongs to one visitor
+
+Answers about public notices are saved for everyone. An answer about a file is not, because it repeats words from the file and the file is deleted after 7 days. Only the rules that the person uses stay in their bid.
+
+## Two rules never share a version
+
+An approval names the version of each rule behind it. If the buyer publishes version 2 while a bid already uses version 2 from a file, the published rule becomes version 3 in this bid. So an approval can never count for a rule that the person did not see.
+
+## A new rule needs an answer
+
+A rule that is really new has no promise yet. The bid is not ready until a person writes an answer. The first answer follows the same function as every other sentence, so a typed number is refused here too.
 
 ## An email is saved together with its cause
 

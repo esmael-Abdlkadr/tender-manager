@@ -1,5 +1,12 @@
+import { randomUUID } from 'node:crypto';
 import { Inject, Injectable } from '@nestjs/common';
-import type { ApprovalRequest, Bid, FileCheck, QuestionToBuyer } from '@tender/contract';
+import type {
+  ApprovalRequest,
+  Bid,
+  FileCheck,
+  FirstAnswer,
+  QuestionToBuyer,
+} from '@tender/contract';
 import type { PromiseStatus } from '@tender/engine';
 import { deleteFacts } from '../company/company.queries.js';
 import { ENVIRONMENT, type Environment } from '../config/environment.js';
@@ -8,18 +15,19 @@ import { insertBidEmail, insertBuyerQuestion } from '../emails/emails.queries.js
 import { EmailsService } from '../emails/emails.service.js';
 import type { VisitorId } from '../visitors/visitor-id.js';
 import { lockVisitor } from '../visitors/visitors.queries.js';
-import { decideApproval } from './approval.js';
+import { decideApproval, decideFirstAnswer } from './approval.js';
 import { alertAboutRules } from './bid-alert.js';
 import {
   deleteBid,
   deleteDraft,
   insertApprovals,
   insertFileCheck,
+  insertPromises,
   moveBid,
   readBid,
 } from './bids.queries.js';
 import { insertDemoBid } from './demo-bid.js';
-import { toBid, writeQuestion } from './saved-bid.js';
+import { readRules, toBid, writeQuestion } from './saved-bid.js';
 import { type WordFile, writeWordFile } from './word-file.js';
 
 export type ApproveResult =
@@ -98,10 +106,11 @@ export class BidsService {
     return this.database.asVisitor(visitorId, async (tx) => {
       await lockVisitor(tx, visitorId);
       const saved = await readBid(tx, visitorId, bidId);
-      if (!saved || !toBid(saved).fileNews) {
+      const fileNews = saved && toBid(saved).fileNews;
+      if (!fileNews) {
         return 'notFound';
       }
-      if (saved.notice.id !== check.noticeId || saved.fileCheck) {
+      if (saved.notice.id !== check.noticeId || fileNews.check) {
         return 'tooLate';
       }
       await insertFileCheck(tx, visitorId, bidId, check);
@@ -158,6 +167,34 @@ export class BidsService {
         { ...decision.wording, promiseId: promise.id, version: decision.version },
       ]);
       await deleteDraft(tx, visitorId, promise.id);
+      return { kind: 'approved' };
+    });
+  }
+
+  answerRule(
+    visitorId: VisitorId,
+    bidId: string,
+    ruleId: string,
+    answer: FirstAnswer,
+  ): Promise<ApproveResult> {
+    return this.database.asVisitor(visitorId, async (tx) => {
+      await lockVisitor(tx, visitorId);
+      const saved = await readBid(tx, visitorId, bidId);
+      const rule = saved && readRules(saved).find(({ id }) => id === ruleId);
+      if (!saved || !rule) {
+        return { kind: 'notFound' };
+      }
+
+      const decision = decideFirstAnswer(saved, rule, answer);
+      if (decision.kind !== 'approved') {
+        return decision;
+      }
+      const id = randomUUID();
+      const promise = { id, key: ruleId, title: rule.title };
+      await insertPromises(tx, visitorId, bidId, [promise], saved.promises.length);
+      await insertApprovals(tx, visitorId, [
+        { ...decision.wording, promiseId: id, version: decision.version },
+      ]);
       return { kind: 'approved' };
     });
   }

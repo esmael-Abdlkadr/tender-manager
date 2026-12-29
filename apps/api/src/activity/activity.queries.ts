@@ -1,4 +1,4 @@
-import { and, eq, gt, inArray } from 'drizzle-orm';
+import { and, eq, gt, inArray, min } from 'drizzle-orm';
 import type { Transaction } from '../db/database.js';
 import { approval, bidPromise, factVersion, job } from '../db/schema.js';
 import type { VisitorId } from '../visitors/visitor-id.js';
@@ -10,6 +10,12 @@ export function listFactVersions(tx: Transaction, visitorId: VisitorId): Promise
 }
 
 export function listNewApprovals(tx: Transaction, visitorId: VisitorId, bidId: string) {
+  const bidStart = tx
+    .select({ at: min(approval.approvedAt) })
+    .from(approval)
+    .innerJoin(bidPromise, eq(bidPromise.id, approval.promiseId))
+    .where(eq(bidPromise.bidId, bidId));
+
   return tx
     .select({
       promiseId: approval.promiseId,
@@ -22,7 +28,11 @@ export function listNewApprovals(tx: Transaction, visitorId: VisitorId, bidId: s
     .from(approval)
     .innerJoin(bidPromise, eq(bidPromise.id, approval.promiseId))
     .where(
-      and(eq(approval.visitorId, visitorId), eq(bidPromise.bidId, bidId), gt(approval.version, 1)),
+      and(
+        eq(approval.visitorId, visitorId),
+        eq(bidPromise.bidId, bidId),
+        gt(approval.approvedAt, bidStart),
+      ),
     );
 }
 

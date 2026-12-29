@@ -1,13 +1,15 @@
-import type { ApprovalRequest } from '@tender/contract';
+import type { ApprovalRequest, FirstAnswer, Rule } from '@tender/contract';
 import {
+  canStart,
   promiseStatus,
   type PromiseStatus,
   reword,
   type SourceVersions,
+  withCurrentVersions,
   type Wording,
 } from '@tender/engine';
 import type { SavedBid, SavedPromise } from './bids.queries.js';
-import { currentWording, readSources } from './saved-bid.js';
+import { currentWording, readSources, toBid } from './saved-bid.js';
 
 export type ApprovalDecision =
   | { kind: 'approved'; version: number; wording: Wording }
@@ -42,6 +44,24 @@ export function decideApproval(
   return status.kind === 'safe'
     ? { kind: 'approved', version: approvalVersion + 1, wording }
     : { kind: 'notSafe', status };
+}
+
+export function decideFirstAnswer(
+  saved: SavedBid,
+  { id: ruleId, version }: Rule,
+  answer: FirstAnswer,
+): ApprovalDecision {
+  const { unansweredRules } = toBid(saved).readiness;
+  if (answer.version !== version || !unansweredRules.includes(ruleId)) {
+    return { kind: 'tooLate' };
+  }
+  const sources = readSources(saved);
+  const wording = withCurrentVersions(
+    { sentence: answer.sentence, checks: [], sourceVersions: { [ruleId]: version } },
+    sources,
+  );
+  const status = promiseStatus({ wording, isApproved: true }, sources, saved.notice.publishedAt);
+  return canStart(status) ? { kind: 'approved', version: 1, wording } : { kind: 'notSafe', status };
 }
 
 function hasSeen(seen: SourceVersions, current: SourceVersions): boolean {

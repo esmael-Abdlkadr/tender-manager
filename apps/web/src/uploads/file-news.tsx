@@ -42,7 +42,10 @@ export function FileNews({ news, notice }: FileNewsProps) {
         </div>
       ) : (
         <form className={styles.form} onSubmit={handleSubmit}>
-          <p>The agent cannot see this file. Read it, then write what is different for your bid.</p>
+          <p>
+            The agent cannot open files on the buyer’s site. Add the file below and let the agent
+            read it, or read it yourself and write what is different for your bid.
+          </p>
           <label htmlFor="file-note">What is different?</label>
           <textarea
             className={styles.input}

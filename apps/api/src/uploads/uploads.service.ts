@@ -1,5 +1,5 @@
 import { Injectable } from '@nestjs/common';
-import { maxUploadsPerVisitor, type Upload } from '@tender/contract';
+import { type FileReading, maxUploadsPerVisitor, type Upload } from '@tender/contract';
 import { Database } from '../db/database.js';
 import type { VisitorId } from '../visitors/visitor-id.js';
 import { lockVisitor } from '../visitors/visitors.queries.js';
@@ -9,7 +9,7 @@ import {
   deleteUpload,
   insertUpload,
   listUploads,
-  type UploadRow,
+  type ReadUploadRow,
 } from './uploads.queries.js';
 
 export type SaveUploadResult =
@@ -32,7 +32,8 @@ export class UploadsService {
       if ((await countUploads(tx, visitorId)) >= maxUploadsPerVisitor) {
         return { kind: 'limitReached' };
       }
-      return { kind: 'saved', upload: toUpload(await insertUpload(tx, visitorId, file)) };
+      const row = await insertUpload(tx, visitorId, file);
+      return { kind: 'saved', upload: toUpload({ ...row, reading: null }) };
     });
   }
 
@@ -41,10 +42,15 @@ export class UploadsService {
   }
 }
 
-function toUpload(row: UploadRow): Upload {
+function toUpload({ createdAt, expiresAt, reading, ...details }: ReadUploadRow): Upload {
   return {
-    ...row,
-    createdAt: row.createdAt.toISOString(),
-    expiresAt: row.expiresAt.toISOString(),
+    ...details,
+    createdAt: createdAt.toISOString(),
+    expiresAt: expiresAt.toISOString(),
+    reading: reading && toReading(reading),
   };
+}
+
+function toReading({ isSilent, ...reading }: NonNullable<ReadUploadRow['reading']>): FileReading {
+  return isSilent ? { ...reading, state: 'failed', failure: 'noAnswer' } : reading;
 }

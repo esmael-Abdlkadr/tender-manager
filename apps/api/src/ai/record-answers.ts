@@ -1,10 +1,14 @@
 import { randomUUID } from 'node:crypto';
+import { readFile } from 'node:fs/promises';
+import { join } from 'node:path';
 import { demoFacts, demoGoal, demoTender } from '@tender/demo';
 import { money } from '@tender/engine';
+import { readPdf } from '@tender/pdf';
 import { z } from 'zod';
 import type { SavedBid } from '../bids/bids.queries.js';
 import { createDemoBid, findOpenPromises } from '../bids/demo-bid.js';
 import { toChangeInput, toRuleVersions } from '../guard/changed-rules.js';
+import { toFileInput } from '../file-rules/found-rules.js';
 import { readChange } from '../guard/read-change.js';
 import { readFirstTenders } from '../scout/first-tenders.js';
 import type { NewTender } from '../scout/found-tender.js';
@@ -18,6 +22,7 @@ import { Gemini, modelNames } from './gemini.js';
 import { readRecordedAnswers, writeRecordedAnswers } from './recorded-answers.js';
 
 const { GEMINI_API_KEY } = z.object({ GEMINI_API_KEY: z.string().min(1) }).parse(process.env);
+const exampleFile = join(import.meta.dirname, '../../../web/public/example-buyer-file.pdf');
 const models = modelNames.map((name) => new Gemini(GEMINI_API_KEY, name));
 const recorded = new Map((await readRecordedAnswers()).map((item) => [item.key, item]));
 const usedKeys: string[] = [];
@@ -46,7 +51,10 @@ const results = await Promise.all([
   ...writeOpenPromises(story),
   ...writeOpenPromises(withLowInsurance(story)),
 ]);
-const readings = await Promise.all((await listTendersToRead()).map(readTender));
+const readings = await Promise.all([
+  readExampleFile(story),
+  ...(await listTendersToRead()).map(readTender),
+]);
 const missing =
   results.filter(({ kind }) => kind !== 'written').length +
   readings.filter(({ kind }) => kind !== 'answered').length;
@@ -78,6 +86,14 @@ async function readStory(): Promise<SavedBid> {
     { tender, notice: first, previousNotice: null, ruleVersions: firstRules },
     { tender, notice: change, previousNotice: first, ruleVersions },
   );
+}
+
+async function readExampleFile({ ruleVersions }: SavedBid) {
+  const file = await readPdf(await readFile(exampleFile));
+  if (!file) {
+    throw new Error('Nobody can open the example file');
+  }
+  return askAndRecord(readChange, toFileInput(ruleVersions, file.pages));
 }
 
 async function listTendersToRead(): Promise<NewTender[]> {

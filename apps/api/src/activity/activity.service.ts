@@ -5,6 +5,7 @@ import { formatValue, type TitledSources, toPlainText } from '@tender/text';
 import { readBid, type SavedBid } from '../bids/bids.queries.js';
 import { Database, type Transaction } from '../db/database.js';
 import { listEmails } from '../emails/emails.queries.js';
+import type { SavedRule } from '../tenders/tenders.queries.js';
 import type { VisitorId } from '../visitors/visitor-id.js';
 import {
   type FactVersionRow,
@@ -43,6 +44,7 @@ export class ActivityService {
       })),
       readNoticeEntry(saved),
       ...readFileEntry(saved),
+      ...readRulesEntries(saved),
       ...facts.flatMap((fact) => readFactEntry(fact, facts)),
       ...approvals.map((approval): ActivityEntry => {
         const sources = sourcesAt(saved, facts, approval.sourceVersions);
@@ -66,7 +68,9 @@ export class ActivityService {
   }
 }
 
-function readNoticeEntry({ notice, ruleVersions }: SavedBid): ActivityEntry {
+function readNoticeEntry({ fileRules, notice, ruleVersions }: SavedBid): ActivityEntry {
+  const isFromFile = ({ ruleId, version }: SavedRule) =>
+    fileRules.some((rule) => rule.ruleId === ruleId && rule.version === version);
   return {
     kind: 'notice',
     id: notice.id,
@@ -74,6 +78,7 @@ function readNoticeEntry({ notice, ruleVersions }: SavedBid): ActivityEntry {
     url: notice.url,
     changedRules: ruleVersions
       .filter(({ noticeId, version }) => noticeId === notice.id && version > 1)
+      .filter((rule) => !isFromFile(rule))
       .map(({ title }) => title),
   };
 }
@@ -89,6 +94,23 @@ function readFileEntry({ fileCheck, notice }: SavedBid): ActivityEntry[] {
         },
       ]
     : [];
+}
+
+function readRulesEntries({ fileRules }: SavedBid): ActivityEntry[] {
+  const rulesByUse = Map.groupBy(fileRules, ({ noticeId, uploadId }) => `${uploadId}-${noticeId}`);
+  return [...rulesByUse].flatMap(([id, [first, ...others]]): ActivityEntry[] =>
+    first
+      ? [
+          {
+            kind: 'rules',
+            id,
+            at: first.usedAt.toISOString(),
+            fileName: first.fileName,
+            titles: [first, ...others].map(({ title }) => title),
+          },
+        ]
+      : [],
+  );
 }
 
 function readFactEntry(fact: FactVersionRow, facts: readonly FactVersionRow[]): ActivityEntry[] {

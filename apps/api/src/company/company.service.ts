@@ -1,7 +1,7 @@
 import { isDeepStrictEqual } from 'node:util';
 import { Inject, Injectable } from '@nestjs/common';
 import { type Fact, type FactChange, isPossibleFact } from '@tender/contract';
-import { alertAboutFact } from '../bids/bid-alert.js';
+import { alertAboutBreak } from '../bids/bid-alert.js';
 import { readBid, type SavedBid } from '../bids/bids.queries.js';
 import { toBid } from '../bids/saved-bid.js';
 import { ENVIRONMENT, type Environment } from '../config/environment.js';
@@ -82,7 +82,7 @@ export class CompanyService {
     const cause = { ...changed, before: old?.value ?? null };
     const after = toBid({ ...before, facts });
 
-    const alert = alertAboutFact(toBid(before), after, cause, this.environment.APP_URL);
+    const alert = alertAboutBreak(toBid(before), after, [cause], this.environment.APP_URL);
     if (alert) {
       await insertBidEmail(tx, visitorId, before.id, alert);
     }

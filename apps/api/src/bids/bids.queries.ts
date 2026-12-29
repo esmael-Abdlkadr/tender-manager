@@ -4,6 +4,8 @@ import { and, asc, desc, eq, inArray } from 'drizzle-orm';
 import { listFacts } from '../company/company.queries.js';
 import type { Transaction } from '../db/database.js';
 import { approval, bid, bidPromise, draft, fileCheck, job } from '../db/schema.js';
+import { type FileRuleRow, listFileRules } from '../file-rules/file-rules.queries.js';
+import { withFileRules } from '../file-rules/with-file-rules.js';
 import {
   findLatestNotice,
   type LatestNotice,
@@ -40,6 +42,7 @@ export type SavedBid = TenderAtNotice & {
   id: string;
   round: number;
   latestNotice: LatestNotice;
+  fileRules: FileRuleRow[];
   fileCheck: SavedFileCheck | null;
   buyerQuestion: SavedQuestion | null;
   facts: Fact[];
@@ -59,10 +62,13 @@ export async function readBid(
     return null;
   }
   const current = await readTenderAt(tx, row.noticeId);
+  const fileRules = await listFileRules(tx, visitorId, bidId);
   return {
     ...current,
     id: row.id,
     round: row.round,
+    ruleVersions: withFileRules(current.ruleVersions, fileRules),
+    fileRules,
     latestNotice: await findLatestNotice(tx, current.tender.id),
     fileCheck: await findFileCheck(tx, visitorId, bidId, row.noticeId),
     buyerQuestion: await findBuyerQuestion(tx, visitorId, { bidId, noticeId: row.noticeId }),
@@ -143,10 +149,16 @@ export async function insertPromises(
   visitorId: VisitorId,
   bidId: string,
   promises: readonly { id: string; key: string; title: string }[],
+  firstPosition = 0,
 ): Promise<void> {
-  await tx
-    .insert(bidPromise)
-    .values(promises.map((promise, position) => ({ ...promise, position, visitorId, bidId })));
+  await tx.insert(bidPromise).values(
+    promises.map((promise, index) => ({
+      ...promise,
+      position: firstPosition + index,
+      visitorId,
+      bidId,
+    })),
+  );
 }
 
 export async function insertApprovals(

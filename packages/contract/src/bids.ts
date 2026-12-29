@@ -167,6 +167,11 @@ export const approvalRequestSchema = z.object({
   sourceVersions: sourceVersionsSchema,
 });
 
+export const firstAnswerSchema = z.object({
+  version: versionSchema,
+  sentence: writtenTextSchema.max(2000),
+});
+
 export const noticeChoiceSchema = z.object({ noticeId: z.string() });
 
 export const fileCheckSchema = z.object({
@@ -191,6 +196,7 @@ export type Rule = z.infer<typeof ruleSchema>;
 export type BidPromise = z.infer<typeof promiseSchema>;
 export type Bid = z.infer<typeof bidSchema>;
 export type ApprovalRequest = z.infer<typeof approvalRequestSchema>;
+export type FirstAnswer = z.infer<typeof firstAnswerSchema>;
 export type NoticeChoice = z.infer<typeof noticeChoiceSchema>;
 export type FileCheck = z.infer<typeof fileCheckSchema>;
 export type QuestionToBuyer = z.infer<typeof questionToBuyerSchema>;

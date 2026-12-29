@@ -86,6 +86,27 @@ describe('promiseStatus', () => {
     ).toBe('safe');
   });
 
+  it('counts a comparison with the rule itself as a check of its limit', () => {
+    const limit = (amount: number) => ({
+      limit: { subject: 'Yearly sales', operator: 'atLeast' as const, amount },
+    });
+    const ruleWith = (amount: number): Source => ({
+      id: 'sales-limit',
+      version: 1,
+      value: money(1_000_000),
+      quotes: [limit(amount)],
+    });
+    const wording = {
+      sourceVersions: { 'sales-limit': 1, 'yearly-sales': 1, price: 1 },
+      checks: [compare('yearly-sales', 'atLeast', 'sales-limit')],
+    };
+    const statusWith = (rule: Source) =>
+      statusOf(new Map([...priceSources(), [rule.id, rule]]), wording).kind;
+
+    expect(statusWith(ruleWith(1_000_000))).toBe('safe');
+    expect(statusWith(ruleWith(900_000))).toBe('checkAgain');
+  });
+
   it('is never safe with a number that no fact gives', () => {
     expect(statusOf(priceSources(), { sentence: 'Our price is 230,000 GBP.' })).toEqual({
       kind: 'checkAgain',

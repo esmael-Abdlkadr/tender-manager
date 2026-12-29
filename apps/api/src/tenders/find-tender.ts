@@ -2,6 +2,7 @@ import { Injectable } from '@nestjs/common';
 import { z } from 'zod';
 
 const apiUrl = 'https://www.find-tender.service.gov.uk/api/1.0';
+const timeLimitMs = 180_000;
 
 const releasePageSchema = z.object({
   releases: z.array(z.unknown()),
@@ -31,7 +32,7 @@ export class FindTender {
   }
 
   private async read(url: string): Promise<unknown> {
-    const response = await fetch(url, { signal: AbortSignal.timeout(60_000) });
+    const response = await fetch(url, { signal: AbortSignal.timeout(timeLimitMs) });
     if (!response.ok) {
       throw new Error(`Find a Tender answered with status ${response.status}`);
     }

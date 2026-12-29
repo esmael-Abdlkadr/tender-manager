@@ -3,6 +3,7 @@ import { ArrowLeftRight, ShieldAlert, ShieldCheck } from 'lucide-react';
 import { isSafe } from '../bid/buyer-change';
 import { ImpactMap } from './impact-map';
 import styles from './impact-page.module.css';
+import { NewRules } from './new-rules';
 import { PromiseList } from './promise-list';
 import { useBidRoom } from './use-bid-room';
 
@@ -32,6 +33,8 @@ export function ImpactPage() {
         )}
       </section>
 
+      <NewRules bid={bid} />
+
       <section aria-labelledby="other-promises" className={styles.others}>
         <header className={styles.heading} data-is-safe={areOthersSafe}>
           <ShieldIcon aria-hidden size={19} />
@@ -42,7 +45,7 @@ export function ImpactPage() {
       </section>
 
       <p className={styles.note}>
-        The tender and the buyer’s change are real. The company facts are test data.
+        The tender and the buyer’s notices are real. The company facts are test data.
       </p>
     </>
   );

@@ -16,10 +16,17 @@ export function UploadsPage() {
 
   return (
     <Page
-      intro={`Add a PDF that the buyer published. You can keep ${maxUploadsPerVisitor} files of up to ${formatFileSize(maxUploadBytes)} each. We delete them after 7 days. Please add public files only.`}
+      intro={`Add a PDF that the buyer published, and the agent finds the rules that are different. You can keep ${maxUploadsPerVisitor} files of up to ${formatFileSize(maxUploadBytes)} each. We delete them after 7 days. Please add public files only, because the text goes to Gemini.`}
       title="Buyer documents"
     >
       {fileNews && <FileNews key={notice.id} news={fileNews} notice={notice} />}
+      <UploadForm isDisabled={!uploads || isFull} />
+      {isError && (
+        <p className={styles.error} role="alert">
+          Your files cannot be shown. {error.message}
+        </p>
+      )}
+      {uploads && <UploadList noticeId={notice.id} uploads={uploads} />}
       {buyerQuestion && (
         <BuyerQuestion
           key={`${notice.id}-${buyerQuestion.askedAt ?? ''}`}
@@ -27,13 +34,6 @@ export function UploadsPage() {
           question={buyerQuestion}
         />
       )}
-      <UploadForm isDisabled={!uploads || isFull} />
-      {isError && (
-        <p className={styles.error} role="alert">
-          Your files cannot be shown. {error.message}
-        </p>
-      )}
-      {uploads && <UploadList uploads={uploads} />}
     </Page>
   );
 }

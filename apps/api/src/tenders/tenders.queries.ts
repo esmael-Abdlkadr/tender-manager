@@ -6,6 +6,7 @@ import type { Release } from './notice-reader.js';
 export type NoticeRow = typeof notice.$inferSelect;
 export type TenderRow = typeof tender.$inferSelect;
 export type RuleVersionRow = typeof ruleVersion.$inferSelect;
+export type SavedRule = Omit<RuleVersionRow, 'tenderId'>;
 
 export type LatestNotice = Pick<NoticeRow, 'id' | 'publishedAt'>;
 
@@ -13,7 +14,7 @@ export type TenderAtNotice = {
   tender: TenderRow;
   notice: NoticeRow;
   previousNotice: NoticeRow | null;
-  ruleVersions: RuleVersionRow[];
+  ruleVersions: SavedRule[];
 };
 
 export async function readTenderAt(tx: Transaction, noticeId: string): Promise<TenderAtNotice> {

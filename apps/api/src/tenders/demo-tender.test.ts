@@ -4,12 +4,12 @@ import { beforeAll, describe, expect, it } from 'vitest';
 import { Database } from '../db/database.js';
 import { startTestApp } from '../testing/test-app.js';
 import { readDemoNotices } from './demo-tender.js';
-import { type NoticeRow, readTenderAt, type RuleVersionRow } from './tenders.queries.js';
+import { type NoticeRow, readTenderAt, type SavedRule } from './tenders.queries.js';
 
 describe('the demo tender', () => {
   let first: NoticeRow;
   let change: NoticeRow;
-  let rules: RuleVersionRow[];
+  let rules: SavedRule[];
 
   beforeAll(async () => {
     ({ first, change } = await readDemoNotices());

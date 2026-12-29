@@ -11,6 +11,8 @@ A timer calls the API every 30 minutes. Then the agent:
 3. reads the tender of our bid again, and finds which promises a change breaks
 4. writes an email to the team when there is something to do
 
+When a person adds a PDF from the buyer, the agent also reads the file and shows which rules are different, with the page.
+
 A person approves every sentence and every question to the buyer. The AI finds and writes, plain code compares and decides. The reasons are in [docs/decisions.md](docs/decisions.md).
 
 Outside services: the Find a Tender API, the Gemini API and the Gmail API, all on free plans.
@@ -27,7 +29,7 @@ pnpm db:migrate
 pnpm dev
 ```
 
-The app also works without `GEMINI_API_KEY`. Then it shows the saved AI answers and does not write new ones. Without the four `GMAIL_` values it writes the emails and shows them, but does not send them.
+The app also works without `GEMINI_API_KEY`. Then it shows the saved AI answers, but it does not write new ones and does not read new files. Without the four `GMAIL_` values it writes the emails and shows them, but does not send them.
 
 The page is on http://localhost:5480 and the API is on http://localhost:3000/api.
 
@@ -55,6 +57,7 @@ To check a live address: `BASE_URL=https://... TIMER_SECRET=... pnpm test:e2e`
 | `packages/engine`   | The rules of the product: checks, promise status, comparing notices |
 | `packages/contract` | The data that the page and the API share                            |
 | `packages/text`     | Values, reasons and sentences as words, for the page and the API    |
+| `packages/pdf`      | The text of a PDF, page by page, in its own thread                  |
 | `packages/demo`     | The demo bid: rules from a real tender, facts of a test company     |
 | `fixtures`          | Real notices, never edited, and saved AI answers                    |
 | `tests/e2e`         | Browser tests                                                       |
@@ -62,4 +65,4 @@ To check a live address: `BASE_URL=https://... TIMER_SECRET=... pnpm test:e2e`
 
 ## Where the data comes from
 
-The tender is real: [Provision of Financial Management System](https://www.find-tender.service.gov.uk/Notice/118818-2026), First Federation Trust. It contains public sector information licensed under the [Open Government Licence v3.0](https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/). The eight other tenders in `fixtures/found-tenders.json` are real too and come from the same site. The company facts are test data.
+The tender is real: [Provision of Financial Management System](https://www.find-tender.service.gov.uk/Notice/118818-2026), First Federation Trust. It contains public sector information licensed under the [Open Government Licence v3.0](https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/). The eight other tenders in `fixtures/found-tenders.json` are real too and come from the same site. The company facts are test data. The example PDF on the page Buyer documents is written for the demo and does not come from the buyer.

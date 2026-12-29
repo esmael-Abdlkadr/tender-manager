@@ -68,18 +68,32 @@ function findNewerNotice({
     : null;
 }
 
-function readFileNews({ fileCheck, notice }: SavedBid): Bid['fileNews'] {
+function readFileNews(saved: SavedBid): Bid['fileNews'] {
+  const { fileCheck, notice } = saved;
   const message = notice.sections.find(({ id }) => id === messageSectionId);
   const quotes = findFileNews(message?.text ?? '');
   return quotes.length === 0
     ? null
     : {
         quotes,
-        check: fileCheck && {
-          note: fileCheck.note,
-          checkedAt: fileCheck.checkedAt.toISOString(),
-        },
+        check: fileCheck
+          ? { note: fileCheck.note, checkedAt: fileCheck.checkedAt.toISOString() }
+          : readFileUse(saved),
       };
+}
+
+function readFileUse({ fileRules, notice }: SavedBid): NonNullable<Bid['fileNews']>['check'] {
+  const used = fileRules.filter(({ noticeId }) => noticeId === notice.id);
+  const [first] = used;
+  if (!first) {
+    return null;
+  }
+  const fileNames = [...new Set(used.map(({ fileName }) => fileName))];
+  const titles = used.map(({ title }) => title);
+  return {
+    note: `You used rules from ${fileNames.join(' and ')}: ${titles.join(', ')}.`,
+    checkedAt: first.usedAt.toISOString(),
+  };
 }
 
 export function writeQuestion(

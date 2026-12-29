@@ -1,12 +1,11 @@
 import type { Upload } from '@tender/contract';
-import { formatDate, formatFileSize } from '@tender/text';
-import { Button } from '../ui/button';
+import { UploadItem } from './upload-item';
 import styles from './upload-list.module.css';
 import { useRemoveUpload } from './use-uploads';
 
-type UploadListProps = { uploads: Upload[] };
+type UploadListProps = { noticeId: string; uploads: Upload[] };
 
-export function UploadList({ uploads }: UploadListProps) {
+export function UploadList({ noticeId, uploads }: UploadListProps) {
   const removeUpload = useRemoveUpload();
 
   if (uploads.length === 0) {
@@ -22,23 +21,15 @@ export function UploadList({ uploads }: UploadListProps) {
       )}
       <ul>
         {uploads.map((upload) => (
-          <li className={styles.item} key={upload.id}>
-            <div>
-              <strong className={styles.name}>{upload.fileName}</strong>
-              <p className={styles.details}>
-                {formatFileSize(upload.byteSize)}, deleted on {formatDate(upload.expiresAt)}
-              </p>
-            </div>
-            <Button
-              aria-label={`Remove ${upload.fileName}`}
-              disabled={removeUpload.isPending}
-              onClick={() => {
-                removeUpload.mutate(upload.id);
-              }}
-            >
-              Remove
-            </Button>
-          </li>
+          <UploadItem
+            isRemoving={removeUpload.isPending}
+            key={upload.id}
+            noticeId={noticeId}
+            onRemove={() => {
+              removeUpload.mutate(upload.id);
+            }}
+            upload={upload}
+          />
         ))}
       </ul>
     </>

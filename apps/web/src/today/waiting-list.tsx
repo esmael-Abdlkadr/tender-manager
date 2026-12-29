@@ -1,6 +1,6 @@
 import type { Bid } from '@tender/contract';
 import { toPlainText } from '@tender/text';
-import { ChevronRight, FileText, Megaphone } from 'lucide-react';
+import { ChevronRight, FilePlus2, FileText, Megaphone } from 'lucide-react';
 import { Link } from 'react-router';
 import { readSources } from '../bid/bid-sources';
 import { isSafe } from '../bid/buyer-change';
@@ -9,9 +9,10 @@ import { StatusLabel } from '../ui/status-label';
 import styles from './waiting-list.module.css';
 
 export function WaitingList({ bid }: { bid: Bid }) {
-  const { promises, readiness } = bid;
+  const { promises, readiness, rules } = bid;
   const sources = readSources(bid);
   const openPromises = promises.filter((promise) => !isSafe(promise));
+  const newRules = rules.filter(({ id }) => readiness.unansweredRules.includes(id));
 
   if (readiness.isReady) {
     return <p className={styles.nothing}>Nothing waits for you. The bid is ready to send.</p>;
@@ -35,6 +36,15 @@ export function WaitingList({ bid }: { bid: Bid }) {
               <PromiseIcon promiseId={id} />
               <span className={styles.title}>{toPlainText(title, sources)}</span>
               <StatusLabel kind={status.kind} />
+              <ChevronRight aria-hidden className={styles.arrow} size={16} />
+            </Link>
+          </li>
+        ))}
+        {newRules.map(({ id, title }) => (
+          <li key={id}>
+            <Link to="/bid">
+              <FilePlus2 aria-hidden size={17} />
+              <span className={styles.title}>Answer a new rule: {title}</span>
               <ChevronRight aria-hidden className={styles.arrow} size={16} />
             </Link>
           </li>

@@ -33,12 +33,14 @@ export async function insertAnswer<Input extends object, Answer>(
   tx: Transaction,
   task: AiTask<Input, Answer>,
   input: Input,
-  saved: SavedAnswer<Answer>,
+  { answer, answeredAt, model }: SavedAnswer<Answer>,
 ): Promise<void> {
   await tx
     .insert(aiAnswer)
     .values({
-      ...saved,
+      answer,
+      answeredAt,
+      model,
       key: answerKey(task, input),
       task: task.name,
       taskVersion: task.version,

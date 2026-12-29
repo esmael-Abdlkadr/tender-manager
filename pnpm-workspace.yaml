@@ -10,3 +10,6 @@ catalog:
 
 ignoredBuiltDependencies:
   - esbuild
+
+ignoredOptionalDependencies:
+  - '@napi-rs/canvas'

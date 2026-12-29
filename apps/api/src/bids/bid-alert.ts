@@ -15,15 +15,15 @@ export function alertAboutRules(before: Bid | null, after: Bid, appUrl: string):
   return promises.length > 0 ? writeAlert(after, promises, causes, appUrl) : null;
 }
 
-export function alertAboutFact(
+export function alertAboutBreak(
   before: Bid,
   after: Bid,
-  cause: AlertCause,
+  causes: readonly AlertCause[],
   appUrl: string,
 ): EmailText | null {
   const promises = findWorse(before, after);
   const isBroken = promises.some(({ status }) => status.kind === 'broken');
-  return isBroken ? writeAlert(after, promises, [cause], appUrl) : null;
+  return isBroken ? writeAlert(after, promises, causes, appUrl) : null;
 }
 
 function findWorse(before: Bid | null, after: Bid): BidPromise[] {
