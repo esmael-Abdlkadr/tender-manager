@@ -96,7 +96,7 @@ function toResult(hasPassed: boolean): CheckResult {
   return hasPassed ? 'passed' : 'failed';
 }
 
-function dayInLondon(time: string): string {
+export function dayInLondon(time: string): string {
   const parsed = new Date(time);
   return Number.isNaN(parsed.getTime()) ? time : londonDay.format(parsed);
 }

@@ -99,9 +99,8 @@
   .links a {
     flex-direction: column;
     gap: var(--space-1);
-    justify-content: center;
-    min-height: 3.25rem;
-    padding: 0;
+    min-height: 3.5rem;
+    padding: var(--space-2) 0 0;
     font-size: var(--text-tiny);
     line-height: 1.2;
     text-align: center;

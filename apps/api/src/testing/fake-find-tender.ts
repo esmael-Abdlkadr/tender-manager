@@ -14,21 +14,31 @@ const recordSchema = z.object({
 type ReleaseChange = { id: string; date: string; tender: Record<string, unknown> };
 
 export class FakeFindTender {
+  readonly windows: { from: Date; until: Date }[] = [];
   private change: ReleaseChange | null = null;
+  private releases: unknown[] = [];
   private isDown = false;
 
   publish(change: ReleaseChange): void {
     this.change = change;
   }
 
+  publishReleases(...releases: unknown[]): void {
+    this.releases = releases;
+  }
+
   goDown(): void {
     this.isDown = true;
   }
 
+  async readReleases(from: Date, until: Date): Promise<unknown[]> {
+    this.assertUp();
+    this.windows.push({ from, until });
+    return Promise.resolve(this.releases);
+  }
+
   async readRecord(): Promise<unknown> {
-    if (this.isDown) {
-      throw new Error('Find a Tender answered with status 503');
-    }
+    this.assertUp();
     const [{ releases }] = recordSchema.parse(
       JSON.parse(await readFile(recordFile, 'utf8')),
     ).records;
@@ -38,5 +48,11 @@ export class FakeFindTender {
       tender: { ...last?.tender, ...this.change.tender },
     };
     return { records: [{ releases: next ? [next, ...releases] : releases }] };
+  }
+
+  private assertUp(): void {
+    if (this.isDown) {
+      throw new Error('Find a Tender answered with status 503');
+    }
   }
 }

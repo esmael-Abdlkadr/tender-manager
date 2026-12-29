@@ -1,17 +1,20 @@
 import { uploadSchema } from '@tender/contract';
 import { Client } from 'pg';
-import { afterAll, beforeAll, describe, expect, inject, it } from 'vitest';
+import { afterAll, beforeAll, describe, expect, inject, it, vi } from 'vitest';
+import { FakeFindTender } from '../testing/fake-find-tender.js';
 import { startTestApp, type TestApp, timerSecret } from '../testing/test-app.js';
 import { createTestDatabase, type TestDatabase } from '../testing/test-database.js';
 import { pdf, TestVisitor } from '../testing/test-visitor.js';
 
 describe('POST /api/timer', () => {
   let database: TestDatabase;
+  let findTender: FakeFindTender;
   let testApp: TestApp;
 
   beforeAll(async () => {
     database = await createTestDatabase(inject('databases').template);
-    testApp = await startTestApp({ databaseUrl: database.app });
+    findTender = new FakeFindTender();
+    testApp = await startTestApp({ databaseUrl: database.app, findTender });
   });
 
   afterAll(async () => {
@@ -38,9 +41,29 @@ describe('POST /api/timer', () => {
 
     const response = await runTimer({ authorization: `Bearer ${timerSecret}` });
 
-    expect(response.status).toBe(200);
-    expect(await response.json()).toMatchObject({ deletedUploads: 1 });
-    expect((await visitor.listUploads()).map((upload) => upload.fileName)).toEqual(['new.pdf']);
+    expect(response.status).toBe(202);
+    await vi.waitFor(async () => {
+      const uploads = await visitor.listUploads();
+      expect(uploads.map(({ fileName }) => fileName)).toEqual(['new.pdf']);
+    });
+  });
+
+  it('answers at once and does not start again while it works', async () => {
+    const answer = Promise.withResolvers<unknown[]>();
+    const readReleases = vi.spyOn(findTender, 'readReleases').mockReturnValue(answer.promise);
+    const headers = { authorization: `Bearer ${timerSecret}` };
+
+    expect((await runTimer(headers)).status).toBe(202);
+    await vi.waitFor(() => {
+      expect(readReleases).toHaveBeenCalledOnce();
+    });
+    expect((await runTimer(headers)).status).toBe(202);
+    answer.resolve([]);
+
+    await vi.waitFor(async () => {
+      expect((await runTimer(headers)).status).toBe(202);
+      expect(readReleases).toHaveBeenCalledTimes(2);
+    });
   });
 });
 

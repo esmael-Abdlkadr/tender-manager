@@ -5,6 +5,7 @@ import { ActivityPage } from '../activity/activity-page';
 import { ImpactPage } from '../bid-room/impact-page';
 import { PromisesPage } from '../bid-room/promises-page';
 import { FactsPage } from '../company/facts-page';
+import { TodayPage } from '../today/today-page';
 import { TryPage } from '../try-to-break/try-page';
 import { UploadsPage } from '../uploads/uploads-page';
 import { Layout } from './layout';
@@ -26,6 +27,7 @@ const router = createBrowserRouter([
           { path: 'activity', element: <ActivityPage /> },
         ],
       },
+      { path: 'today', element: <TodayPage /> },
       { path: 'documents', element: <UploadsPage /> },
       { path: 'facts', element: <FactsPage /> },
       { path: 'try-to-break', element: <TryPage /> },

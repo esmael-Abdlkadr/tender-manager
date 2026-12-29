@@ -1,5 +1,5 @@
-import type { PromiseStatus, Value } from '@tender/engine';
-import { formatCount, formatDay } from './format.js';
+import type { Decision, PromiseStatus, Value } from '@tender/engine';
+import { formatCount, formatDateTime, formatDay } from './format.js';
 import { formatReason, formatValue, type TitledSources } from './format-value.js';
 import { toPlainText } from './plain-text.js';
 
@@ -23,6 +23,29 @@ export type NoticeAlert = {
   noticeUrl: string;
   bidUrl: string;
 };
+
+export type ScoutAlert = {
+  tenders: readonly {
+    title: string;
+    buyer: string;
+    closesAt: string;
+    decision: Decision;
+    reasons: readonly string[];
+  }[];
+  todayUrl: string;
+};
+
+const decisionWords: Record<Decision, string> = {
+  bid: 'Bid',
+  bidIf: 'Bid if…',
+  readFile: 'Read the file first',
+  notRead: 'Not read yet',
+  doNotBid: 'Do not bid',
+};
+
+export function formatDecision(decision: Decision): string {
+  return decisionWords[decision];
+}
 
 export function writeBidAlert(alert: BidAlert): EmailText {
   const { bidUrl, causes, promises, safeCount, sources, tender } = alert;
@@ -61,6 +84,22 @@ export function writeNoticeAlert(alert: NoticeAlert): EmailText {
       describeReading(causes),
       `Read the notice: ${noticeUrl}`,
       `Open the bid: ${bidUrl}`,
+    ]),
+  };
+}
+
+export function writeScoutAlert({ tenders, todayUrl }: ScoutAlert): EmailText {
+  return {
+    subject: `${formatCount(tenders.length, 'new tender')} for your goal`,
+    body: joinParts([
+      'Hello,',
+      ...tenders.map(({ buyer, closesAt, decision, reasons, title }) =>
+        toList(
+          `${title}, ${buyer}. Closes ${formatDateTime(closesAt)}.\n${formatDecision(decision)}${reasons.length > 0 ? ':' : '.'}`,
+          reasons,
+        ),
+      ),
+      `See the exact rules: ${todayUrl}`,
     ]),
   };
 }

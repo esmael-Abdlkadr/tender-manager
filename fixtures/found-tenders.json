@@ -1,0 +1,2247 @@
+[
+  {
+    "buyerID": [],
+    "id": "118818-2026",
+    "tag": [
+      "tenderUpdate"
+    ],
+    "date": "2026-12-15T15:59:05Z",
+    "initiationType": "tender",
+    "ocid": "ocds-h6vhtk-07cf3e",
+    "buyer": {
+      "id": "GB-COH-07819870",
+      "name": "THE FIRST FEDERATION TRUST"
+    },
+    "tender": {
+      "id": "FFT01.64",
+      "legalBasis": {
+        "id": "2023/54",
+        "scheme": "UKPGA",
+        "uri": "https://www.legislation.gov.uk/ukpga/2023/54/contents"
+      },
+      "title": "Provision of Financial Management System",
+      "description": "This tender opportunity has been issued by First Federation Trust (the Trust). The proposed contract will be for the provision of Financial Management System to the Trust. The Trust comprises multiple academies operating under a unified governance structure and financial framework. To support effective financial oversight and ensure regulatory compliance, the Trust requires a fully integrated Financial Management System. The system must enable compliant financial management in accordance with the Academy Trust Handbook 2026 (ATH), all DfE (and any successor) reporting obligations, and the Trust's Finance Policy. It must also provide the visibility and controls necessary to support efficient Trust wide financial operations.\nThe contract term is from system go live.",
+      "status": "active",
+      "items": [
+        {
+          "id": "1",
+          "additionalClassifications": [
+            {
+              "scheme": "CPV",
+              "id": "48440000",
+              "description": "Financial analysis and accounting software package"
+            }
+          ],
+          "deliveryAddresses": [
+            {
+              "region": "UKK",
+              "country": "GB",
+              "countryName": "United Kingdom"
+            }
+          ],
+          "relatedLot": "1"
+        }
+      ],
+      "value": {
+        "amountGross": 420000,
+        "amount": 350000,
+        "currency": "GBP"
+      },
+      "procurementMethod": "open",
+      "procurementMethodDetails": "Open procedure",
+      "mainProcurementCategory": "goods",
+      "additionalProcurementCategories": [
+        "services"
+      ],
+      "aboveThreshold": true,
+      "coveredBy": [
+        "GPA"
+      ],
+      "submissionMethodDetails": "https://uk.eu-supply.com/login.asp?B=PHPLAWLLP",
+      "submissionTerms": {
+        "electronicSubmissionPolicy": "allowed",
+        "languages": [
+          "en"
+        ]
+      },
+      "tenderPeriod": {
+        "endDate": "2027-01-22T12:00:00Z"
+      },
+      "enquiryPeriod": {
+        "endDate": "2027-01-08T12:00:00Z"
+      },
+      "awardPeriod": {
+        "endDate": "2027-03-18T23:59:59Z"
+      },
+      "lots": [
+        {
+          "id": "1",
+          "status": "active",
+          "value": {
+            "amountGross": 420000,
+            "amount": 350000,
+            "currency": "GBP"
+          },
+          "awardCriteria": {
+            "criteria": [
+              {
+                "type": "quality",
+                "name": "Quality",
+                "description": "(Software Functionality) 45%\nEach requirement marked Essential in column E of the Finance Spec tab in Document 4a is assessed on a pass/fail basis.\nNon-Essential functionality in Document 4a is scored from 0 to 5 using the applicable question weight of 1, 2, 3, 5 or 10.\n(Quality Questions) 15%\nImplementation & Transition Delivery 5.5%\nQuality of People & Support Team 3.0%\nService Support Model, Responsiveness & Business as Usual 5.0%\nComplaint Resolution & Escalation 1.5%",
+                "numbers": [
+                  {
+                    "number": 60,
+                    "weight": "percentageExact"
+                  }
+                ]
+              },
+              {
+                "type": "price",
+                "name": "Price",
+                "description": "(Lowest Overall Price Position / Tenderer's Overall Price Position) x 40",
+                "numbers": [
+                  {
+                    "number": 40,
+                    "weight": "percentageExact"
+                  }
+                ]
+              }
+            ]
+          },
+          "selectionCriteria": {
+            "criteria": [
+              {
+                "type": "economic",
+                "description": "Financial Assessment\nProvide details on annual turnover, recent financial statements, and tax compliance.\nSubmit accounts for the last two years (must be audited accounts if you are required to have those accounts audited under Part 16 of the Companies Act 2006) or a letter of solvency if you are a new business.\nWhere further assurance is reasonably required, proportionate supporting evidence may also be requested, for example more recent management accounts, an accountant's confirmation or letter of solvency, relevant bank or financial references, or other verifiable financial information appropriate to the circumstances.\nTo constitute a pass, Tenderers must demonstrate their economic and financial standing in accordance with the following:\nDue diligence checks will be undertaken to determine a Tenderer's financial standing. This will incorporate credit checks, a minimum annual turnover of 5 x the Overall contract price submitted, including contract extensions and a financial appraisal. Please refer to Appendix B in Document 1 Instructions & Information within the Tender Pack for the financial assessment process.\nAny answers which lead the Contracting Authority, acting reasonably to conclude, considering the risk that the relevant answer suggests about the Tenderer's ability to properly perform the specification, then the Tenderer may be rejected.\nProvide details on annual turnover, recent financial statements, and tax compliance.\nSubmit accounts for the last two years (must be audited accounts if you are required to have those accounts audited under Part 16 of the Companies Act 2006) or a letter of solvency if you are a new business.\nWhere further assurance is reasonably required, proportionate supporting evidence may also be requested, for example more recent management accounts, an accountant's confirmation or letter of solvency, relevant bank or financial references, or other verifiable financial information appropriate to the circumstances.\nInsurance requirements\ncan commit to obtain, prior to the award of the contract, the levels of insurance cover indicated below\na. Employer's (Compulsory) Liability Insurance* = £5m\nb. Public Liability Insurance = £5m\nc. Professional Indemnity Insurance = £1m\nd. Product Liability Insurance = £1m\ne. Cyber and Data Protection Insurance = £1m"
+              },
+              {
+                "type": "technical",
+                "description": "Relevant experience and contract examples\nIn Document 3, provide up to three relevant contract examples from the past three years from the education sector. Show how the work demonstrates the technical ability needed for this Contract, including delivery of a financial management system in a comparable multi-site or multi-entity environment with consolidated reporting and financial controls.\nTo pass, the Tenderer must provide sufficiently detailed, verifiable evidence of the technical ability to perform the Contract. The Trust will assess the relevance of the evidence to its requirements, including its academy-sector reporting obligations.\nIf you cannot provide at least one relevant contract example, explain why in your Document 3 response and provide alternative evidence with your Tender. This may include verifiable examples of comparable project or grant-funded work or evidence of relevant delivery experience of key personnel. Explain how the evidence demonstrates the same technical ability and how the Trust can verify it.\nGDPR\nPass: the Tenderer provides the confirmation required by Question 17 of Document 3 and, taking account of the response and the Trust is satisfied that the Tenderer has, or will have in place by the award of the Contract, the human and technical resources needed to comply with the UK GDPR in performing the Contract and to protect the rights of data subjects. Fail: the Tenderer does not provide the required confirmation, or the Trust is not satisfied, on the same basis, that the Tenderer meets this requirement."
+              }
+            ]
+          },
+          "suitability": {
+            "sme": true
+          },
+          "contractPeriod": {
+            "startDate": "2027-04-01T00:00:00+01:00",
+            "endDate": "2031-09-01T23:59:59+01:00",
+            "maxExtentDate": "2032-09-01T23:59:59+01:00"
+          },
+          "hasRenewal": true,
+          "renewal": {
+            "description": "The possible extension of two (2) further years, in 12-month intervals (4 +1+1). The contract term is from system go live."
+          },
+          "hasOptions": true,
+          "options": {
+            "description": "To enable further schools to be added to the contract as they join the Trust.\nTo enable additional modules or services in relation to the software.\nThe contract value has been calculated to enable future growth of schools joining and to allow for CPI inflationary increases and potentially any additional modules, it is not the current budget available."
+          },
+          "description": null
+        }
+      ],
+      "documents": [
+        {
+          "id": "conflictOfInterest",
+          "documentType": "conflictOfInterest",
+          "description": "Not published"
+        },
+        {
+          "id": "118818-2026",
+          "documentType": "tenderNotice",
+          "noticeType": "UK4",
+          "description": "Tender notice on Find a Tender",
+          "url": "https://www.find-tender.service.gov.uk/Notice/118818-2026",
+          "datePublished": "2026-12-15T15:59:05Z",
+          "format": "text/html"
+        }
+      ],
+      "hasRecurrence": true,
+      "recurrence": {
+        "dates": [
+          {
+            "startDate": "2033-09-01T23:59:59+01:00"
+          }
+        ]
+      },
+      "contractTerms": {
+        "financialTerms": "The Trust requires the following payment profile:\na. Implementation Costs\ni. 25% invoiced upon Contract Signature\nii. 25% invoiced upon completion of the build\niii. 25% following completion of testing\niv. 25% following go live plus 1 month\nb. All Inclusive Cost\nv. Quarterly invoicing, 1st Invoice 2 months in Arrears following Go Live.\nWhere it has been identified, and agreed, that adjustments are required (in respect of service credits, additional works, errors or omissions), these will be taken account of within the next invoice."
+      },
+      "riskDetails": "Financial risks: Higher-than-expected costs, hidden charges, poor value for money.\nContract risks: Long, inflexible contracts, high exit fees, supplier lock‑in.\nData & cyber risks: GDPR breaches, weak security, system outages.\nOperational risks: System downtime, poor usability, inadequate support and training.\nCompliance risks: Failure to meet DfE/LA requirements, weak audit trails.\nImplementation risks: Poor data migration, ineffective change management.\nFraud & control risks: Weak approval controls, segregation of duties, payment errors.\nStrategic risks: Supplier failure, system becoming outdated or unsupported.\nOverall impact: Financial loss, non‑compliance, operational disruption, and reputational damage.",
+      "amendments": [
+        {
+          "description": "The Trust has reviewed the Procurement documents and is issuing the following clarification. An updated version of Document 1 (Instructions and Information) is published alongside this notice, with the changes highlighted in yellow. Please use the updated version and disregard the previous version\n1. Change to evaluation weightings\nThe Trust has revised the balance between the quality and price assessments. The overall split is now 60% quality and 40% price.\nAssessment\t                      \nPrevious weighting\t55% quality 45% price\nRevised weighting         60% quality 40% price\nStage 3 - Quality Assessment (total)\t60%\n- Software Functionality\t(previous) 40%\t(revised) 45%\n- Quality Questions\t        (previous) 15%\t(revised) 15% (unchanged)\nStage 4 - Price Assessment\t(previous) 45%\t(revised) 40%\nThe Stage 4 price scoring formula in Document 1 now applies the revised 40% weighting: (Lowest Overall Price Position / Tenderer's Overall Price Position) x 40. \nThe scoring methodology and descriptors are otherwise unchanged.\n2. Further information on the financial and economic standing assessment (Appendix B)\nThe Trust has clarified how the financial assessment works and how it moves through its stages:\nStage 1a - Minimum annual turnover: This is unchanged. It is a Pass/Fail requirement of 5 x the overall contract price submitted, including extensions. It must be met before the assessment moves to Stage 1b.\nStage 1b - Credit check and standard accounting ratios: The credit reference agency is Creditsafe. Tenderers must hold a credit score above 50. Tenderers must also meet the minimum standards for the accounting ratios, calculated from their last reported set of financial accounts:\nCurrent ratio of 1.0 or greater.\nGearing ratio of 2.0 or lower.\nProfitable, with no minimum profit percentage.\nPositive overall net assets.\nStage 2 - Assessment of financial statements: If a Tenderer does not meet the Stage 1b credit check and/or accounting ratio requirements, the financial assessment continues to Stage 2. A financial expert will examine the Tenderer's accounts against the items listed in Appendix B.\nStage 3 - Alternative assessment: If a Tenderer does not meet the Stage 2 requirement, the assessment continues to Stage 3. There the Trust may consider alternative forms of security, such as a parent company guarantee or a performance bond. Any guarantor will itself be subject to the financial assessment.\nTenderers should review the updated Document 1 and take these changes into account when preparing their tenders. All other Procurement documents and the Procurement Timetable are unchanged.",
+          "id": "118818-2026"
+        }
+      ]
+    },
+    "language": "en",
+    "extensions": [
+      "https://standard.open-contracting.org/profiles/eu/latest/en/extension.json",
+      "https://raw.githubusercontent.com/open-contracting-extensions/ocds_amendment_rationale_classifications_extension/master/extension.json",
+      "https://raw.githubusercontent.com/open-contracting-extensions/ocds_budget_breakdown_extension/master/extension.json",
+      "https://raw.githubusercontent.com/open-contracting-extensions/ocds_contract_completion_extension/master/extension.json",
+      "https://raw.githubusercontent.com/open-contracting-extensions/ocds_documentation_extension/master/extension.json",
+      "https://raw.githubusercontent.com/open-contracting-extensions/ocds_pagination_extension/master/extension.json",
+      "https://raw.githubusercontent.com/open-contracting-extensions/ocds_performance_failures_extension/master/extension.json",
+      "https://raw.githubusercontent.com/open-contracting-extensions/ocds_suitability_extension/master/extension.json",
+      "https://raw.githubusercontent.com/portaledcahn/ocds_Links_extension/main/extension.json",
+      "https://raw.githubusercontent.com/cabinetoffice/ocds_uk_extension/main/extension.json"
+    ]
+  },
+  {
+    "buyerID": [],
+    "id": "119942-2026",
+    "tag": [
+      "tenderUpdate"
+    ],
+    "date": "2026-12-17T16:07:56Z",
+    "initiationType": "tender",
+    "ocid": "ocds-h6vhtk-07cbbc",
+    "buyer": {
+      "id": "GB-PPON-PNWR-4212-QWHQ",
+      "name": "Somerset NHS Foundation Trust"
+    },
+    "tender": {
+      "id": "C488647",
+      "legalBasis": {
+        "id": "2023/54",
+        "scheme": "UKPGA",
+        "uri": "https://www.legislation.gov.uk/ukpga/2023/54/contents"
+      },
+      "title": "Provision of Clinical Coding Encoder and Audit Software",
+      "description": "Provision of Clinical Coding Encoder and Audit Software services required to support the Clinical Coding departments across Dorset County Hospital NHS Foundation Trust, Dorset HealthCare University NHS Foundation Trust, Somerset NHS Foundation Trust and University Hospitals Dorset NHS Foundation Trust",
+      "status": "active",
+      "items": [
+        {
+          "id": "1",
+          "additionalClassifications": [
+            {
+              "scheme": "CPV",
+              "id": "72222300",
+              "description": "Information technology services"
+            }
+          ],
+          "deliveryAddresses": [
+            {
+              "region": "UK",
+              "country": "GB",
+              "countryName": "United Kingdom"
+            }
+          ],
+          "relatedLot": "1"
+        }
+      ],
+      "value": {
+        "amountGross": 2400000,
+        "amount": 2000000,
+        "currency": "GBP"
+      },
+      "procurementMethod": "open",
+      "procurementMethodDetails": "Open procedure",
+      "mainProcurementCategory": "services",
+      "aboveThreshold": true,
+      "submissionMethodDetails": "https://atamis-1928.my.site.com/login",
+      "submissionTerms": {
+        "electronicSubmissionPolicy": "allowed",
+        "languages": [
+          "en"
+        ]
+      },
+      "tenderPeriod": {
+        "endDate": "2027-01-15T12:00:00Z"
+      },
+      "enquiryPeriod": {
+        "endDate": "2026-12-18T12:00:00Z"
+      },
+      "awardPeriod": {
+        "endDate": "2027-02-01T23:59:59Z"
+      },
+      "lots": [
+        {
+          "id": "1",
+          "status": "active",
+          "value": {
+            "amountGross": 2400000,
+            "amount": 2000000,
+            "currency": "GBP"
+          },
+          "awardCriteria": {
+            "criteria": [
+              {
+                "type": "price",
+                "name": "Commercial",
+                "numbers": [
+                  {
+                    "number": 30,
+                    "weight": "percentageExact"
+                  }
+                ]
+              },
+              {
+                "type": "quality",
+                "name": "Technical",
+                "numbers": [
+                  {
+                    "number": 60,
+                    "weight": "percentageExact"
+                  }
+                ]
+              },
+              {
+                "type": "quality",
+                "name": "Social Value",
+                "numbers": [
+                  {
+                    "number": 10,
+                    "weight": "percentageExact"
+                  }
+                ]
+              }
+            ]
+          },
+          "contractPeriod": {
+            "startDate": "2027-04-01T00:00:00+01:00",
+            "endDate": "2032-03-31T23:59:59+01:00",
+            "maxExtentDate": "2036-03-31T23:59:59+01:00"
+          },
+          "hasRenewal": true,
+          "renewal": {
+            "description": "4 x 12months"
+          },
+          "description": null
+        }
+      ],
+      "documents": [
+        {
+          "id": "conflictOfInterest",
+          "documentType": "conflictOfInterest"
+        },
+        {
+          "id": "119942-2026",
+          "documentType": "tenderNotice",
+          "noticeType": "UK4",
+          "description": "Tender notice on Find a Tender",
+          "url": "https://www.find-tender.service.gov.uk/Notice/119942-2026",
+          "datePublished": "2026-12-17T16:07:56Z",
+          "format": "text/html"
+        }
+      ],
+      "amendments": [
+        {
+          "description": "Extended submission deadline",
+          "id": "119942-2026"
+        }
+      ]
+    },
+    "language": "en",
+    "extensions": [
+      "https://standard.open-contracting.org/profiles/eu/latest/en/extension.json",
+      "https://raw.githubusercontent.com/open-contracting-extensions/ocds_amendment_rationale_classifications_extension/master/extension.json",
+      "https://raw.githubusercontent.com/open-contracting-extensions/ocds_budget_breakdown_extension/master/extension.json",
+      "https://raw.githubusercontent.com/open-contracting-extensions/ocds_contract_completion_extension/master/extension.json",
+      "https://raw.githubusercontent.com/open-contracting-extensions/ocds_documentation_extension/master/extension.json",
+      "https://raw.githubusercontent.com/open-contracting-extensions/ocds_pagination_extension/master/extension.json",
+      "https://raw.githubusercontent.com/open-contracting-extensions/ocds_performance_failures_extension/master/extension.json",
+      "https://raw.githubusercontent.com/open-contracting-extensions/ocds_suitability_extension/master/extension.json",
+      "https://raw.githubusercontent.com/portaledcahn/ocds_Links_extension/main/extension.json",
+      "https://raw.githubusercontent.com/cabinetoffice/ocds_uk_extension/main/extension.json"
+    ]
+  },
+  {
+    "id": "121251-2026",
+    "tag": [
+      "tenderUpdate"
+    ],
+    "date": "2026-12-22T10:48:02Z",
+    "initiationType": "tender",
+    "ocid": "ocds-h6vhtk-07d76b",
+    "buyer": {
+      "id": "GB-PPON-PJQW-3663-YMYQ",
+      "name": "Oxford City Council"
+    },
+    "tender": {
+      "id": "ocds-h6vhtk-07d76b",
+      "legalBasis": {
+        "id": "2023/54",
+        "scheme": "UKPGA",
+        "uri": "https://www.legislation.gov.uk/ukpga/2023/54/contents"
+      },
+      "title": "Corporate Geographic Information System (GIS)",
+      "description": "The Council requires a corporate GIS solution to support spatial data creation, management, analysis, integration, publishing and collaboration. The solution must be capable of supporting current service requirements and future organisational change, including collaboration and data sharing with other councils in the context of Local Government Reorganisation (LGR).",
+      "status": "active",
+      "items": [
+        {
+          "id": "1",
+          "additionalClassifications": [
+            {
+              "scheme": "CPV",
+              "id": "38221000",
+              "description": "Geographic information systems (GIS or equivalent)"
+            },
+            {
+              "scheme": "CPV",
+              "id": "48000000",
+              "description": "Software package and information systems"
+            },
+            {
+              "scheme": "CPV",
+              "id": "48326000",
+              "description": "Mapping software package"
+            },
+            {
+              "scheme": "CPV",
+              "id": "48326100",
+              "description": "Digital mapping system"
+            },
+            {
+              "scheme": "CPV",
+              "id": "72000000",
+              "description": "IT services: consulting, software development, Internet and support"
+            },
+            {
+              "scheme": "CPV",
+              "id": "72261000",
+              "description": "Software support services"
+            },
+            {
+              "scheme": "CPV",
+              "id": "72263000",
+              "description": "Software implementation services"
+            },
+            {
+              "scheme": "CPV",
+              "id": "72267000",
+              "description": "Software maintenance and repair services"
+            },
+            {
+              "scheme": "CPV",
+              "id": "72311100",
+              "description": "Data conversion services"
+            },
+            {
+              "scheme": "CPV",
+              "id": "72322000",
+              "description": "Data management services"
+            }
+          ],
+          "relatedLot": "1"
+        }
+      ],
+      "value": {
+        "amountGross": 263997,
+        "currency": "GBP"
+      },
+      "procurementMethod": "open",
+      "procurementMethodDetails": "Open procedure",
+      "mainProcurementCategory": "services",
+      "aboveThreshold": true,
+      "coveredBy": [
+        "GPA"
+      ],
+      "submissionMethodDetails": "https://in-tendhost.co.uk/oxfordcc",
+      "submissionTerms": {
+        "electronicSubmissionPolicy": "allowed",
+        "languages": [
+          "en"
+        ]
+      },
+      "tenderPeriod": {
+        "endDate": "2027-01-28T12:00:00+00:00"
+      },
+      "awardPeriod": {
+        "endDate": "2027-02-19T23:59:59+00:00"
+      },
+      "lots": [
+        {
+          "id": "1",
+          "status": "active",
+          "value": {
+            "amountGross": 263997,
+            "currency": "AED"
+          },
+          "awardCriteria": {
+            "criteria": [
+              {
+                "type": "quality",
+                "name": "Quality",
+                "numbers": [
+                  {
+                    "number": 60,
+                    "weight": "percentageExact"
+                  }
+                ]
+              },
+              {
+                "type": "price",
+                "name": "Price",
+                "numbers": [
+                  {
+                    "number": 40,
+                    "weight": "percentageExact"
+                  }
+                ]
+              }
+            ]
+          },
+          "suitability": {
+            "sme": true
+          },
+          "contractPeriod": {
+            "startDate": "2027-04-21T00:00:00+01:00",
+            "endDate": "2028-04-21T23:59:59+01:00",
+            "maxExtentDate": "2030-04-21T23:59:59+01:00"
+          },
+          "hasRenewal": true,
+          "renewal": {
+            "description": "period of 12 months, at the Council's discretion, up to a maximum contract period of three years, ending on 31 March 2030"
+          },
+          "description": null
+        }
+      ],
+      "documents": [
+        {
+          "id": "conflictOfInterest",
+          "documentType": "conflictOfInterest",
+          "description": "Not published"
+        },
+        {
+          "id": "121251-2026",
+          "documentType": "tenderNotice",
+          "noticeType": "UK4",
+          "description": "Tender notice on Find a Tender",
+          "url": "https://www.find-tender.service.gov.uk/Notice/121251-2026",
+          "datePublished": "2026-12-22T10:48:02Z",
+          "format": "text/html"
+        }
+      ]
+    },
+    "language": "en",
+    "extensions": [
+      "https://standard.open-contracting.org/profiles/eu/latest/en/extension.json",
+      "https://raw.githubusercontent.com/open-contracting-extensions/ocds_amendment_rationale_classifications_extension/master/extension.json",
+      "https://raw.githubusercontent.com/open-contracting-extensions/ocds_budget_breakdown_extension/master/extension.json",
+      "https://raw.githubusercontent.com/open-contracting-extensions/ocds_contract_completion_extension/master/extension.json",
+      "https://raw.githubusercontent.com/open-contracting-extensions/ocds_documentation_extension/master/extension.json",
+      "https://raw.githubusercontent.com/open-contracting-extensions/ocds_pagination_extension/master/extension.json",
+      "https://raw.githubusercontent.com/open-contracting-extensions/ocds_performance_failures_extension/master/extension.json",
+      "https://raw.githubusercontent.com/open-contracting-extensions/ocds_suitability_extension/master/extension.json",
+      "https://raw.githubusercontent.com/portaledcahn/ocds_Links_extension/main/extension.json",
+      "https://raw.githubusercontent.com/cabinetoffice/ocds_uk_extension/main/extension.json"
+    ]
+  },
+  {
+    "buyerID": [],
+    "id": "121413-2026",
+    "tag": [
+      "tenderUpdate"
+    ],
+    "date": "2026-12-22T13:32:19Z",
+    "initiationType": "tender",
+    "ocid": "ocds-h6vhtk-06d569",
+    "buyer": {
+      "id": "GB-PPON-PDQJ-7126-JDHG",
+      "name": "UK Research and Innovation"
+    },
+    "tender": {
+      "id": "DDaT26304",
+      "legalBasis": {
+        "id": "2023/54",
+        "scheme": "UKPGA",
+        "uri": "https://www.legislation.gov.uk/ukpga/2023/54/contents"
+      },
+      "title": "DDaT26304 - Library Management System",
+      "description": "UK Research and innovation have a requirement to procure the delivery of a hosted library management system (LMS) to enable access to, and control of, library catalogue and library user records.\nUK Research and Innovation invites proposals from providers with the capability and experience required to deliver services.",
+      "status": "active",
+      "items": [
+        {
+          "id": "1",
+          "additionalClassifications": [
+            {
+              "scheme": "CPV",
+              "id": "48000000",
+              "description": "Software package and information systems"
+            }
+          ],
+          "deliveryAddresses": [
+            {
+              "region": "UK",
+              "country": "GB",
+              "countryName": "United Kingdom"
+            }
+          ],
+          "relatedLot": "1"
+        }
+      ],
+      "value": {
+        "amountGross": 114720,
+        "amount": 95600,
+        "currency": "GBP"
+      },
+      "procurementMethod": "open",
+      "procurementMethodDetails": "Below threshold - open competition",
+      "mainProcurementCategory": "goods",
+      "aboveThreshold": false,
+      "submissionMethodDetails": "DO NOT apply directly to the buyer.\nAll tender information MUST be submitted through the Jaggaer eSourcing Portal.\nHow to Apply\nUK Shared Business Services Ltd (UK SBS) is using the Jaggaer eSourcing Portal for this procurement.\nTo register on the Jaggaer eSourcing portal please use the link\nhttps://beisgroup.ukp.app.jaggaer.com/ and follow the instructions to register as a supplier.\nIf you are already registered on the Jaggaer eSourcing Portal and wish to participate in this procurement, please use the link:\nhttps://beisgroup.ukp.app.jaggaer.com/\nOnce you are logged into the system you will be able to locate the Procurement you wish to leave a bid on by clicking the ITTs Open to All Suppliers and searching for the reference number DDaT26304\nThe tender document pack shall be available for download and review. Please ensure that you familiarise yourself with the procurement documentation, including the Bidder Guidance, and note the key procurement dates and deadlines.\nAll procurement-related clarification requests must be submitted through the Jaggaer portal using the messaging function, clarification requests raised through alternative channels may not be responded to.\nTo ensure transparency and fairness, responses to the clarification questions will be shared to all bidders.",
+      "submissionTerms": {
+        "electronicSubmissionPolicy": "allowed"
+      },
+      "tenderPeriod": {
+        "endDate": "2027-01-07T11:00:00Z"
+      },
+      "enquiryPeriod": {
+        "endDate": "2026-12-31T11:00:00Z"
+      },
+      "lots": [
+        {
+          "id": "1",
+          "status": "active",
+          "value": {
+            "amountGross": 114720,
+            "amount": 95600,
+            "currency": "GBP"
+          },
+          "awardCriteria": {
+            "criteria": [
+              {
+                "type": "price",
+                "name": "Commercial",
+                "description": "Price will be evaluated using proportionate pricing (lowest bid / bid mark). A Bidder's score will be based on the lowest total score received divided by their total cost and then multiplied by the marks available.\nFor example, if the total basket price for three bid responses is received and Bidder A has quoted £50,000 as their total price, Bidder B has quoted £80,000 and Bidder C has quoted £100,000 then the calculation will be as follows:\n(Maximum marks available in this example being 12.5)\nBidder A Score = 50000/50000 x 12.5 = 12.5\nBidder B Score = 50000/80000 x 12.5 = 7.81\nBidder C Score = 50000/100000 x 12.5 = 6.25\nThis evaluation criteria will therefore not be subject to any averaging, as this is a mathematical scoring criterion, but will still be subject to a commercial review.\nThe lowest score possible is 0.",
+                "numbers": [
+                  {
+                    "number": 40,
+                    "weight": "percentageExact"
+                  }
+                ]
+              },
+              {
+                "type": "quality",
+                "name": "Technical",
+                "description": "Bidders will be assessed against a number of quality questions and the mathematically capable of winning suppliers shall be invited to a demonstration.\nEach question will be evaluated on a score from 0 to 100, which shall be subjected to a multiplier to reflect the percentage of the evaluation criteria allocated to that question.\nWhere an evaluation criterion is worth 20% then the 0-100 score achieved will be multiplied by 20%.\nExample if a Bidder scores 60 from the available 100 points this will equate to 12% by using the following calculation:\nScore = {weighting percentage} x {bidder's score} = 20% x 60 = 12",
+                "numbers": [
+                  {
+                    "number": 60,
+                    "weight": "percentageExact"
+                  }
+                ]
+              }
+            ]
+          },
+          "suitability": {
+            "sme": true,
+            "vcse": true
+          },
+          "contractPeriod": {
+            "startDate": "2027-02-01T00:00:00Z",
+            "endDate": "2030-01-31T23:59:59Z",
+            "maxExtentDate": "2031-01-31T23:59:59Z"
+          },
+          "hasRenewal": true,
+          "renewal": {
+            "description": "The Contract shall include an optional 12 month extension period"
+          },
+          "description": null
+        }
+      ],
+      "documents": [
+        {
+          "id": "121413-2026",
+          "documentType": "tenderNotice",
+          "noticeType": "UK4",
+          "description": "Tender notice on Find a Tender",
+          "url": "https://www.find-tender.service.gov.uk/Notice/121413-2026",
+          "datePublished": "2026-12-22T13:32:19Z",
+          "format": "text/html"
+        }
+      ]
+    },
+    "language": "en",
+    "extensions": [
+      "https://standard.open-contracting.org/profiles/eu/latest/en/extension.json",
+      "https://raw.githubusercontent.com/open-contracting-extensions/ocds_amendment_rationale_classifications_extension/master/extension.json",
+      "https://raw.githubusercontent.com/open-contracting-extensions/ocds_budget_breakdown_extension/master/extension.json",
+      "https://raw.githubusercontent.com/open-contracting-extensions/ocds_contract_completion_extension/master/extension.json",
+      "https://raw.githubusercontent.com/open-contracting-extensions/ocds_documentation_extension/master/extension.json",
+      "https://raw.githubusercontent.com/open-contracting-extensions/ocds_pagination_extension/master/extension.json",
+      "https://raw.githubusercontent.com/open-contracting-extensions/ocds_performance_failures_extension/master/extension.json",
+      "https://raw.githubusercontent.com/open-contracting-extensions/ocds_suitability_extension/master/extension.json",
+      "https://raw.githubusercontent.com/portaledcahn/ocds_Links_extension/main/extension.json",
+      "https://raw.githubusercontent.com/cabinetoffice/ocds_uk_extension/main/extension.json"
+    ]
+  },
+  {
+    "buyerID": [],
+    "id": "121663-2026",
+    "tag": [
+      "tenderUpdate"
+    ],
+    "date": "2026-12-22T17:08:12Z",
+    "initiationType": "tender",
+    "ocid": "ocds-h6vhtk-07c9bd",
+    "buyer": {
+      "id": "GB-PPON-PMPB-8772-VYWM",
+      "name": "Durham County Council"
+    },
+    "planning": {
+      "noEngagementNoticeRationale": "This was advertised under the old regulations of PCR2015 on FTS/CDP under reference 2025/S 000-069530."
+    },
+    "tender": {
+      "id": "003622",
+      "legalBasis": {
+        "id": "2023/54",
+        "scheme": "UKPGA",
+        "uri": "https://www.legislation.gov.uk/ukpga/2023/54/contents"
+      },
+      "title": "Contract for the Design, Development, Migration, Hosting and Support for Visit County Durham's Destination Websites and Digital Platforms",
+      "description": "The Contract period is for an initial 5-year period, with the option to extend for a further 5 years subject to satisfactory performance, service continuity, and the Council's future requirements.\nThe anticipated go-live date for the new system is 1st December 2027, following a 9-month period of mobilisation and implementation, which will commence on 1st March 2027.",
+      "status": "active",
+      "items": [
+        {
+          "id": "1",
+          "additionalClassifications": [
+            {
+              "scheme": "CPV",
+              "id": "48000000",
+              "description": "Software package and information systems"
+            },
+            {
+              "scheme": "CPV",
+              "id": "72000000",
+              "description": "IT services: consulting, software development, Internet and support"
+            }
+          ],
+          "deliveryAddresses": [
+            {
+              "region": "UKC14",
+              "country": "GB",
+              "countryName": "United Kingdom"
+            }
+          ],
+          "relatedLot": "1"
+        }
+      ],
+      "value": {
+        "amountGross": 144000,
+        "amount": 120000,
+        "currency": "GBP"
+      },
+      "procurementMethod": "open",
+      "procurementMethodDetails": "Open procedure",
+      "mainProcurementCategory": "services",
+      "aboveThreshold": true,
+      "techniques": {
+        "hasElectronicAuction": true
+      },
+      "submissionMethodDetails": "www.open-uk.org\nref - Project # OPEN-PR-26112026101138007",
+      "submissionTerms": {
+        "electronicSubmissionPolicy": "allowed",
+        "languages": [
+          "en"
+        ]
+      },
+      "tenderPeriod": {
+        "endDate": "2027-01-27T10:00:00Z"
+      },
+      "awardPeriod": {
+        "endDate": "2027-02-01T23:59:59Z"
+      },
+      "lots": [
+        {
+          "id": "1",
+          "status": "active",
+          "value": {
+            "amountGross": 144000,
+            "amount": 120000,
+            "currency": "GBP"
+          },
+          "awardCriteria": {
+            "criteria": [
+              {
+                "type": "quality",
+                "name": "Technical questions",
+                "description": "split down into 5 questions with the following weightings:\n- 10%\n- 10%\n- 5%\n- 10%\n- 10%",
+                "numbers": [
+                  {
+                    "number": 45,
+                    "weight": "percentageExact"
+                  }
+                ]
+              },
+              {
+                "type": "quality",
+                "name": "Quality",
+                "description": "Product Demonstration",
+                "numbers": [
+                  {
+                    "number": 20,
+                    "weight": "percentageExact"
+                  }
+                ]
+              },
+              {
+                "type": "quality",
+                "name": "Quality",
+                "description": "Desirable system functionality",
+                "numbers": [
+                  {
+                    "number": 10,
+                    "weight": "percentageExact"
+                  }
+                ]
+              },
+              {
+                "type": "price",
+                "name": "Pricing",
+                "numbers": [
+                  {
+                    "number": 25,
+                    "weight": "percentageExact"
+                  }
+                ]
+              }
+            ]
+          },
+          "suitability": {
+            "sme": true
+          },
+          "contractPeriod": {
+            "startDate": "2027-12-01T00:00:00Z",
+            "endDate": "2032-12-01T23:59:59Z",
+            "maxExtentDate": "2037-12-01T23:59:59Z"
+          },
+          "hasRenewal": true,
+          "renewal": {
+            "description": "1 x 60 month allowable extension"
+          },
+          "description": null
+        }
+      ],
+      "documents": [
+        {
+          "id": "conflictOfInterest",
+          "documentType": "conflictOfInterest",
+          "description": "Not published"
+        },
+        {
+          "id": "121663-2026",
+          "documentType": "tenderNotice",
+          "noticeType": "UK4",
+          "description": "Tender notice on Find a Tender",
+          "url": "https://www.find-tender.service.gov.uk/Notice/121663-2026",
+          "datePublished": "2026-12-22T17:08:12Z",
+          "format": "text/html"
+        }
+      ]
+    },
+    "language": "en",
+    "extensions": [
+      "https://standard.open-contracting.org/profiles/eu/latest/en/extension.json",
+      "https://raw.githubusercontent.com/open-contracting-extensions/ocds_amendment_rationale_classifications_extension/master/extension.json",
+      "https://raw.githubusercontent.com/open-contracting-extensions/ocds_budget_breakdown_extension/master/extension.json",
+      "https://raw.githubusercontent.com/open-contracting-extensions/ocds_contract_completion_extension/master/extension.json",
+      "https://raw.githubusercontent.com/open-contracting-extensions/ocds_documentation_extension/master/extension.json",
+      "https://raw.githubusercontent.com/open-contracting-extensions/ocds_pagination_extension/master/extension.json",
+      "https://raw.githubusercontent.com/open-contracting-extensions/ocds_performance_failures_extension/master/extension.json",
+      "https://raw.githubusercontent.com/open-contracting-extensions/ocds_suitability_extension/master/extension.json",
+      "https://raw.githubusercontent.com/portaledcahn/ocds_Links_extension/main/extension.json",
+      "https://raw.githubusercontent.com/cabinetoffice/ocds_uk_extension/main/extension.json"
+    ]
+  },
+  {
+    "buyerID": [],
+    "id": "121721-2026",
+    "tag": [
+      "tenderUpdate"
+    ],
+    "date": "2026-12-23T09:16:29Z",
+    "initiationType": "tender",
+    "ocid": "ocds-h6vhtk-07d412",
+    "buyer": {
+      "id": "GB-COH-03964376",
+      "name": "ST BASILS"
+    },
+    "tender": {
+      "id": "ocds-h6vhtk-07d412",
+      "legalBasis": {
+        "id": "2023/54",
+        "scheme": "UKPGA",
+        "uri": "https://www.legislation.gov.uk/ukpga/2023/54/contents"
+      },
+      "title": "Supply and Management of Microsoft 365 Charity Licences for St Basils",
+      "description": "St Basils Housing Association invites suitably qualified suppliers to submit competitive tenders for the provision, renewal and management of Microsoft 365 charity licences.\nThe contract will replace the existing managed Microsoft 365 licensing arrangement.\nThe successful supplier will be required to provide:\nMicrosoft 365 charity licensing at competitive rates.\nMonthly invoicing.\nFlexibility to increase or decrease licence quantities monthly.\nFixed pricing throughout the 12-month contract.\nDedicated account management and regular review meetings.\nAppropriate service-level agreements and technical support.\nThe ability for St Basils' ICT team to administer licence changes where possible.\nTransparent pricing, including upfront and recurring costs.\nThe contract will support St Basils' operational ICT requirements and ensure continuity of Microsoft 365 services.",
+      "status": "active",
+      "items": [
+        {
+          "id": "1",
+          "additionalClassifications": [
+            {
+              "scheme": "CPV",
+              "id": "48000000",
+              "description": "Software package and information systems"
+            },
+            {
+              "scheme": "CPV",
+              "id": "72268000",
+              "description": "Software supply services"
+            }
+          ],
+          "deliveryAddresses": [
+            {
+              "region": "UKC",
+              "country": "GB",
+              "countryName": "United Kingdom"
+            },
+            {
+              "region": "UKD",
+              "country": "GB",
+              "countryName": "United Kingdom"
+            },
+            {
+              "region": "UKE",
+              "country": "GB",
+              "countryName": "United Kingdom"
+            },
+            {
+              "region": "UKF",
+              "country": "GB",
+              "countryName": "United Kingdom"
+            },
+            {
+              "region": "UKG",
+              "country": "GB",
+              "countryName": "United Kingdom"
+            },
+            {
+              "region": "UKH",
+              "country": "GB",
+              "countryName": "United Kingdom"
+            },
+            {
+              "region": "UKI",
+              "country": "GB",
+              "countryName": "United Kingdom"
+            },
+            {
+              "region": "UKJ",
+              "country": "GB",
+              "countryName": "United Kingdom"
+            },
+            {
+              "region": "UKK",
+              "country": "GB",
+              "countryName": "United Kingdom"
+            }
+          ],
+          "relatedLot": "1"
+        }
+      ],
+      "value": {
+        "amountGross": 50000,
+        "currency": "GBP"
+      },
+      "procurementMethod": "open",
+      "procurementMethodDetails": "Below threshold - open competition",
+      "mainProcurementCategory": "services",
+      "aboveThreshold": false,
+      "submissionMethodDetails": "Tenders must be emailed to TENDERS@STBASILS.ORG.UK - no access to anyone at St Basils to that inbox until the Tenders are opened.",
+      "submissionTerms": {
+        "electronicSubmissionPolicy": "notAllowed"
+      },
+      "tenderPeriod": {
+        "endDate": "2027-01-06T12:00:00Z"
+      },
+      "enquiryPeriod": {
+        "endDate": "2027-01-05T14:00:00Z"
+      },
+      "otherRequirements": {
+        "reservedParticipationLocation": {
+          "gazetteer": {
+            "scheme": "GB-ONS",
+            "identifiers": [
+              "K02000001"
+            ]
+          },
+          "description": null
+        }
+      },
+      "lots": [
+        {
+          "id": "1",
+          "status": "active",
+          "value": {
+            "amountGross": 50000,
+            "currency": "GBP"
+          },
+          "contractPeriod": {
+            "startDate": "2027-02-09T00:00:00Z",
+            "endDate": "2028-02-08T23:59:59Z"
+          },
+          "hasOptions": true,
+          "options": {
+            "description": "St Basils - Microsoft 365 Charity Licencing\nWe will need to know any upfront costs and recurring costs\nAccount type: Organisation, self-service\nProduct Title\tTotal Licenses\tExpired Licenses\tAssigned licenses\nCommunications Credits\t10000000\t0\t0\nMicrosoft 365 Business Basic\t160\t0\t128\nMicrosoft 365 Business Premium\t10\t0\t0\nMicrosoft 365 Copilot\t21\t0\t1\nMicrosoft 365 E3\t339\t0\t336\nMicrosoft Fabric (Free)\t1000000\t0\t241\nMicrosoft Power Apps Plan 2 Trial\t10000\t0\t10\nMicrosoft Power Apps for Developer\t10000\t0\t19\nMicrosoft Power Automate Free\t10000\t0\t297\nMicrosoft Stream Trial\t1000000\t0\t248\nMicrosoft Teams Phone Resource Account\t47\t0\t31\nMicrosoft Teams Phone Standard\t400\t0\t386\nMicrosoft Teams Premium\t9\t0\t8\nNonprofit Portal\t25\t0\t1\nOffice 365 E1\t150\t0\t81\nPower BI Pro\t83\t0\t81\nPower Pages vTrial for Makers\t10000\t0\t1\nVisio Plan 2\t1\t0\t1\nGood service and SLA agreement\nRegular Account meetings with the ICT department\nICT Team to be able to administer changes if possible\nMonthly billing via invoice to St Basils\nPlease ensure your quote includes:\nProposed monthly charges as per our current usage at St Basils\nThe ability to change the number of licenses that we have from month to month.\nNo price increase in the duration of the 1 year contract"
+          },
+          "description": null,
+          "awardCriteria": {
+            "description": "The Tender emails will be opened by the Finance Director and members of ICT, and will be evaluated on services offered and the price that will be charged."
+          }
+        }
+      ],
+      "documents": [
+        {
+          "id": "A-27832",
+          "documentType": "biddingDocuments",
+          "description": "Conditions of Tender Sheet (revised)",
+          "url": "https://www.find-tender.service.gov.uk/Notice/Attachment/A-27832",
+          "format": "application/msword"
+        },
+        {
+          "id": "A-27833",
+          "documentType": "biddingDocuments",
+          "description": "M365 Contract Requirements (revised)",
+          "url": "https://www.find-tender.service.gov.uk/Notice/Attachment/A-27833",
+          "format": "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+        },
+        {
+          "id": "A-27834",
+          "documentType": "biddingDocuments",
+          "description": "New Tender Letter (revised)",
+          "url": "https://www.find-tender.service.gov.uk/Notice/Attachment/A-27834",
+          "format": "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+        },
+        {
+          "id": "A-27835",
+          "documentType": "biddingDocuments",
+          "description": "Tender Sheet M365 (revised)",
+          "url": "https://www.find-tender.service.gov.uk/Notice/Attachment/A-27835",
+          "format": "application/msword"
+        },
+        {
+          "id": "121721-2026",
+          "documentType": "tenderNotice",
+          "noticeType": "UK4",
+          "description": "Tender notice on Find a Tender",
+          "url": "https://www.find-tender.service.gov.uk/Notice/121721-2026",
+          "datePublished": "2026-12-23T09:16:29Z",
+          "format": "text/html"
+        }
+      ],
+      "amendments": [
+        {
+          "description": "Apologies but due to unforseen circumstances, we are having to cancel this notice. Please accept our apologies for any time that has been wasted on your tender submissions.",
+          "id": "121721-2026"
+        }
+      ]
+    },
+    "language": "en",
+    "extensions": [
+      "https://standard.open-contracting.org/profiles/eu/latest/en/extension.json",
+      "https://raw.githubusercontent.com/open-contracting-extensions/ocds_amendment_rationale_classifications_extension/master/extension.json",
+      "https://raw.githubusercontent.com/open-contracting-extensions/ocds_budget_breakdown_extension/master/extension.json",
+      "https://raw.githubusercontent.com/open-contracting-extensions/ocds_contract_completion_extension/master/extension.json",
+      "https://raw.githubusercontent.com/open-contracting-extensions/ocds_documentation_extension/master/extension.json",
+      "https://raw.githubusercontent.com/open-contracting-extensions/ocds_pagination_extension/master/extension.json",
+      "https://raw.githubusercontent.com/open-contracting-extensions/ocds_performance_failures_extension/master/extension.json",
+      "https://raw.githubusercontent.com/open-contracting-extensions/ocds_suitability_extension/master/extension.json",
+      "https://raw.githubusercontent.com/portaledcahn/ocds_Links_extension/main/extension.json",
+      "https://raw.githubusercontent.com/cabinetoffice/ocds_uk_extension/main/extension.json"
+    ]
+  },
+  {
+    "id": "121729-2026",
+    "tag": [
+      "tenderCancellation"
+    ],
+    "date": "2026-12-23T09:24:49Z",
+    "initiationType": "tender",
+    "ocid": "ocds-h6vhtk-07d412",
+    "tender": {
+      "id": "ocds-h6vhtk-07d412",
+      "legalBasis": {
+        "id": "2023/54",
+        "scheme": "UKPGA",
+        "uri": "https://www.legislation.gov.uk/ukpga/2023/54/contents"
+      },
+      "title": "Supply and Management of Microsoft 365 Charity Licences for St Basils",
+      "status": "cancelled",
+      "lots": [
+        {
+          "id": "1",
+          "status": "cancelled"
+        }
+      ],
+      "documents": [
+        {
+          "id": "121729-2026",
+          "documentType": "tenderCancellationNotice",
+          "noticeType": "UK12",
+          "description": "Procurement termination notice on Find a Tender",
+          "url": "https://www.find-tender.service.gov.uk/Notice/121729-2026",
+          "datePublished": "2026-12-23T09:24:49Z",
+          "format": "text/html"
+        }
+      ]
+    },
+    "awards": [
+      {
+        "id": "1",
+        "status": "cancelled",
+        "statusDetails": "Unfortunately St Basils has been informed that the current M365 contract has not expired, so we now need to cancel the published Tender. Apologies to all who have taken the time to complete their tenders.",
+        "finalStatusDate": "2026-12-23T00:00:00Z",
+        "relatedLots": [
+          "1"
+        ]
+      }
+    ],
+    "language": "en",
+    "extensions": [
+      "https://standard.open-contracting.org/profiles/eu/latest/en/extension.json",
+      "https://raw.githubusercontent.com/open-contracting-extensions/ocds_amendment_rationale_classifications_extension/master/extension.json",
+      "https://raw.githubusercontent.com/open-contracting-extensions/ocds_budget_breakdown_extension/master/extension.json",
+      "https://raw.githubusercontent.com/open-contracting-extensions/ocds_contract_completion_extension/master/extension.json",
+      "https://raw.githubusercontent.com/open-contracting-extensions/ocds_documentation_extension/master/extension.json",
+      "https://raw.githubusercontent.com/open-contracting-extensions/ocds_pagination_extension/master/extension.json",
+      "https://raw.githubusercontent.com/open-contracting-extensions/ocds_suitability_extension/master/extension.json",
+      "https://raw.githubusercontent.com/portaledcahn/ocds_Links_extension/main/extension.json",
+      "https://raw.githubusercontent.com/cabinetoffice/ocds_uk_extension/main/extension.json"
+    ]
+  },
+  {
+    "buyerID": [],
+    "id": "121762-2026",
+    "tag": [
+      "tenderUpdate"
+    ],
+    "date": "2026-12-23T09:54:57Z",
+    "initiationType": "tender",
+    "ocid": "ocds-h6vhtk-06da34",
+    "buyer": {
+      "id": "GB-PPON-PHYG-7328-ZLQJ",
+      "name": "West Yorkshire Combined Authority"
+    },
+    "tender": {
+      "id": "106-IT-25",
+      "legalBasis": {
+        "id": "2023/54",
+        "scheme": "UKPGA",
+        "uri": "https://www.legislation.gov.uk/ukpga/2023/54/contents"
+      },
+      "title": "Asset Management and Service Manager Solution",
+      "description": "West Yorkshire Police are looking to procure a new Asset Management and Service Management System. The solution will improve the management, visibility and control of assets throughout their lifecycle while modernising service management through greater automation, integration, self-service, reporting and governance. It will provide a scalable platform capable of supporting WYP’s current operational requirements and future organisational growth. \nThe current scope includes Digital Policing, Estates, Business Support, Health & Safety, PAVA, and departments that currently use Microsoft Service Manager, including People and Finance. It will support the management of a broad range of asset types, including IT hardware and software, stock and inventory, Estates assets and other operational or organisational assets within scope. The solution will be implemented, configured and deployed to replace Microsoft Service Manager, manage assets throughout their lifecycle and integrate Asset Management with Service Management and other relevant WYP systems and data sources. This will provide stronger asset stewardship and accountability, improve the accuracy and visibility of asset and service data, reduce manual administration, support faster and more consistent resolution of incidents and requests, strengthen compliance and auditability, and improve reporting and operational decision-making. The solution is intended to support expansion across departments and asset types where required. \nThe contract is intended to run a for a minimum of 3 years, with 7 optional 12 month extensions.",
+      "status": "active",
+      "items": [
+        {
+          "id": "1",
+          "additionalClassifications": [
+            {
+              "scheme": "CPV",
+              "id": "48517000",
+              "description": "IT software package"
+            },
+            {
+              "scheme": "CPV",
+              "id": "72268000",
+              "description": "Software supply services"
+            },
+            {
+              "scheme": "CPV",
+              "id": "72261000",
+              "description": "Software support services"
+            },
+            {
+              "scheme": "CPV",
+              "id": "72000000",
+              "description": "IT services: consulting, software development, Internet and support"
+            },
+            {
+              "scheme": "CPV",
+              "id": "72510000",
+              "description": "Computer-related management services"
+            },
+            {
+              "scheme": "CPV",
+              "id": "72263000",
+              "description": "Software implementation services"
+            }
+          ],
+          "deliveryAddresses": [
+            {
+              "region": "UK",
+              "country": "GB",
+              "countryName": "United Kingdom"
+            }
+          ],
+          "relatedLot": "1"
+        }
+      ],
+      "value": {
+        "amountGross": 3600000,
+        "amount": 3000000,
+        "currency": "GBP"
+      },
+      "procurementMethod": "selective",
+      "procurementMethodDetails": "Competitive flexible procedure",
+      "procedure": {
+        "features": "The procurement will be conducted using the Competitive Flexible Procedure and will comprise of four stages:\n- Stage 1: Conditions of Participation \n- Stage 2: Tender Stage (All suppliers who successfull meet all Conditions of Participation) \n- Stage 3: Demonstration (Top 4 ranked suppliers will be invited to Demonstrations - Please see ITT Docs for award criteria)\n- Stage 4: Best and Final Offer (BAFO) (All suppliers who successfully demonstrate their solution will be invited to submit pricing)\nDocumentation relating to all four stages has been made available to suppliers at the commencement of the procurement process. However, documentation for Stages 2, 3 and 4 is provided in draft form for information purposes only and remains subject to refinement.\nWYP will endeavour to finalise and issue the relevant documentation at the earliest opportunity. The final version of the documentation for each subsequent stage will be issued simultaneously to all suppliers invited to participate in that stage.\nWYP reserves the right to amend, clarify or update the procurement documentation throughout the procedure, where necessary, in accordance with applicable procurement legislation and the principles of transparency and equal treatment. Any amendments will be communicated to all affected suppliers.\nFurther information regarding the operation of the Competitive Flexible Procedure, including the requirements and evaluation arrangements for each stage, is provided within the Invitation to Tender (ITT) documentation."
+      },
+      "mainProcurementCategory": "services",
+      "aboveThreshold": true,
+      "submissionMethodDetails": "Suppliers must registered on the below tender portal to access all documentation and instructions.\nhttps://atamis-7459.my.site.com/login\nSupplier guidance can be found in Tender Notice Documents.",
+      "submissionTerms": {
+        "electronicSubmissionPolicy": "allowed",
+        "languages": [
+          "en"
+        ]
+      },
+      "expressionOfInterestDeadline": "2027-01-11T17:00:00Z",
+      "enquiryPeriod": {
+        "endDate": "2027-01-11T17:00:00Z"
+      },
+      "awardPeriod": {
+        "endDate": "2027-07-01T23:59:59+01:00"
+      },
+      "lots": [
+        {
+          "id": "1",
+          "status": "active",
+          "value": {
+            "amountGross": 3600000,
+            "amount": 3000000,
+            "currency": "GBP"
+          },
+          "awardCriteria": {
+            "criteria": [
+              {
+                "type": "quality",
+                "name": "Social Value",
+                "description": "Stage 1 Award Criteria",
+                "numbers": [
+                  {
+                    "number": 10,
+                    "weight": "percentageExact"
+                  }
+                ]
+              },
+              {
+                "type": "quality",
+                "name": "Quality Questions",
+                "description": "Stage 1 Award Criteria",
+                "numbers": [
+                  {
+                    "number": 30,
+                    "weight": "percentageExact"
+                  }
+                ]
+              },
+              {
+                "type": "quality",
+                "name": "Demonstration Scenarios",
+                "description": "Stage 3 Award Criteria",
+                "numbers": [
+                  {
+                    "number": 30,
+                    "weight": "percentageExact"
+                  }
+                ]
+              },
+              {
+                "type": "price",
+                "name": "Price",
+                "description": "Stage 4 Award Criteria",
+                "numbers": [
+                  {
+                    "number": 30,
+                    "weight": "percentageExact"
+                  }
+                ]
+              }
+            ]
+          },
+          "selectionCriteria": {
+            "criteria": [
+              {
+                "type": "economic",
+                "description": "Please see ITT documentation for further detail (if applicable)"
+              },
+              {
+                "type": "technical",
+                "description": "Please see ITT documentation for further detail."
+              }
+            ]
+          },
+          "suitability": {
+            "sme": true
+          },
+          "contractPeriod": {
+            "startDate": "2027-08-01T00:00:00+01:00",
+            "endDate": "2030-07-31T23:59:59+01:00",
+            "maxExtentDate": "2037-07-31T23:59:59+01:00"
+          },
+          "hasRenewal": true,
+          "renewal": {
+            "description": "7 optional 12 month extensions"
+          },
+          "description": null
+        }
+      ],
+      "documents": [
+        {
+          "id": "A-27806",
+          "documentType": "biddingDocuments",
+          "url": "https://www.find-tender.service.gov.uk/Notice/Attachment/A-27806",
+          "format": "application/pdf"
+        },
+        {
+          "id": "conflictOfInterest",
+          "documentType": "conflictOfInterest"
+        },
+        {
+          "id": "121762-2026",
+          "documentType": "tenderNotice",
+          "noticeType": "UK4",
+          "description": "Tender notice on Find a Tender",
+          "url": "https://www.find-tender.service.gov.uk/Notice/121762-2026",
+          "datePublished": "2026-12-23T09:54:57Z",
+          "format": "text/html"
+        }
+      ],
+      "contractTerms": {
+        "financialTerms": "Please ITT documents for further details."
+      },
+      "riskDetails": "As the solution is implemented and adopted across WYP, operational requirements and system usage may increase. WYP therefore reserves the right to procure additional user and/or asset licences, hosting capacity and associated support services throughout the contract term to accommodate evolving organisational requirements.\nThe contract may remain in place for up to 10 years, during which technological advancements may result in new or enhanced functionality becoming available from the appointed supplier. WYP therefore reserves the right to modify the contract to incorporate such developments, including newer technologies, additional functionality and associated services, where these support WYP's evolving operational requirements.\nAs the solution is implemented and adopted across WYP, additional integration requirements may be identified, including integrations with existing systems not identified during procurement, new systems introduced during the contract term, or changes to existing systems. WYP therefore reserves the right to procure additional integrations, APIs and associated development, configuration and support services to accommodate evolving organisational and operational requirements.",
+      "amendments": [
+        {
+          "description": "Changes to estimated contract value.",
+          "id": "121762-2026"
+        }
+      ]
+    },
+    "language": "en",
+    "extensions": [
+      "https://standard.open-contracting.org/profiles/eu/latest/en/extension.json",
+      "https://raw.githubusercontent.com/open-contracting-extensions/ocds_amendment_rationale_classifications_extension/master/extension.json",
+      "https://raw.githubusercontent.com/open-contracting-extensions/ocds_budget_breakdown_extension/master/extension.json",
+      "https://raw.githubusercontent.com/open-contracting-extensions/ocds_contract_completion_extension/master/extension.json",
+      "https://raw.githubusercontent.com/open-contracting-extensions/ocds_documentation_extension/master/extension.json",
+      "https://raw.githubusercontent.com/open-contracting-extensions/ocds_pagination_extension/master/extension.json",
+      "https://raw.githubusercontent.com/open-contracting-extensions/ocds_performance_failures_extension/master/extension.json",
+      "https://raw.githubusercontent.com/open-contracting-extensions/ocds_suitability_extension/master/extension.json",
+      "https://raw.githubusercontent.com/portaledcahn/ocds_Links_extension/main/extension.json",
+      "https://raw.githubusercontent.com/cabinetoffice/ocds_uk_extension/main/extension.json"
+    ]
+  },
+  {
+    "buyerID": [],
+    "id": "122162-2026",
+    "tag": [
+      "tenderUpdate"
+    ],
+    "date": "2026-12-23T17:10:13Z",
+    "initiationType": "tender",
+    "ocid": "ocds-h6vhtk-07b97a",
+    "buyer": {
+      "id": "GB-CHC-293074",
+      "name": "THE ROYAL ACADEMY OF ENGINEERING"
+    },
+    "tender": {
+      "id": "ocds-h6vhtk-07b97a",
+      "legalBasis": {
+        "id": "2023/54",
+        "scheme": "UKPGA",
+        "uri": "https://www.legislation.gov.uk/ukpga/2023/54/contents"
+      },
+      "title": "Strategy 2030 Delivery Partners Framework",
+      "description": "The Royal Academy of Engineering (RAEng) is establishing a multi-supplier framework to support delivery of Strategy 2030. The framework covers both discrete consultancy, transformation and implementation work packages and ongoing managed services. Managed services may include mobilisation, transition, operational delivery, service management, continuous improvement and exit, governed through service-specific call-off contracts.\nRAEng will appoint between two and four suppliers to each of six lots. The framework fixes who RAEng works with, the capped rates and the terms. It does not fix what each supplier works on or when. As work packages are defined over the life of Strategy 2030, RAEng will run proportionate competitions between the Framework Suppliers on the relevant lot.\nLot Structure\nThe RAEng is the UK's national academy for engineering and technology. Its vision is engineering and technology in the service of society. The Academy's staff headcount is approximately 270 people with a small in-house technology team. The Academy's Strategy 2030 focuses on engineering better lives through a sustainable and innovative economy, technology improving lives, and an engineering community fit for the future.\nLot 1 - Strategy, Operating Model and Transformation: Support for operating model design, governance, process redesign, Fellowship and membership journeys, benefits reporting, and coordination of multiple suppliers.\nLot 2 - Technology, Applications, Data, Integration and Digital Consultancy: Advisory and consultancy services covering enterprise architecture, identity and access management, infrastructure (on-premises and cloud), security and resilience, website strategy, Teams and PSTN services, Dynamics 365 CRM and Business Central development, data governance, integrations, workflow, Microsoft Power Platform (including Power Apps, Power Automate, Power Pages, Power BI and Dataverse), and responsible AI delivery.\nLot 3 - Technology, Applications, Data, Integration and Security Managed Services: Managed services covering infrastructure hosting and management (primarily Azure), network and firewall management, website hosting and support, Teams telephony with PSTN connectivity, Microsoft 365 administration and support, Dynamics 365 CRM and Business Central support and continuous improvement, Microsoft Power Platform administration and support, integrations, workflow, data governance, responsible AI delivery, and Security Operations Centre (SOC) services.\nLot 4 - Change, Adoption and Capability: Services supporting organisational change, testing and user acceptance, digital and AI literacy, digital champion programmes, training, and user adoption.\nLot 5 - Independent Assurance and Specialist Review: Independent assurance and specialist reviews covering cyber security, programme and project delivery, architecture, data protection, and AI assurance for work delivered by other suppliers.\nLot 6 - Digital, Creative, Web Design and Development Services: Digital design and creative services including website and microsite design, user experience (UX), user interface (UI), digital content, multimedia assets, and website development and support (currently using Umbraco).\nScope and lots\nThe scope covers the consultancy, transformation, implementation, assurance and managed services RAEng may require to deliver Strategy 2030 across three domains: people and capability, process and operating model, and technology and data. Lots 1, 2, 4, 5 and 6 primarily cover consultancy, change, implementation and independent assurance. Lot 3 covers technology, application, data, integration and security managed services, including mobilisation, transition, ongoing operations, continuous improvement and exit.  Lot 6 covers website design and development.\nLot 1: Strategy, Operating Model and Transformation\n•\tDigital and organisational operating model, governance and decision rights\n•\tEnd to end process redesign, for example in finance, HR, procurement and grant operations\n•\tFellowship and membership journey design\n•\tProduct ownership, prioritisation and roadmaps across product areas\n•\tBenefits realisation, outcomes measurement and progress reporting\n•\tMulti-supplier coordination and provider alignment, including PMO support\n•\tOptions appraisal for delivering non-core functions as managed services (advice only)\nLot 2: Technology, Application, Data Integration and Digital Consultancy\n•\tEnterprise and integration architecture, technical standards and design governance\n•\tIdentity and access management model\n•\tCurrent-state assessment, stabilisation and remediation planning\n•\tInfrastructure, security and resilience advice, including recoverability\n•\tAutomation and platform assessment\n•\tTeams and PSTN services\n•\tWebsite strategy, sourcing and integration requirements (not design or creative)\n•\tTransition planning for expiring platform and infrastructure contracts\n•\tCRM (Dynamics 365) development, configuration and optimisation for Fellowship, membership and engagement\n•\tDynamics 365 BC development, configuration and optimisation for Finance\n•\tData governance, data quality, data ownership models and reporting catalogues\n•\tPower Platform and Dataverse development, configuration and optimisation\n•\tPower BI, data pipelines and executive dashboards\n•\tIntegration between CRM, finance, HR, events, payments and grant systems\n•\tWorkflow implementation, including grant operations\n•\tResponsible AI delivery, including governed use cases and Network Intelligence\nLot 3: Technology, Application, Data, Integration, and Security managed services. It includes mobilisation, transition, knowledge acquisition, steady-state operations, service management, monitoring, continuous improvement and exit.\n•\tMicrosoft 365 Tenant Administration and Support\n•\tIdentity, Access and Security\n•\tTeams telephone with PSTN connectivity\n•\tAzure Platform monitoring, support and administration\n•\tDynamics 365 CRM and BC Managed Service\n•\tPower Platform and Dataverse Support and continuous improvement\n•\tWebsite hosting\n•\tWebsite support (currently Umbraco CMS)\n•\tService desk provision\n•\tIncident and problem management\n•\tChange and release management\n•\tService reporting and Continuous Improvement and Advisory Services\n•\tApplication monitoring and alerting\n•\tSecurity patching and vulnerability remediation\n•\tNetwork infrastructure on-premise (Meraki) and cloud, and firewall management and support\n•\tSecurity Operations Centre (preferably building upon existing Microsoft Defender capabilities)\n5.4 Lot 4: Change, Adoption and Capability\n•\tChange management, communications and stakeholder engagement for work packages\n•\tDigital and AI literacy programmes\n•\tDigital champions network design and support\n•\tTraining design and delivery, adoption measurement\n•\tWays of working and capability uplift, including support for knowledge transfer from other lots\nLot 5: Independent Assurance and Specialist Review\n•\tIndependent security assurance and testing\n•\tProgramme and project assurance, including stage-gate reviews\n•\tArchitecture and design assurance\n•\tData protection and responsible AI assurance\n•\tIndependent quality review of deliverables produced under other lots\nLot 6: Digital, Creative and Web Design and Development Services\n•\tAccessible creative and graphic design\n•\tContent design including navigation structures, information architecture, content layouts and approaches that improve usability\n•\tBrand application and development\n•\tDigital publications and interactive content\n•\tProduction and delivery of digital design assets\n•\tWebsite development (currently Umbraco platform)\n•\tTransition planning for expiring website platform and hosting contracts\nOutside the framework\nThe following are procured separately or retained by RAEng. Framework Suppliers may advise on them where a work package asks for it.\n•\tSoftware licences, platform subscriptions and hosting charges\n•\tInfrastructure, cloud, platform operations and associated managed services are in scope under Lot 3. Software licences, public-cloud consumption and third-party hosting charges, where not procured directly by RAEng, will be identified separately in each call-off as included charges or transparent pass-through costs.\n•\tDelivery of non-core functions as managed services, such as procurement\n•\tBusiness as usual ownership of RAEng functions\n•\tLegal advice, audit sign-off, and regulatory certification\nRAEng responsibilities\n•\tDefine each work package and its acceptance criteria before competing it.\n\tFor managed services, each requirement will be commissioned through a call-off contract supported by a Statement of Work or service schedule. A call-off may cover one service, a group of related services or an integrated service bundle within the relevant lot and may run for the proportionate period needed to deliver the service.\n•\tProvide timely access to stakeholders, subject matter experts, systems and documentation.\n•\tMake decisions and approvals within agreed governance timelines.\n•\tRetain ownership of priorities, policy, risk appetite and benefits.\n•\tCoordinate Framework Suppliers and require existing suppliers to cooperate where RAEng has the contractual right to do so.\nFramework Supplier responsibilities\n•\tProvide suitably skilled people with continuity, at or below capped rates.\n•\tDeliver to the SOW, acceptance criteria, security requirements and governance of each call-off.\n•\tWork cooperatively with other Framework Suppliers and RAEng's existing suppliers, under RAEng's governance.\n•\tMaintain a live RAID log, decision log and change log for each call-off.\n•\tTransfer knowledge actively and avoid creating dependency.\n•\tComply with confidentiality, security, data protection, responsible AI and audit obligations.",
+      "status": "active",
+      "items": [
+        {
+          "id": "1",
+          "additionalClassifications": [
+            {
+              "scheme": "CPV",
+              "id": "72000000",
+              "description": "IT services: consulting, software development, Internet and support"
+            }
+          ],
+          "deliveryAddresses": [
+            {
+              "region": "UK",
+              "country": "GB",
+              "countryName": "United Kingdom"
+            }
+          ],
+          "relatedLot": "1"
+        },
+        {
+          "id": "2",
+          "additionalClassifications": [
+            {
+              "scheme": "CPV",
+              "id": "72000000",
+              "description": "IT services: consulting, software development, Internet and support"
+            }
+          ],
+          "deliveryAddresses": [
+            {
+              "region": "UK",
+              "country": "GB",
+              "countryName": "United Kingdom"
+            }
+          ],
+          "relatedLot": "2"
+        },
+        {
+          "id": "3",
+          "additionalClassifications": [
+            {
+              "scheme": "CPV",
+              "id": "72000000",
+              "description": "IT services: consulting, software development, Internet and support"
+            }
+          ],
+          "deliveryAddresses": [
+            {
+              "region": "UK",
+              "country": "GB",
+              "countryName": "United Kingdom"
+            }
+          ],
+          "relatedLot": "3"
+        },
+        {
+          "id": "4",
+          "additionalClassifications": [
+            {
+              "scheme": "CPV",
+              "id": "72000000",
+              "description": "IT services: consulting, software development, Internet and support"
+            }
+          ],
+          "deliveryAddresses": [
+            {
+              "region": "UK",
+              "country": "GB",
+              "countryName": "United Kingdom"
+            }
+          ],
+          "relatedLot": "4"
+        },
+        {
+          "id": "5",
+          "additionalClassifications": [
+            {
+              "scheme": "CPV",
+              "id": "72000000",
+              "description": "IT services: consulting, software development, Internet and support"
+            }
+          ],
+          "deliveryAddresses": [
+            {
+              "region": "UK",
+              "country": "GB",
+              "countryName": "United Kingdom"
+            }
+          ],
+          "relatedLot": "5"
+        },
+        {
+          "id": "6",
+          "additionalClassifications": [
+            {
+              "scheme": "CPV",
+              "id": "72000000",
+              "description": "IT services: consulting, software development, Internet and support"
+            }
+          ],
+          "deliveryAddresses": [
+            {
+              "region": "UK",
+              "country": "GB",
+              "countryName": "United Kingdom"
+            }
+          ],
+          "relatedLot": "6"
+        }
+      ],
+      "value": {
+        "amountGross": 540000,
+        "amount": 450000,
+        "currency": "GBP"
+      },
+      "procurementMethod": "open",
+      "procurementMethodDetails": "Competitive flexible procedure",
+      "procedure": {
+        "isAccelerated": true,
+        "acceleratedRationale": "State of urgency",
+        "features": "This procurement is run as a competitive flexible procedure under the Procurement Act 2023, in a single stage. Suppliers submit their response to the conditions of participation and their tender together.\nRAEng is a contracting authority under section 2 of the Procurement Act 2023. It is treated as a public authority because it is  mainly funded from public funds and does not operate on a commercial basis. The single-stage competitive flexible procedure is the confirmed procurement approach.\nThe framework at a glance\nFramework Type: Closed multi-supplier framework, providing a stable supplier group for the four-year Strategy 2030 delivery period. The framework will not be reopened to new suppliers during its term.\nFramework Term: Four years from the date of signature, in line with the maximum term permitted for a standard framework under Section 47 of the Procurement Act 2023.\nLots: The framework is divided into lots as set out in Section 5 of the ITT .\nSuppliers per Lot: Up to four suppliers will be appointed to each lot. RAEng intends to appoint at least two suppliers per lot where sufficient tenders meet the requirements and thresholds set out in Section 13 in the ITT.\nEstimated Value: Approximately £450,000 per annum, excluding VAT, across all framework lots over the four-year term. No minimum volume or value of work is guaranteed to any supplier.\nAward of Work: Call-off contracts will normally be awarded through a competitive selection process among suppliers appointed to the relevant lot, as described in Section 14. Direct awards may only be made in the circumstances set out in Section 14.4 in the ITT.\nPricing: Maximum day rates will apply to each lot. Rates will be fixed for the first 24 months and may then be adjusted in line with the indexation provisions set out in Section 12. Call-off prices must not exceed the applicable capped rates.\nVolume of Work: The framework does not guarantee any volume or value of work to any appointed supplier.\nLot rules\n•\tA supplier may tender for any number of lots. Each lot is evaluated separately. A supplier is not required to offer every service described within a lot. It must complete the Lot Coverage Matrix and identify each service as directly provided, provided through a named subcontractor or delivery partner, or not offered. Appointment to a lot does not entitle a supplier to compete for a call-off where it has not demonstrated the required capability.\n•\tA supplier appointed to Lot 5 may also be appointed to Lots 1 to 4, or 6. However, it may never be awarded a Lot 5 call-off to assure work that it, a member of its group, or one of its subcontractors has delivered, is delivering, or has bid to deliver.\n•\tThere is no limit on the number of lots a supplier may win.\n•\tConsortia and subcontracting are permitted. The lead supplier remains accountable and must disclose all subcontractors."
+      },
+      "mainProcurementCategory": "services",
+      "aboveThreshold": true,
+      "techniques": {
+        "hasFrameworkAgreement": true,
+        "frameworkAgreement": {
+          "isOpenFrameworkScheme": true,
+          "method": "withAndWithoutReopeningCompetition",
+          "type": "closed",
+          "description": "Each lot is evaluated separately. Tenders that pass the conditions of participation are scored on quality (85/80%) and commercial (15/20%). Lot-specific questions and weightings will be used where necessary. For Lot 3, the evaluation will expressly test scope coverage, mobilisation and transition, service-management maturity and tooling, operational capacity, SLA/KPI performance, security and resilience, continuous improvement, supply-chain management, total cost of ownership and exit.\nEvaluation Criteria and Weightings\nThe framework will be awarded based on a combination of quality and commercial criteria, as set out below.\nQuality Criteria (85% of total score, or 80% for Lot 3)\nQ1 - Understanding of RAEng, Strategy 2030 and the Lot (10%)\nAssessment of the bidder's understanding of the Academy, its Strategy 2030 objectives, and the specific requirements of the relevant lot.\nQ2 - Approach and Method for the Lot (15%)\nAssessment of the proposed delivery approach, methodology and implementation plan. For Lot 3, this criterion is weighted at 10%.\nQ3 - Capability and Relevant Experience (10%)\nEvidence of capability, including at least two relevant case studies, as outlined in Appendix G.\nQ4 - Team, Capacity and Continuity (15%)\nAssessment of the proposed team structure, resource capacity, continuity arrangements, and named lead contacts.\nQ5 - Scope Coverage, Service Integration and Collaborative Working (15%)\nAbility to deliver the full scope of the lot, integrate services with other framework suppliers, and operate effectively within RAEng governance arrangements.\nQ6 - Knowledge Transfer, Capability Uplift and Exit (10%)\nApproach to building internal capability, transferring knowledge and supporting an effective exit or handover.\nQ7 - Security, Data Protection and Responsible AI (10%)\nAssessment of security, privacy, data protection and responsible AI controls and practices.\nCommercial Criteria (15% of total score, or 20% for Lot 3)\nP1 - Capped Rate Card (15%)\nEvaluation of pricing based on a weighted basket of roles relevant to the lot.\nP2 - Service Levels and Support Hours (Lot 3 only) (5%)\nAssessment of proposed service level agreements (SLAs) and support coverage arrangements.\nOverall Weighting\nLots 1, 2, 4, 5 and 6: 85% Quality / 15% Commercial\nLot 3: 80% Quality / 20% Commercial\nTotal available score: 100%.\nScoring Methodology\nResponses will be evaluated using the scoring scale below.\nScore 5 - Excellent: The response is directly relevant to the requirement and provides strong, evidence-based and quantified examples. The proposal is credible, specific to RAEng's needs and demonstrates a low level of delivery risk.\nScore 4 - Strong: The response demonstrates a good understanding of the requirement and provides relevant evidence and a credible delivery approach, with only minor gaps or areas for improvement.\nScore 3 - Meets Requirements: The response adequately addresses the requirement and is considered acceptable, although it may contain limited detail, supporting evidence or differentiation from other bidders.\nScore 2 - Limited: The response only partially addresses the requirement and provides weak evidence, insufficient detail, or an unclear delivery approach.\nScore 1 - Poor: The response contains significant gaps, lacks relevant evidence, or raises material concerns regarding the bidder's ability to deliver the requirement.\nScore 0 - No Response: No relevant response has been provided, or the response fails to address the requirement.\nCommercial scoring\nP1 and P2 are scored relative to the lowest compliant price on the lot: score = (lowest price ÷ supplier price) × weighting. Abnormally low prices will be investigated and may be rejected.\nThresholds and number appointed\n•\tA tender scoring below 2 on any quality question, or below 62 of the 85 available quality marks (85%, 80% for Lot 3), will not be appointed.\n•\tRAEng will appoint up to four of the highest-ranked tenders on each lot that meet the thresholds.\n•\tWhere fewer than two tenders meet the thresholds on a lot, RAEng may appoint one supplier, re-run the lot, or leave it unfilled.\n•\tWhere tenders tie for the last place on a lot, the higher quality score ranks first.\nPresentations and moderation\nRAEng may invite the highest-ranked suppliers on a lot to present and answer questions. Presentations are used to confirm and, where justified, moderate the written quality scores. They are not a separate scored stage. Scoring is carried out by a panel of five. Other RAEng colleagues may give documented advice to the panel but do not score.\nConditions of Participation\nTenderers must satisfy the following conditions of participation. Failure to meet any mandatory requirement may result in exclusion from the procurement process.\nC1 - Supplier Eligibility: The supplier, any connected persons and any proposed subcontractors must not be excluded suppliers under the Procurement Act 2023 and must be registered on the Central Digital Platform.\nEvidence required: Central Digital Platform registration and supplier declaration.\nC2 - Economic and Financial Standing: The supplier must demonstrate adequate financial standing, including a minimum annual turnover of £3 million.\nEvidence required: Accounts for the most recent two financial years, or equivalent financial information.\nC3 - Insurance Requirements: The supplier must hold, or commit to obtaining before contract award, the following minimum levels of insurance:\nProfessional Indemnity Insurance: £2 million\nPublic Liability Insurance: £5 million\nEmployer's Liability Insurance: £5 million\nEvidence required: Insurance certificates or a commitment to obtain the required cover.\nC4 - Information Security: The supplier must maintain information security controls equivalent to ISO 27001 or hold current ISO 27001 certification.\nEvidence required: Certification or equivalent supporting evidence.\nC5 - Cyber Security Certification: Suppliers must hold the following certifications, or demonstrate equivalent controls:\nCyber Essentials Plus for Lots 2, 3, 5 and 6.\nCyber Essentials for Lots 1 and 4.\nEvidence required: Certification or equivalent supporting evidence.\nC6 - Data Protection Compliance: The supplier must comply with the UK GDPR and the Data Protection Act 2018.\nEvidence required: Confirmation and supporting evidence of compliance.\nC7 - Conflicts of Interest: The supplier must declare any actual, potential or perceived conflicts of interest, including any conflicts relating to the specific requirements for Lot 5.\nEvidence required: Completed Appendix B.\nC8 - Subcontractors and Delivery Partners: All subcontractors and delivery partners involved in contract delivery must be disclosed.\nEvidence required: Completed Appendix B.\nC9 - AI Model Training Restriction: Suppliers must not use Academy data to train or fine-tune artificial intelligence models without the Academy's prior written approval.\nEvidence required: Confirmation in Appendix B.\nC10 - Data Processing Locations: Suppliers must identify the countries in which personnel processing Academy data are normally based and disclose any countries outside the UK or EU where Academy data may be processed.\nEvidence required: Completed Appendix B.\nC11 - Acceptance of Contract Terms: Suppliers must accept the framework agreement and call-off contract terms, or clearly identify and explain any proposed exceptions.\nEvidence required: Completed Appendix K.",
+          "openFrameworkSchemeEndDate": "2031-02-22T23:59:59Z"
+        }
+      },
+      "submissionMethodDetails": "All submission should be sent to procurement email: procurement@raeng.org.uk",
+      "submissionTerms": {
+        "electronicSubmissionPolicy": "notAllowed",
+        "languages": [
+          "en"
+        ]
+      },
+      "tenderPeriod": {
+        "endDate": "2027-01-29T23:59:00Z"
+      },
+      "enquiryPeriod": {
+        "endDate": "2026-12-18T23:59:00Z"
+      },
+      "awardPeriod": {
+        "endDate": "2027-02-08T23:59:59Z"
+      },
+      "lots": [
+        {
+          "id": "1",
+          "title": "Strategy, Operating Model and Transformation",
+          "description": "•\tDigital and organisational operating model, governance and decision rights\n•\tEnd to end process redesign, for example in finance, HR, procurement and grant operations\n•\tFellowship and membership journey design\n•\tProduct ownership, prioritisation and roadmaps across product areas\n•\tBenefits realisation, outcomes measurement and progress reporting\n•\tMulti-supplier coordination and provider alignment, including PMO support\n•\tOptions appraisal for delivering non-core functions as managed services (advice only)",
+          "status": "active",
+          "value": {
+            "amountGross": 240000,
+            "amount": 200000,
+            "currency": "GBP"
+          },
+          "awardCriteria": {
+            "criteria": [
+              {
+                "type": "quality",
+                "name": "Understanding of RAEng, Strategy 2030 and the lot",
+                "numbers": [
+                  {
+                    "number": 10,
+                    "weight": "percentageExact"
+                  }
+                ]
+              },
+              {
+                "type": "quality",
+                "name": "Approach and method for the lot",
+                "numbers": [
+                  {
+                    "number": 15,
+                    "weight": "percentageExact"
+                  }
+                ]
+              },
+              {
+                "type": "quality",
+                "name": "Capability and evidence, with at least two relevant case studies",
+                "numbers": [
+                  {
+                    "number": 10,
+                    "weight": "percentageExact"
+                  }
+                ]
+              },
+              {
+                "type": "quality",
+                "name": "Team, capacity and continuity, including named lead contacts",
+                "numbers": [
+                  {
+                    "number": 15,
+                    "weight": "percentageExact"
+                  }
+                ]
+              },
+              {
+                "type": "quality",
+                "name": "Scope coverage and service integration and working under RAEng governance alongside other suppliers",
+                "numbers": [
+                  {
+                    "number": 15,
+                    "weight": "percentageExact"
+                  }
+                ]
+              },
+              {
+                "type": "quality",
+                "name": "Knowledge transfer, capability uplift and exit",
+                "numbers": [
+                  {
+                    "number": 10,
+                    "weight": "percentageExact"
+                  }
+                ]
+              },
+              {
+                "type": "quality",
+                "name": "Security, data protection and responsible AI",
+                "numbers": [
+                  {
+                    "number": 10,
+                    "weight": "percentageExact"
+                  }
+                ]
+              },
+              {
+                "type": "price",
+                "name": "Capped rate card, scored on a weighted basket of roles for the lot",
+                "numbers": [
+                  {
+                    "number": 15,
+                    "weight": "percentageExact"
+                  }
+                ]
+              }
+            ]
+          },
+          "selectionCriteria": {
+            "criteria": [
+              {
+                "type": "economic",
+                "description": "Conditions of Participation\nTenderers must satisfy the following conditions of participation. Failure to meet any mandatory requirement may result in exclusion from the procurement process.\nSupplier Eligibility: The supplier, any connected persons and any proposed subcontractors must not be excluded suppliers under the Procurement Act 2023 and must be registered on the Central Digital Platform.\nEvidence required: Central Digital Platform registration and supplier declaration.\nEconomic and Financial Standing: The supplier must demonstrate adequate financial standing, including a minimum annual turnover of £3 million.\nEvidence required: Accounts for the most recent two financial years, or equivalent financial information.\nInsurance Requirements: The supplier must hold, or commit to obtaining before contract award, the following minimum levels of insurance:\nProfessional Indemnity Insurance: £2 million\nPublic Liability Insurance: £5 million\nEmployer's Liability Insurance: £5 million\nEvidence required: Insurance certificates or a commitment to obtain the required cover.\nConflicts of Interest: The supplier must declare any actual, potential or perceived conflicts of interest, including any conflicts relating to the specific requirements for Lot 5.\nEvidence required: Completed Appendix B.\nSubcontractors and Delivery Partners: All subcontractors and delivery partners involved in contract delivery must be disclosed.\nEvidence required: Completed Appendix B.\nAcceptance of Contract Terms: Suppliers must accept the framework agreement and call-off contract terms, or clearly identify and explain any proposed exceptions.\nEvidence required: Completed Appendix K."
+              },
+              {
+                "type": "technical",
+                "description": "Conditions of Participation\nTenderers must satisfy the following conditions of participation. Failure to meet any mandatory requirement may result in exclusion from the procurement process.\nInformation Security: The supplier must maintain information security controls equivalent to ISO 27001 or hold current ISO 27001 certification.\nEvidence required: Certification or equivalent supporting evidence.\nCyber Security Certification: Suppliers must hold the following certifications, or demonstrate equivalent controls:Cyber Essentials Plus for Lots 2, 3, 5 and 6.\nCyber Essentials for Lots 1 and 4.\nEvidence required: Certification or equivalent supporting evidence.\nData Protection Compliance: The supplier must comply with the UK GDPR and the Data Protection Act 2018.\nEvidence required: Confirmation and supporting evidence of compliance.\nSubcontractors and Delivery Partners: All subcontractors and delivery partners involved in contract delivery must be disclosed.\nEvidence required: Completed Appendix B.\nAI Model Training Restriction: Suppliers must not use Academy data to train or fine-tune artificial intelligence models without the Academy's prior written approval.\nEvidence required: Confirmation in Appendix B.\nData Processing Locations: Suppliers must identify the countries in which personnel processing Academy data are normally based and disclose any countries outside the UK or EU where Academy data may be processed.\nEvidence required: Completed Appendix B."
+              }
+            ]
+          },
+          "suitability": {
+            "sme": true
+          },
+          "contractPeriod": {
+            "startDate": "2027-02-23T00:00:00Z",
+            "endDate": "2031-02-22T23:59:59Z"
+          }
+        },
+        {
+          "id": "2",
+          "title": "Technology, Application, Data Integration and Digital Consultancy",
+          "description": "•\tEnterprise and integration architecture, technical standards and design governance\n•\tIdentity and access management model\n•\tCurrent-state assessment, stabilisation and remediation planning\n•\tInfrastructure, security and resilience advice, including recoverability\n•\tAutomation and platform assessment\n•\tTeams and PSTN services\n•\tWebsite strategy, sourcing and integration requirements (not design or creative)\n•\tTransition planning for expiring platform and infrastructure contracts\n•\tCRM (Dynamics 365) development, configuration and optimisation for Fellowship, membership and engagement\n•\tDynamics 365 BC development, configuration and optimisation for Finance\n•\tData governance, data quality, data ownership models and reporting catalogues\n•\tPower Platform and Dataverse development, configuration and optimisation\n•\tPower BI, data pipelines and executive dashboards\n•\tIntegration between CRM, finance, HR, events, payments and grant systems\n•\tWorkflow implementation, including grant operations\n•\tResponsible AI delivery, including governed use cases and Network Intelligence",
+          "status": "active",
+          "value": {
+            "amountGross": 540000,
+            "amount": 450000,
+            "currency": "GBP"
+          },
+          "awardCriteria": {
+            "criteria": [
+              {
+                "type": "quality",
+                "name": "Understanding of RAEng, Strategy 2030 and the lot",
+                "numbers": [
+                  {
+                    "number": 10,
+                    "weight": "percentageExact"
+                  }
+                ]
+              },
+              {
+                "type": "quality",
+                "name": "Approach and method for the lot",
+                "numbers": [
+                  {
+                    "number": 15,
+                    "weight": "percentageExact"
+                  }
+                ]
+              },
+              {
+                "type": "quality",
+                "name": "Capability and evidence, with at least two relevant case studies",
+                "numbers": [
+                  {
+                    "number": 10,
+                    "weight": "percentageExact"
+                  }
+                ]
+              },
+              {
+                "type": "quality",
+                "name": "Team, capacity and continuity, including named lead contacts",
+                "numbers": [
+                  {
+                    "number": 15,
+                    "weight": "percentageExact"
+                  }
+                ]
+              },
+              {
+                "type": "quality",
+                "name": "Scope coverage and service integration and working under RAEng governance alongside other suppliers",
+                "numbers": [
+                  {
+                    "number": 15,
+                    "weight": "percentageExact"
+                  }
+                ]
+              },
+              {
+                "type": "quality",
+                "name": "Knowledge transfer, capability uplift and exit",
+                "numbers": [
+                  {
+                    "number": 10,
+                    "weight": "percentageExact"
+                  }
+                ]
+              },
+              {
+                "type": "quality",
+                "name": "Security, data protection and responsible AI",
+                "numbers": [
+                  {
+                    "number": 10,
+                    "weight": "percentageExact"
+                  }
+                ]
+              },
+              {
+                "type": "price",
+                "name": "Capped rate card, scored on a weighted basket of roles for the lot",
+                "numbers": [
+                  {
+                    "number": 15,
+                    "weight": "percentageExact"
+                  }
+                ]
+              }
+            ]
+          },
+          "selectionCriteria": {
+            "criteria": [
+              {
+                "type": "economic",
+                "description": "Conditions of Participation\nTenderers must satisfy the following conditions of participation. Failure to meet any mandatory requirement may result in exclusion from the procurement process.\nSupplier Eligibility: The supplier, any connected persons and any proposed subcontractors must not be excluded suppliers under the Procurement Act 2023 and must be registered on the Central Digital Platform.\nEvidence required: Central Digital Platform registration and supplier declaration.\nEconomic and Financial Standing: The supplier must demonstrate adequate financial standing, including a minimum annual turnover of £3 million.\nEvidence required: Accounts for the most recent two financial years, or equivalent financial information.\nInsurance Requirements: The supplier must hold, or commit to obtaining before contract award, the following minimum levels of insurance:\nProfessional Indemnity Insurance: £2 million\nPublic Liability Insurance: £5 million\nEmployer's Liability Insurance: £5 million\nEvidence required: Insurance certificates or a commitment to obtain the required cover.\nConflicts of Interest: The supplier must declare any actual, potential or perceived conflicts of interest, including any conflicts relating to the specific requirements for Lot 5.\nEvidence required: Completed Appendix B.\nSubcontractors and Delivery Partners: All subcontractors and delivery partners involved in contract delivery must be disclosed.\nEvidence required: Completed Appendix B.\nAcceptance of Contract Terms: Suppliers must accept the framework agreement and call-off contract terms, or clearly identify and explain any proposed exceptions.\nEvidence required: Completed Appendix K."
+              },
+              {
+                "type": "technical",
+                "description": "Conditions of Participation\nTenderers must satisfy the following conditions of participation. Failure to meet any mandatory requirement may result in exclusion from the procurement process.\nInformation Security: The supplier must maintain information security controls equivalent to ISO 27001 or hold current ISO 27001 certification.\nEvidence required: Certification or equivalent supporting evidence.\nCyber Security Certification: Suppliers must hold the following certifications, or demonstrate equivalent controls:Cyber Essentials Plus for Lots 2, 3, 5 and 6.\nCyber Essentials for Lots 1 and 4.\nEvidence required: Certification or equivalent supporting evidence.\nData Protection Compliance: The supplier must comply with the UK GDPR and the Data Protection Act 2018.\nEvidence required: Confirmation and supporting evidence of compliance.\nSubcontractors and Delivery Partners: All subcontractors and delivery partners involved in contract delivery must be disclosed.\nEvidence required: Completed Appendix B.\nAI Model Training Restriction: Suppliers must not use Academy data to train or fine-tune artificial intelligence models without the Academy's prior written approval.\nEvidence required: Confirmation in Appendix B.\nData Processing Locations: Suppliers must identify the countries in which personnel processing Academy data are normally based and disclose any countries outside the UK or EU where Academy data may be processed.\nEvidence required: Completed Appendix B."
+              }
+            ]
+          },
+          "suitability": {
+            "sme": true
+          },
+          "contractPeriod": {
+            "startDate": "2027-02-23T00:00:00Z",
+            "endDate": "2031-02-22T23:59:59Z"
+          }
+        },
+        {
+          "id": "3",
+          "title": "Technology, Application, Data, Integration, and Security managed services,",
+          "description": "Lot 3 is the Technology, Applications, Data, Integration and Security Managed Services lot. It includes mobilisation, transition, knowledge acquisition, steady-state operations, service management, monitoring, continuous improvement and exit.\n•\tMicrosoft 365 Tenant Administration and Support\n•\tIdentity, Access and Security\n•\tTeams telephone with PSTN connectivity\n•\tAzure Platform monitoring, support and administration\n•\tDynamics 365 CRM and BC Managed Service\n•\tPower Platform and Dataverse Support and continuous improvement\n•\tWebsite hosting\n•\tWebsite support (currently Umbraco CMS)\n•\tService desk provision\n•\tIncident and problem management\n•\tChange and release management\n•\tService reporting and Continuous Improvement and Advisory Services\n•\tApplication monitoring and alerting\n•\tSecurity patching and vulnerability remediation\n•\tNetwork infrastructure on-premise (Meraki) and cloud, and firewall management and support\n•\tSecurity Operations Centre (preferably building upon existing Microsoft Defender capabilities)",
+          "status": "active",
+          "value": {
+            "amountGross": 516000,
+            "amount": 430000,
+            "currency": "GBP"
+          },
+          "awardCriteria": {
+            "criteria": [
+              {
+                "type": "quality",
+                "name": "Understanding of RAEng, Strategy 2030 and the lot",
+                "numbers": [
+                  {
+                    "number": 10,
+                    "weight": "percentageExact"
+                  }
+                ]
+              },
+              {
+                "type": "quality",
+                "name": "Approach and method for the lot",
+                "numbers": [
+                  {
+                    "number": 10,
+                    "weight": "percentageExact"
+                  }
+                ]
+              },
+              {
+                "type": "quality",
+                "name": "Capability and evidence, with at least two relevant case studies",
+                "numbers": [
+                  {
+                    "number": 10,
+                    "weight": "percentageExact"
+                  }
+                ]
+              },
+              {
+                "type": "quality",
+                "name": "Team, capacity and continuity, including named lead contacts",
+                "numbers": [
+                  {
+                    "number": 15,
+                    "weight": "percentageExact"
+                  }
+                ]
+              },
+              {
+                "type": "quality",
+                "name": "Scope coverage and service integration and working under RAEng governance alongside other suppliers",
+                "numbers": [
+                  {
+                    "number": 15,
+                    "weight": "percentageExact"
+                  }
+                ]
+              },
+              {
+                "type": "quality",
+                "name": "Knowledge transfer, capability uplift and exit",
+                "numbers": [
+                  {
+                    "number": 10,
+                    "weight": "percentageExact"
+                  }
+                ]
+              },
+              {
+                "type": "quality",
+                "name": "Security, data protection and responsible AI",
+                "numbers": [
+                  {
+                    "number": 10,
+                    "weight": "percentageExact"
+                  }
+                ]
+              },
+              {
+                "type": "price",
+                "name": "Capped rate card, scored on a weighted basket of roles for the lot",
+                "numbers": [
+                  {
+                    "number": 15,
+                    "weight": "percentageExact"
+                  }
+                ]
+              },
+              {
+                "type": "quality",
+                "name": "Service SLAs and hours",
+                "numbers": [
+                  {
+                    "number": 5,
+                    "weight": "percentageExact"
+                  }
+                ]
+              }
+            ]
+          },
+          "selectionCriteria": {
+            "criteria": [
+              {
+                "type": "economic",
+                "description": "Conditions of Participation\nTenderers must satisfy the following conditions of participation. Failure to meet any mandatory requirement may result in exclusion from the procurement process.\nSupplier Eligibility: The supplier, any connected persons and any proposed subcontractors must not be excluded suppliers under the Procurement Act 2023 and must be registered on the Central Digital Platform.\nEvidence required: Central Digital Platform registration and supplier declaration.\nEconomic and Financial Standing: The supplier must demonstrate adequate financial standing, including a minimum annual turnover of £3 million.\nEvidence required: Accounts for the most recent two financial years, or equivalent financial information.\nInsurance Requirements: The supplier must hold, or commit to obtaining before contract award, the following minimum levels of insurance:\nProfessional Indemnity Insurance: £2 million\nPublic Liability Insurance: £5 million\nEmployer's Liability Insurance: £5 million\nEvidence required: Insurance certificates or a commitment to obtain the required cover.\nConflicts of Interest: The supplier must declare any actual, potential or perceived conflicts of interest, including any conflicts relating to the specific requirements for Lot 5.\nEvidence required: Completed Appendix B.\nSubcontractors and Delivery Partners: All subcontractors and delivery partners involved in contract delivery must be disclosed.\nEvidence required: Completed Appendix B.\nAcceptance of Contract Terms: Suppliers must accept the framework agreement and call-off contract terms, or clearly identify and explain any proposed exceptions.\nEvidence required: Completed Appendix K."
+              },
+              {
+                "type": "technical",
+                "description": "Conditions of Participation\nTenderers must satisfy the following conditions of participation. Failure to meet any mandatory requirement may result in exclusion from the procurement process.\nInformation Security: The supplier must maintain information security controls equivalent to ISO 27001 or hold current ISO 27001 certification.\nEvidence required: Certification or equivalent supporting evidence.\nCyber Security Certification: Suppliers must hold the following certifications, or demonstrate equivalent controls:Cyber Essentials Plus for Lots 2, 3, 5 and 6.\nCyber Essentials for Lots 1 and 4.\nEvidence required: Certification or equivalent supporting evidence.\nData Protection Compliance: The supplier must comply with the UK GDPR and the Data Protection Act 2018.\nEvidence required: Confirmation and supporting evidence of compliance.\nSubcontractors and Delivery Partners: All subcontractors and delivery partners involved in contract delivery must be disclosed.\nEvidence required: Completed Appendix B.\nAI Model Training Restriction: Suppliers must not use Academy data to train or fine-tune artificial intelligence models without the Academy's prior written approval.\nEvidence required: Confirmation in Appendix B.\nData Processing Locations: Suppliers must identify the countries in which personnel processing Academy data are normally based and disclose any countries outside the UK or EU where Academy data may be processed.\nEvidence required: Completed Appendix B."
+              }
+            ]
+          },
+          "suitability": {
+            "sme": true
+          },
+          "contractPeriod": {
+            "startDate": "2027-02-23T00:00:00Z",
+            "endDate": "2031-02-22T23:59:59Z"
+          }
+        },
+        {
+          "id": "4",
+          "title": "Change, Adoption and Capability",
+          "description": "•\tChange management, communications and stakeholder engagement for work packages\n•\tDigital and AI literacy programmes\n•\tDigital champions network design and support\n•\tTraining design and delivery, adoption measurement\n•\tWays of working and capability uplift, including support for knowledge transfer from other lots",
+          "status": "active",
+          "value": {
+            "amountGross": 180000,
+            "amount": 150000,
+            "currency": "GBP"
+          },
+          "awardCriteria": {
+            "criteria": [
+              {
+                "type": "quality",
+                "name": "Understanding of RAEng, Strategy 2030 and the lot",
+                "numbers": [
+                  {
+                    "number": 10,
+                    "weight": "percentageExact"
+                  }
+                ]
+              },
+              {
+                "type": "quality",
+                "name": "Approach and method for the lot",
+                "numbers": [
+                  {
+                    "number": 15,
+                    "weight": "percentageExact"
+                  }
+                ]
+              },
+              {
+                "type": "quality",
+                "name": "Capability and evidence, with at least two relevant case studies",
+                "numbers": [
+                  {
+                    "number": 10,
+                    "weight": "percentageExact"
+                  }
+                ]
+              },
+              {
+                "type": "quality",
+                "name": "Team, capacity and continuity, including named lead contacts",
+                "numbers": [
+                  {
+                    "number": 15,
+                    "weight": "percentageExact"
+                  }
+                ]
+              },
+              {
+                "type": "quality",
+                "name": "Scope coverage and service integration and working under RAEng governance alongside other suppliers",
+                "numbers": [
+                  {
+                    "number": 15,
+                    "weight": "percentageExact"
+                  }
+                ]
+              },
+              {
+                "type": "quality",
+                "name": "Knowledge transfer, capability uplift and exit",
+                "numbers": [
+                  {
+                    "number": 10,
+                    "weight": "percentageExact"
+                  }
+                ]
+              },
+              {
+                "type": "quality",
+                "name": "Security, data protection and responsible AI",
+                "numbers": [
+                  {
+                    "number": 10,
+                    "weight": "percentageExact"
+                  }
+                ]
+              },
+              {
+                "type": "price",
+                "name": "Capped rate card, scored on a weighted basket of roles for the lot",
+                "numbers": [
+                  {
+                    "number": 15,
+                    "weight": "percentageExact"
+                  }
+                ]
+              }
+            ]
+          },
+          "selectionCriteria": {
+            "criteria": [
+              {
+                "type": "economic",
+                "description": "Conditions of Participation\nTenderers must satisfy the following conditions of participation. Failure to meet any mandatory requirement may result in exclusion from the procurement process.\nSupplier Eligibility: The supplier, any connected persons and any proposed subcontractors must not be excluded suppliers under the Procurement Act 2023 and must be registered on the Central Digital Platform.\nEvidence required: Central Digital Platform registration and supplier declaration.\nEconomic and Financial Standing: The supplier must demonstrate adequate financial standing, including a minimum annual turnover of £3 million.\nEvidence required: Accounts for the most recent two financial years, or equivalent financial information.\nInsurance Requirements: The supplier must hold, or commit to obtaining before contract award, the following minimum levels of insurance:\nProfessional Indemnity Insurance: £2 million\nPublic Liability Insurance: £5 million\nEmployer's Liability Insurance: £5 million\nEvidence required: Insurance certificates or a commitment to obtain the required cover.\nConflicts of Interest: The supplier must declare any actual, potential or perceived conflicts of interest, including any conflicts relating to the specific requirements for Lot 5.\nEvidence required: Completed Appendix B.\nSubcontractors and Delivery Partners: All subcontractors and delivery partners involved in contract delivery must be disclosed.\nEvidence required: Completed Appendix B.\nAcceptance of Contract Terms: Suppliers must accept the framework agreement and call-off contract terms, or clearly identify and explain any proposed exceptions.\nEvidence required: Completed Appendix K."
+              },
+              {
+                "type": "technical",
+                "description": "Conditions of Participation\nTenderers must satisfy the following conditions of participation. Failure to meet any mandatory requirement may result in exclusion from the procurement process.\nInformation Security: The supplier must maintain information security controls equivalent to ISO 27001 or hold current ISO 27001 certification.\nEvidence required: Certification or equivalent supporting evidence.\nCyber Security Certification: Suppliers must hold the following certifications, or demonstrate equivalent controls:Cyber Essentials Plus for Lots 2, 3, 5 and 6.\nCyber Essentials for Lots 1 and 4.\nEvidence required: Certification or equivalent supporting evidence.\nData Protection Compliance: The supplier must comply with the UK GDPR and the Data Protection Act 2018.\nEvidence required: Confirmation and supporting evidence of compliance.\nSubcontractors and Delivery Partners: All subcontractors and delivery partners involved in contract delivery must be disclosed.\nEvidence required: Completed Appendix B.\nAI Model Training Restriction: Suppliers must not use Academy data to train or fine-tune artificial intelligence models without the Academy's prior written approval.\nEvidence required: Confirmation in Appendix B.\nData Processing Locations: Suppliers must identify the countries in which personnel processing Academy data are normally based and disclose any countries outside the UK or EU where Academy data may be processed.\nEvidence required: Completed Appendix B."
+              }
+            ]
+          },
+          "suitability": {
+            "sme": true
+          },
+          "contractPeriod": {
+            "startDate": "2027-02-23T00:00:00Z",
+            "endDate": "2031-02-22T23:59:59Z"
+          }
+        },
+        {
+          "id": "5",
+          "title": "Independent Assurance and Specialist Review",
+          "description": "•\tIndependent security assurance and testing\n•\tProgramme and project assurance, including stage-gate reviews\n•\tArchitecture and design assurance\n•\tData protection and responsible AI assurance\n•\tIndependent quality review of deliverables produced under other lots",
+          "status": "active",
+          "value": {
+            "amountGross": 180000,
+            "amount": 150000,
+            "currency": "GBP"
+          },
+          "awardCriteria": {
+            "criteria": [
+              {
+                "type": "quality",
+                "name": "Understanding of RAEng, Strategy 2030 and the lot",
+                "numbers": [
+                  {
+                    "number": 10,
+                    "weight": "percentageExact"
+                  }
+                ]
+              },
+              {
+                "type": "quality",
+                "name": "Approach and method for the lot",
+                "numbers": [
+                  {
+                    "number": 15,
+                    "weight": "percentageExact"
+                  }
+                ]
+              },
+              {
+                "type": "quality",
+                "name": "Capability and evidence, with at least two relevant case studies",
+                "numbers": [
+                  {
+                    "number": 10,
+                    "weight": "percentageExact"
+                  }
+                ]
+              },
+              {
+                "type": "quality",
+                "name": "Team, capacity and continuity, including named lead contacts",
+                "numbers": [
+                  {
+                    "number": 15,
+                    "weight": "percentageExact"
+                  }
+                ]
+              },
+              {
+                "type": "quality",
+                "name": "Scope coverage and service integration and working under RAEng governance alongside other suppliers",
+                "numbers": [
+                  {
+                    "number": 15,
+                    "weight": "percentageExact"
+                  }
+                ]
+              },
+              {
+                "type": "quality",
+                "name": "Knowledge transfer, capability uplift and exit",
+                "numbers": [
+                  {
+                    "number": 10,
+                    "weight": "percentageExact"
+                  }
+                ]
+              },
+              {
+                "type": "quality",
+                "name": "Security, data protection and responsible AI",
+                "numbers": [
+                  {
+                    "number": 10,
+                    "weight": "percentageExact"
+                  }
+                ]
+              },
+              {
+                "type": "price",
+                "name": "Capped rate card, scored on a weighted basket of roles for the lot",
+                "numbers": [
+                  {
+                    "number": 15,
+                    "weight": "percentageExact"
+                  }
+                ]
+              }
+            ]
+          },
+          "selectionCriteria": {
+            "criteria": [
+              {
+                "type": "economic",
+                "description": "Conditions of Participation\nTenderers must satisfy the following conditions of participation. Failure to meet any mandatory requirement may result in exclusion from the procurement process.\nSupplier Eligibility: The supplier, any connected persons and any proposed subcontractors must not be excluded suppliers under the Procurement Act 2023 and must be registered on the Central Digital Platform.\nEvidence required: Central Digital Platform registration and supplier declaration.\nEconomic and Financial Standing: The supplier must demonstrate adequate financial standing, including a minimum annual turnover of £3 million.\nEvidence required: Accounts for the most recent two financial years, or equivalent financial information.\nInsurance Requirements: The supplier must hold, or commit to obtaining before contract award, the following minimum levels of insurance:\nProfessional Indemnity Insurance: £2 million\nPublic Liability Insurance: £5 million\nEmployer's Liability Insurance: £5 million\nEvidence required: Insurance certificates or a commitment to obtain the required cover.\nConflicts of Interest: The supplier must declare any actual, potential or perceived conflicts of interest, including any conflicts relating to the specific requirements for Lot 5.\nEvidence required: Completed Appendix B.\nSubcontractors and Delivery Partners: All subcontractors and delivery partners involved in contract delivery must be disclosed.\nEvidence required: Completed Appendix B.\nAcceptance of Contract Terms: Suppliers must accept the framework agreement and call-off contract terms, or clearly identify and explain any proposed exceptions.\nEvidence required: Completed Appendix K."
+              },
+              {
+                "type": "technical",
+                "description": "Conditions of Participation\nTenderers must satisfy the following conditions of participation. Failure to meet any mandatory requirement may result in exclusion from the procurement process.\nInformation Security: The supplier must maintain information security controls equivalent to ISO 27001 or hold current ISO 27001 certification.\nEvidence required: Certification or equivalent supporting evidence.\nCyber Security Certification: Suppliers must hold the following certifications, or demonstrate equivalent controls:Cyber Essentials Plus for Lots 2, 3, 5 and 6.\nCyber Essentials for Lots 1 and 4.\nEvidence required: Certification or equivalent supporting evidence.\nData Protection Compliance: The supplier must comply with the UK GDPR and the Data Protection Act 2018.\nEvidence required: Confirmation and supporting evidence of compliance.\nSubcontractors and Delivery Partners: All subcontractors and delivery partners involved in contract delivery must be disclosed.\nEvidence required: Completed Appendix B.\nAI Model Training Restriction: Suppliers must not use Academy data to train or fine-tune artificial intelligence models without the Academy's prior written approval.\nEvidence required: Confirmation in Appendix B.\nData Processing Locations: Suppliers must identify the countries in which personnel processing Academy data are normally based and disclose any countries outside the UK or EU where Academy data may be processed.\nEvidence required: Completed Appendix B."
+              }
+            ]
+          },
+          "suitability": {
+            "sme": true
+          },
+          "contractPeriod": {
+            "startDate": "2027-02-23T00:00:00Z",
+            "endDate": "2031-02-22T23:59:59Z"
+          }
+        },
+        {
+          "id": "6",
+          "title": "Digital, Creative and Web Design and Development Services",
+          "description": "•\tAccessible creative and graphic design\n•\tContent design including navigation structures, information architecture, content layouts and approaches that improve usability\n•\tBrand application and development\n•\tDigital publications and interactive content\n•\tProduction and delivery of digital design assets\n•\tWebsite development (currently Umbraco platform)\n•\tTransition planning for expiring website platform and hosting contracts",
+          "status": "active",
+          "value": {
+            "amountGross": 504000,
+            "amount": 420000,
+            "currency": "GBP"
+          },
+          "awardCriteria": {
+            "criteria": [
+              {
+                "type": "quality",
+                "name": "Understanding of RAEng, Strategy 2030 and the lot",
+                "numbers": [
+                  {
+                    "number": 10,
+                    "weight": "percentageExact"
+                  }
+                ]
+              },
+              {
+                "type": "quality",
+                "name": "Approach and method for the lot",
+                "numbers": [
+                  {
+                    "number": 15,
+                    "weight": "percentageExact"
+                  }
+                ]
+              },
+              {
+                "type": "quality",
+                "name": "Capability and evidence, with at least two relevant case studies",
+                "numbers": [
+                  {
+                    "number": 10,
+                    "weight": "percentageExact"
+                  }
+                ]
+              },
+              {
+                "type": "quality",
+                "name": "Team, capacity and continuity, including named lead contacts",
+                "numbers": [
+                  {
+                    "number": 15,
+                    "weight": "percentageExact"
+                  }
+                ]
+              },
+              {
+                "type": "quality",
+                "name": "Scope coverage and service integration and working under RAEng governance alongside other suppliers",
+                "numbers": [
+                  {
+                    "number": 15,
+                    "weight": "percentageExact"
+                  }
+                ]
+              },
+              {
+                "type": "quality",
+                "name": "Knowledge transfer, capability uplift and exit",
+                "numbers": [
+                  {
+                    "number": 10,
+                    "weight": "percentageExact"
+                  }
+                ]
+              },
+              {
+                "type": "quality",
+                "name": "Security, data protection and responsible AI",
+                "numbers": [
+                  {
+                    "number": 10,
+                    "weight": "percentageExact"
+                  }
+                ]
+              },
+              {
+                "type": "price",
+                "name": "Capped rate card, scored on a weighted basket of roles for the lot",
+                "numbers": [
+                  {
+                    "number": 15,
+                    "weight": "percentageExact"
+                  }
+                ]
+              }
+            ]
+          },
+          "selectionCriteria": {
+            "criteria": [
+              {
+                "type": "economic",
+                "description": "Conditions of Participation\nTenderers must satisfy the following conditions of participation. Failure to meet any mandatory requirement may result in exclusion from the procurement process.\nSupplier Eligibility: The supplier, any connected persons and any proposed subcontractors must not be excluded suppliers under the Procurement Act 2023 and must be registered on the Central Digital Platform.\nEvidence required: Central Digital Platform registration and supplier declaration.\nEconomic and Financial Standing: The supplier must demonstrate adequate financial standing, including a minimum annual turnover of £3 million.\nEvidence required: Accounts for the most recent two financial years, or equivalent financial information.\nInsurance Requirements: The supplier must hold, or commit to obtaining before contract award, the following minimum levels of insurance:\nProfessional Indemnity Insurance: £2 million\nPublic Liability Insurance: £5 million\nEmployer's Liability Insurance: £5 million\nEvidence required: Insurance certificates or a commitment to obtain the required cover.\nConflicts of Interest: The supplier must declare any actual, potential or perceived conflicts of interest, including any conflicts relating to the specific requirements for Lot 5.\nEvidence required: Completed Appendix B.\nSubcontractors and Delivery Partners: All subcontractors and delivery partners involved in contract delivery must be disclosed.\nEvidence required: Completed Appendix B.\nAcceptance of Contract Terms: Suppliers must accept the framework agreement and call-off contract terms, or clearly identify and explain any proposed exceptions.\nEvidence required: Completed Appendix K"
+              },
+              {
+                "type": "technical",
+                "description": "Conditions of Participation\nTenderers must satisfy the following conditions of participation. Failure to meet any mandatory requirement may result in exclusion from the procurement process.\nInformation Security: The supplier must maintain information security controls equivalent to ISO 27001 or hold current ISO 27001 certification.\nEvidence required: Certification or equivalent supporting evidence.\nCyber Security Certification: Suppliers must hold the following certifications, or demonstrate equivalent controls:Cyber Essentials Plus for Lots 2, 3, 5 and 6.\nCyber Essentials for Lots 1 and 4.\nEvidence required: Certification or equivalent supporting evidence.\nData Protection Compliance: The supplier must comply with the UK GDPR and the Data Protection Act 2018.\nEvidence required: Confirmation and supporting evidence of compliance.\nSubcontractors and Delivery Partners: All subcontractors and delivery partners involved in contract delivery must be disclosed.\nEvidence required: Completed Appendix B.\nAI Model Training Restriction: Suppliers must not use Academy data to train or fine-tune artificial intelligence models without the Academy's prior written approval.\nEvidence required: Confirmation in Appendix B.\nData Processing Locations: Suppliers must identify the countries in which personnel processing Academy data are normally based and disclose any countries outside the UK or EU where Academy data may be processed.\nEvidence required: Completed Appendix B."
+              }
+            ]
+          },
+          "suitability": {
+            "sme": true
+          },
+          "contractPeriod": {
+            "startDate": "2027-02-23T00:00:00Z",
+            "endDate": "2031-02-22T23:59:59Z"
+          }
+        }
+      ],
+      "lotDetails": {
+        "maximumLotsBidPerSupplier": 5,
+        "maximumLotsAwardedPerSupplier": 5
+      },
+      "documents": [
+        {
+          "id": "conflictOfInterest",
+          "documentType": "conflictOfInterest",
+          "description": "Not published"
+        },
+        {
+          "id": "A-26855",
+          "documentType": "biddingDocuments",
+          "url": "https://www.find-tender.service.gov.uk/Notice/Attachment/A-26855",
+          "format": "application/pdf"
+        },
+        {
+          "id": "122162-2026",
+          "documentType": "tenderNotice",
+          "noticeType": "UK4",
+          "description": "Tender notice on Find a Tender",
+          "url": "https://www.find-tender.service.gov.uk/Notice/122162-2026",
+          "datePublished": "2026-12-23T17:10:13Z",
+          "format": "text/html"
+        }
+      ],
+      "amendments": [
+        {
+          "description": "Dear all,\nThank you for your interest in this tender and for the questions you have raised.\nThe tender submission deadline has been extended by two weeks, to 23:59 GMT on Friday 29 January 2027. The tender notice has been updated to reflect this.\nResponses to all clarification questions will be issued to all suppliers on Friday 8 January 2027, together with revised tender documents. Please review the revised documents before finalising your submission.\nQuestions on the revised documents only may be submitted until  on [Friday 15 January 2027]. Answers will be shared with all suppliers.\nThank you for your continued interest. We look forward to receiving your submissions.\nKind regards,",
+          "id": "122162-2026"
+        }
+      ]
+    },
+    "language": "en",
+    "extensions": [
+      "https://standard.open-contracting.org/profiles/eu/latest/en/extension.json",
+      "https://raw.githubusercontent.com/open-contracting-extensions/ocds_amendment_rationale_classifications_extension/master/extension.json",
+      "https://raw.githubusercontent.com/open-contracting-extensions/ocds_budget_breakdown_extension/master/extension.json",
+      "https://raw.githubusercontent.com/open-contracting-extensions/ocds_contract_completion_extension/master/extension.json",
+      "https://raw.githubusercontent.com/open-contracting-extensions/ocds_documentation_extension/master/extension.json",
+      "https://raw.githubusercontent.com/open-contracting-extensions/ocds_pagination_extension/master/extension.json",
+      "https://raw.githubusercontent.com/open-contracting-extensions/ocds_performance_failures_extension/master/extension.json",
+      "https://raw.githubusercontent.com/open-contracting-extensions/ocds_suitability_extension/master/extension.json",
+      "https://raw.githubusercontent.com/portaledcahn/ocds_Links_extension/main/extension.json",
+      "https://raw.githubusercontent.com/cabinetoffice/ocds_uk_extension/main/extension.json"
+    ]
+  }
+]

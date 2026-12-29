@@ -63,5 +63,5 @@ function formatCheckedTitle(check: Check, sources: TitledSources): string {
 }
 
 function hasHour(time: string): boolean {
-  return !time.includes('T00:00:00');
+  return !time.includes('T00:00:00') && !formatDateTime(time).endsWith('00:00');
 }

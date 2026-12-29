@@ -1,0 +1,52 @@
+.goal {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3) var(--space-4);
+  align-items: center;
+  justify-content: space-between;
+  padding: var(--space-4);
+  border-radius: var(--radius-large);
+  background: var(--color-frame);
+}
+
+.goal > p:first-child {
+  font-size: var(--text-large);
+  line-height: 2.25;
+}
+
+.goal input {
+  width: 9rem;
+  min-height: 2rem;
+  padding: 0 var(--space-2);
+  border: 1px solid var(--color-line-strong);
+  border-radius: var(--radius-small);
+  background: var(--color-surface);
+  color: inherit;
+  font: inherit;
+  font-weight: 500;
+}
+
+.goal .amount {
+  width: 7.5rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.goal input::placeholder {
+  color: var(--color-text-quiet);
+  font-weight: 400;
+}
+
+.error {
+  width: 100%;
+  color: var(--color-broken);
+}
+
+@media (pointer: coarse) {
+  .goal input {
+    min-height: 2.75rem;
+  }
+
+  .goal > p:first-child {
+    line-height: 3;
+  }
+}

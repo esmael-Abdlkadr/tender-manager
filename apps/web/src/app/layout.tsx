@@ -1,4 +1,4 @@
-import { Building2, FileText, Layers, Zap } from 'lucide-react';
+import { Building2, FileText, Layers, Radar, Zap } from 'lucide-react';
 import { Link, NavLink, Outlet, useLocation } from 'react-router';
 import { BidBar } from './bid-bar';
 import styles from './layout.module.css';
@@ -16,6 +16,10 @@ export function Layout() {
           Tender Manager
         </Link>
         <nav aria-label="Main" className={styles.links}>
+          <NavLink to="/today">
+            <Radar aria-hidden size={17} />
+            Today
+          </NavLink>
           <NavLink to="/bid">
             <Layers aria-hidden size={17} />
             Bid room

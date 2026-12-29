@@ -1,0 +1,55 @@
+.rules {
+  border-top: 1px solid var(--color-line);
+}
+
+.rules li {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  gap: var(--space-1) var(--space-3);
+  align-items: center;
+  padding: var(--space-3) 0;
+  border-bottom: 1px solid var(--color-line);
+}
+
+.rules svg {
+  color: var(--color-open);
+}
+
+.rules li[data-result='met'] svg {
+  color: var(--color-safe);
+}
+
+.rules li[data-result='notMet'] svg {
+  color: var(--color-broken);
+}
+
+.rules h4 {
+  margin: 0;
+  font-size: var(--text-body);
+  font-weight: 500;
+}
+
+.rules strong {
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+}
+
+.why {
+  display: grid;
+  grid-column: 2 / -1;
+  gap: var(--space-1);
+  color: var(--color-text-quiet);
+}
+
+.advice {
+  color: var(--color-text);
+  font-weight: 500;
+}
+
+.why blockquote {
+  margin: var(--space-1) 0 0;
+  padding-left: var(--space-3);
+  border-left: 2px solid var(--color-line-strong);
+  font-size: var(--text-small);
+  overflow-wrap: anywhere;
+}

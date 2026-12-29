@@ -7,6 +7,7 @@ import { ENVIRONMENT, type Environment } from '../config/environment.js';
 import { configureApp } from '../configure-app.js';
 import { MAILER, type Mailer } from '../emails/mailer.js';
 import { FindTender } from '../tenders/find-tender.js';
+import { type TimerReport, TimerService } from '../timer/timer.service.js';
 import { FakeFindTender } from './fake-find-tender.js';
 
 export const timerSecret = 'timer-secret-that-is-only-for-tests';
@@ -14,11 +15,15 @@ export const timerSecret = 'timer-secret-that-is-only-for-tests';
 type TestAppOptions = {
   databaseUrl?: string;
   models?: readonly LanguageModel[];
-  findTender?: Pick<FindTender, 'readRecord'>;
+  findTender?: Pick<FindTender, 'readRecord' | 'readReleases'>;
   mailer?: Mailer | null;
 };
 
-export type TestApp = { app: NestExpressApplication; url: string };
+export type TestApp = {
+  app: NestExpressApplication;
+  url: string;
+  runTimer: () => Promise<TimerReport>;
+};
 
 export async function startTestApp({
   databaseUrl = inject('databases').app,
@@ -48,5 +53,5 @@ export async function startTestApp({
   const app = testingModule.createNestApplication<NestExpressApplication>({ logger: false });
   configureApp(app);
   await app.listen(0, '127.0.0.1');
-  return { app, url: await app.getUrl() };
+  return { app, url: await app.getUrl(), runTimer: () => app.get(TimerService).run() };
 }

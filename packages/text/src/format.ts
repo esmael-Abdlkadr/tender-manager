@@ -50,6 +50,16 @@ export function formatAgo(instant: string, now: Date): string {
     : agoFormat.format(-Math.floor(passed / day), 'day');
 }
 
+export function formatTimeLeft(instant: string, now: Date): string {
+  const left = Date.parse(instant) - now.getTime();
+  if (left <= 0) {
+    return 'closed';
+  }
+  return left < 2 * day
+    ? `${formatCount(Math.floor(left / hour), 'hour')} left`
+    : `${formatCount(Math.floor(left / day), 'day')} left`;
+}
+
 export function formatCount(count: number, noun: string): string {
   return `${count} ${noun}${count === 1 ? '' : 's'}`;
 }

@@ -96,5 +96,5 @@ test('the timer needs the right secret', async ({ isMobile, request }) => {
 
   const secret = process.env.TIMER_SECRET;
   test.skip(!secret, 'TIMER_SECRET is not set');
-  expect((await runTimer(secret ?? '')).status()).toBe(200);
+  expect((await runTimer(secret ?? '')).status()).toBe(202);
 });

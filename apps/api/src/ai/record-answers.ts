@@ -1,11 +1,15 @@
 import { randomUUID } from 'node:crypto';
-import { demoTender } from '@tender/demo';
+import { demoFacts, demoGoal, demoTender } from '@tender/demo';
 import { money } from '@tender/engine';
 import { z } from 'zod';
 import type { SavedBid } from '../bids/bids.queries.js';
 import { createDemoBid, findOpenPromises } from '../bids/demo-bid.js';
 import { toChangeInput, toRuleVersions } from '../guard/changed-rules.js';
 import { readChange } from '../guard/read-change.js';
+import { readFirstTenders } from '../scout/first-tenders.js';
+import type { NewTender } from '../scout/found-tender.js';
+import { fitsGoal } from '../scout/judge-tender.js';
+import { readRules, toRulesInput } from '../scout/read-rules.js';
 import { readDemoNotices, readFirstRules } from '../tenders/demo-tender.js';
 import { writeDraft } from '../writer/sentence-draft.js';
 import type { AskAi } from './ai.service.js';
@@ -42,9 +46,12 @@ const results = await Promise.all([
   ...writeOpenPromises(story),
   ...writeOpenPromises(withLowInsurance(story)),
 ]);
-const missing = results.filter(({ kind }) => kind !== 'written').length;
+const readings = await Promise.all((await listTendersToRead()).map(readTender));
+const missing =
+  results.filter(({ kind }) => kind !== 'written').length +
+  readings.filter(({ kind }) => kind !== 'answered').length;
 if (missing > 0) {
-  throw new Error(`${missing} sentences have no answer. Run this again to ask only for them.`);
+  throw new Error(`${missing} answers are missing. Run this again to ask only for them.`);
 }
 await writeRecordedAnswers(usedKeys.flatMap((key) => recorded.get(key) ?? []));
 
@@ -71,6 +78,23 @@ async function readStory(): Promise<SavedBid> {
     { tender, notice: first, previousNotice: null, ruleVersions: firstRules },
     { tender, notice: change, previousNotice: first, ruleVersions },
   );
+}
+
+async function listTendersToRead(): Promise<NewTender[]> {
+  const news = await readFirstTenders();
+  const cancelledIds = new Set(
+    news.flatMap((item) => (item.kind === 'cancelled' ? [item.tenderId] : [])),
+  );
+  return news
+    .flatMap((item) => (item.kind === 'found' ? [item.tender] : []))
+    .filter(
+      (tender) =>
+        !cancelledIds.has(tender.id) && tender.sections.length > 0 && fitsGoal(tender, demoGoal),
+    );
+}
+
+function readTender({ sections }: NewTender) {
+  return askAndRecord(readRules, toRulesInput(demoFacts, sections));
 }
 
 function writeOpenPromises(saved: SavedBid) {

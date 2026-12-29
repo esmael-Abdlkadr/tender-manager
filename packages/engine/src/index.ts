@@ -1,6 +1,7 @@
 export * from './bid-readiness.js';
 export * from './check.js';
 export * from './compare-sections.js';
+export * from './decision.js';
 export * from './file-news.js';
 export * from './limits.js';
 export * from './numbers.js';

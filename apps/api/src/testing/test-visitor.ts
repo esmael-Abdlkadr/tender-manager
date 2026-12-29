@@ -5,8 +5,11 @@ import {
   type Bid,
   type BidPromise,
   bidSchema,
+  type Goal,
   type Job,
   jobSchema,
+  type Scout,
+  scoutSchema,
   type Upload,
   uploadListSchema,
   visitorSchema,
@@ -57,6 +60,14 @@ export class TestVisitor {
   async readActivity(): Promise<ActivityEntry[]> {
     const response = await this.request(`bids/${this.bidId}/activity`);
     return activitySchema.parse(await response.json());
+  }
+
+  async readScout(): Promise<Scout> {
+    return scoutSchema.parse(await (await this.request('scout')).json());
+  }
+
+  changeGoal(goal: Goal): Promise<Response> {
+    return this.sendJson('PUT', 'scout/goal', goal);
   }
 
   approve(bid: Bid, promise: BidPromise, change: Partial<ApprovalRequest> = {}): Promise<Response> {

@@ -1,5 +1,6 @@
 import type { EmailState, Job, Passage, Quote } from '@tender/contract';
 import type { Check, Section, SourceVersions, Value } from '@tender/engine';
+import type { StrictRule } from '../scout/read-rules.js';
 import { type SQL, sql } from 'drizzle-orm';
 import {
   type AnyPgColumn,
@@ -85,6 +86,34 @@ export const ruleVersion = pgTable(
   (table) => [primaryKey({ columns: [table.tenderId, table.ruleId, table.version] })],
 );
 
+export const foundTender = pgTable(
+  'found_tender',
+  {
+    id: text().primaryKey(),
+    noticeId: text().notNull(),
+    title: text().notNull(),
+    buyer: text().notNull(),
+    description: text().notNull(),
+    publishedAt: instant().notNull(),
+    closesAt: instant().notNull(),
+    startsAt: instant(),
+    value: jsonb().$type<Value>(),
+    hasVat: boolean().notNull(),
+    sections: jsonb().$type<Section[]>().notNull(),
+    rules: jsonb().$type<readonly StrictRule[]>(),
+    readTries: integer().notNull().default(0),
+    isCancelled: boolean().notNull().default(false),
+    announcedAt: instant(),
+  },
+  (table) => [index().on(table.closesAt)],
+);
+
+export const scoutRun = pgTable('scout_run', {
+  readUntil: instant().primaryKey(),
+  readNotices: integer().notNull(),
+  finishedAt: instant().notNull().defaultNow(),
+});
+
 export const aiAnswer = pgTable('ai_answer', {
   key: text().primaryKey(),
   task: text().notNull(),
@@ -115,6 +144,16 @@ export const visitor = pgTable(
     startedAt: instant().notNull().defaultNow(),
   },
   (table) => [visibleToOwner(table.id)],
+);
+
+export const goal = pgTable(
+  'goal',
+  {
+    visitorId: visitorId().primaryKey(),
+    words: text().notNull(),
+    maximumPounds: integer().notNull(),
+  },
+  (table) => [visibleToOwner(table.visitorId)],
 );
 
 export const upload = pgTable(

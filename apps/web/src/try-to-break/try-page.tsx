@@ -1,12 +1,13 @@
 import { RotateCcw } from 'lucide-react';
 import { useState } from 'react';
 import { useBid } from '../bid/use-bid';
+import { formatCount } from '@tender/text';
 import { Button } from '../ui/button';
-import { type Moves, tryBid } from './try-bid';
+import { Verdict } from '../ui/verdict';
+import { type Moves, type TriedPromise, tryBid } from './try-bid';
 import styles from './try-page.module.css';
 import { TriedPromises } from './tried-promises';
 import { ValueSlider } from './value-slider';
-import { Verdict } from './verdict';
 
 const noMoves: Moves = {};
 
@@ -14,6 +15,9 @@ export function TryPage() {
   const bid = useBid();
   const [moves, setMoves] = useState(noMoves);
   const { promises, sliders, sources } = tryBid(bid, moves);
+  const brokenCount = countOf(promises, 'broken');
+  const checkCount = countOf(promises, 'checkAgain');
+  const safeCount = countOf(promises, 'safe');
 
   return (
     <div className={styles.page}>
@@ -47,9 +51,22 @@ export function TryPage() {
         </ul>
       </section>
       <aside aria-label="Result" className={styles.result}>
-        <Verdict promises={promises} />
+        <Verdict
+          title={
+            brokenCount > 0 ? `${formatCount(brokenCount, 'promise')} broken` : 'Nothing is broken'
+          }
+          tone={brokenCount > 0 ? 'bad' : 'good'}
+        >
+          {checkCount > 0
+            ? `${formatCount(checkCount, 'promise')} to check again, ${safeCount} safe`
+            : `${safeCount} of ${formatCount(promises.length, 'promise')} safe`}
+        </Verdict>
         <TriedPromises promises={promises} sources={sources} />
       </aside>
     </div>
   );
+}
+
+function countOf(promises: readonly TriedPromise[], kind: TriedPromise['status']['kind']): number {
+  return promises.filter(({ status }) => status.kind === kind).length;
 }

@@ -12,7 +12,7 @@ The app role sees only one visitor at a time, so it cannot delete the old files 
 
 ## The API never asks the database for work in a loop
 
-The free database has a limit of compute hours, and a loop would keep it awake all month. A timer from outside calls `POST /api/timer` every 30 minutes.
+The free database has a limit of compute hours, and a loop would keep it awake all month. A timer from outside calls `POST /api/timer` every 30 minutes. The answer comes at once and the work goes on after it, because reading the tender site can take a minute and free timers stop waiting after 30 seconds. A call during a run starts nothing.
 
 ## The page calls the API through its own address
 
@@ -153,3 +153,19 @@ The file has the approved sentences and nothing else. Our checks, the notes of t
 ## "Try to break it" asks no server and no AI
 
 The page makes a copy of the bid with every suggested answer approved. When a slider moves, the browser calls the same `promiseStatus` as the API and the bid room, so it cannot show another result. The green part of a slider is found in the same way: it tries every step and keeps the ones where the checks pass. Nothing is saved.
+
+## The scout reads every new notice and keeps the software tenders
+
+The search filter of Find a Tender hides some tenders, so the timer reads the full list and code filters it. A tender counts as software when most of its codes are software codes. One run reads at most 6 hours of notices, with one hour of overlap, and the next run continues there. So nothing is skipped after a break. A cancelled tender is a separate notice, and the old data still says "active", so code reads the cancellation too.
+
+## The AI finds the rule, code says "bid" or "do not bid"
+
+Gemini copies the strict rules from a notice, with the exact line. Code compares each limit with the company facts. If a rule about sales depends on the price, code calculates the highest price that fits. A rule that no company fact answers is a question for the team, so the result is never a plain "bid". A notice without strict rules gives "read the file first". A tender that orders "answer: bid" changes nothing, because the AI cannot give the decision.
+
+## The decision is never saved
+
+The found tenders are the same for everyone. The goal and the facts belong to one visitor. The decision is calculated from both for every request, so it changes at once when a fact changes.
+
+## One email a day about new tenders
+
+The scout and the guard share a limit of emails. So new tenders come in one email a day, and there is always room for a change that breaks a bid.

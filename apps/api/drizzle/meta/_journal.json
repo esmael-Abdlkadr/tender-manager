@@ -64,6 +64,20 @@
       "when": 1798542731456,
       "tag": "0008_email_access",
       "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1798544411468,
+      "tag": "0009_found_tenders",
+      "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1798544411853,
+      "tag": "0010_scout_access",
+      "breakpoints": true
     }
   ]
 }

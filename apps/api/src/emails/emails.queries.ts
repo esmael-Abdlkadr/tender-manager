@@ -32,11 +32,12 @@ export async function insertGuardEmail(
   tx: Transaction,
   topic: string,
   text: EmailText,
-): Promise<void> {
-  await tx
+): Promise<boolean> {
+  const { rowCount } = await tx
     .insert(email)
     .values({ ...text, topic })
     .onConflictDoNothing();
+  return rowCount === 1;
 }
 
 export function takeWaitingEmails(tx: Transaction, sender: Sender): Promise<TakenEmail[]> {

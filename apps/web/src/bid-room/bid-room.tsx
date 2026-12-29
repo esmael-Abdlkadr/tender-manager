@@ -4,6 +4,7 @@ import { NavLink, Outlet, useLocation, useSearchParams } from 'react-router';
 import { isSafe, readBuyerChange } from '../bid/buyer-change';
 import { useBid, useReplay } from '../bid/use-bid';
 import { Button } from '../ui/button';
+import { SplitPage } from '../ui/split-page';
 import { AgentPanel } from './agent-panel';
 import styles from './bid-room.module.css';
 import type { BidRoomView } from './use-bid-room';
@@ -29,42 +30,44 @@ export function BidRoom() {
   }
 
   return (
-    <div className={styles.room} data-has-choice={chosen !== undefined}>
-      <div className={styles.work}>
-        <header className={styles.heading}>
-          <h1>Bid room</h1>
-          <Button disabled={replay.isPending} onClick={handleReplay}>
-            <RotateCcw aria-hidden size={15} />
-            Replay change
-          </Button>
-        </header>
-        <WatchNote watch={bid.watch} />
-        {replay.isError && (
-          <p className={styles.error} role="alert">
-            {replay.error.message}
-          </p>
-        )}
-        <nav aria-label="Bid room" className={styles.tabs}>
-          <NavLink end to={{ pathname: '/bid', search }}>
-            Impact map
-          </NavLink>
-          <NavLink to={{ pathname: '/bid/promises', search }}>
-            Promises <span className={styles.count}>{bid.promises.length}</span>
-          </NavLink>
-          <NavLink to={{ pathname: '/bid/activity', search }}>Activity</NavLink>
-        </nav>
-        <Fragment key={replayCount}>
-          <Outlet context={view} />
-        </Fragment>
-      </div>
-      <AgentPanel
-        bid={bid}
-        change={change}
-        chosenId={chosen?.id}
-        key={replayCount}
-        nextOpen={nextOpen}
-        promise={selected}
-      />
-    </div>
+    <SplitPage
+      action={
+        <Button disabled={replay.isPending} onClick={handleReplay}>
+          <RotateCcw aria-hidden size={15} />
+          Replay change
+        </Button>
+      }
+      isSideOpen={chosen !== undefined}
+      side={
+        <AgentPanel
+          bid={bid}
+          change={change}
+          chosenId={chosen?.id}
+          key={replayCount}
+          nextOpen={nextOpen}
+          promise={selected}
+        />
+      }
+      title="Bid room"
+    >
+      <WatchNote watch={bid.watch} />
+      {replay.isError && (
+        <p className={styles.error} role="alert">
+          {replay.error.message}
+        </p>
+      )}
+      <nav aria-label="Bid room" className={styles.tabs}>
+        <NavLink end to={{ pathname: '/bid', search }}>
+          Impact map
+        </NavLink>
+        <NavLink to={{ pathname: '/bid/promises', search }}>
+          Promises <span className={styles.count}>{bid.promises.length}</span>
+        </NavLink>
+        <NavLink to={{ pathname: '/bid/activity', search }}>Activity</NavLink>
+      </nav>
+      <Fragment key={replayCount}>
+        <Outlet context={view} />
+      </Fragment>
+    </SplitPage>
   );
 }

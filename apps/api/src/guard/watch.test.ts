@@ -3,7 +3,7 @@ import { afterEach, beforeEach, describe, expect, inject, it, vi } from 'vitest'
 import { FakeFindTender } from '../testing/fake-find-tender.js';
 import { FakeMailer } from '../testing/fake-mailer.js';
 import { answered, FakeModel } from '../testing/fake-model.js';
-import { startTestApp, type TestApp, timerSecret } from '../testing/test-app.js';
+import { startTestApp, type TestApp } from '../testing/test-app.js';
 import { createTestDatabase, type TestDatabase } from '../testing/test-database.js';
 import { TestVisitor } from '../testing/test-visitor.js';
 
@@ -60,14 +60,6 @@ describe('watching a tender', () => {
     await database.drop();
   });
 
-  async function runTimer(): Promise<unknown> {
-    const response = await fetch(`${testApp.url}/api/timer`, {
-      method: 'POST',
-      headers: { authorization: `Bearer ${timerSecret}` },
-    });
-    return response.json();
-  }
-
   function useNotice(noticeId: string): Promise<Response> {
     return visitor.sendJson('POST', `bids/${visitor.bidId}/notice`, { noticeId });
   }
@@ -79,7 +71,11 @@ describe('watching a tender', () => {
   it('saves the time of the check when nothing is new', async () => {
     expect((await visitor.readBid()).watch).toEqual({ checkedAt: null, newerNotice: null });
 
-    expect(await runTimer()).toMatchObject({ checkedTenders: 1, newNotices: 0, failures: 0 });
+    expect(await testApp.runTimer()).toMatchObject({
+      checkedTenders: 1,
+      newNotices: 0,
+      failures: 0,
+    });
 
     const { watch } = await visitor.readBid();
     expect(Date.parse(watch.checkedAt ?? '')).toBeGreaterThan(Date.now() - 60_000);
@@ -91,7 +87,7 @@ describe('watching a tender', () => {
     findTender.publish(earlierDeadline);
     model.willReply(deadlineReading);
 
-    expect(await runTimer()).toMatchObject({ newNotices: 1, failures: 0 });
+    expect(await testApp.runTimer()).toMatchObject({ newNotices: 1, failures: 0 });
 
     const before = await visitor.readBid();
     expect(before.notice.id).toBe('118818-2026');
@@ -136,7 +132,7 @@ describe('watching a tender', () => {
         ],
       }),
     );
-    await runTimer();
+    await testApp.runTimer();
     await useNotice(earlierDeadline.id);
 
     const bid = await visitor.readBid();
@@ -159,7 +155,7 @@ describe('watching a tender', () => {
     findTender.publish(earlierDeadline);
     model.willReply({ kind: 'busy' });
 
-    expect(await runTimer()).toMatchObject({ checkedTenders: 1, failures: 1 });
+    expect(await testApp.runTimer()).toMatchObject({ checkedTenders: 1, failures: 1 });
 
     const { readiness, watch } = await visitor.readBid();
     expect(readiness.hasNewerNotice).toBe(true);
@@ -167,7 +163,7 @@ describe('watching a tender', () => {
     expect((await useNotice(earlierDeadline.id)).status).toBe(409);
 
     model.willReply(deadlineReading);
-    expect(await runTimer()).toMatchObject({ failures: 0 });
+    expect(await testApp.runTimer()).toMatchObject({ failures: 0 });
     expect((await visitor.readBid()).watch.newerNotice?.isRead).toBe(true);
   });
 
@@ -176,7 +172,7 @@ describe('watching a tender', () => {
     model.willReply({ kind: 'busy' }, { kind: 'busy' }, deadlineReading);
 
     for (let run = 1; run <= 4; run += 1) {
-      await runTimer();
+      await testApp.runTimer();
       await vi.waitFor(() => {
         expect(mailer.emails).toHaveLength(run < 3 ? 1 : 2);
       });
@@ -197,7 +193,7 @@ describe('watching a tender', () => {
   it('shows a notice that it cannot read', async () => {
     findTender.publish({ ...earlierDeadline, tender: { lots: [] } });
 
-    expect(await runTimer()).toMatchObject({ failures: 1 });
+    expect(await testApp.runTimer()).toMatchObject({ failures: 1 });
 
     expect((await visitor.readBid()).watch.newerNotice).toEqual({
       id: earlierDeadline.id,
@@ -211,7 +207,7 @@ describe('watching a tender', () => {
   it('does not say that it checked when the site is down', async () => {
     findTender.goDown();
 
-    expect(await runTimer()).toMatchObject({ checkedTenders: 0, failures: 1 });
+    expect(await testApp.runTimer()).toMatchObject({ checkedTenders: 0, failures: 1 });
 
     expect((await visitor.readBid()).watch.checkedAt).toBeNull();
   });
@@ -220,7 +216,7 @@ describe('watching a tender', () => {
     findTender.publish(earlierDeadline);
     model.willReply(deadlineReading, deadlineReading);
 
-    await Promise.all([runTimer(), runTimer()]);
+    await Promise.all([testApp.runTimer(), testApp.runTimer()]);
 
     expect((await visitor.readBid()).watch.newerNotice?.isRead).toBe(true);
     expect((await useNotice(earlierDeadline.id)).status).toBe(204);

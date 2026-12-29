@@ -5,7 +5,7 @@ import { aiAnswer, aiUsage } from '../db/schema.js';
 import type { VisitorId } from '../visitors/visitor-id.js';
 import { type AiTask, answerKey, checkAnswer } from './ai-task.js';
 
-export type Spender = VisitorId | 'guard';
+export type Spender = VisitorId | 'guard' | 'scout';
 
 export type SavedAnswer<Answer> = { answer: Answer; model: string; answeredAt: Date };
 

@@ -1,5 +1,7 @@
-import type { Fact } from '@tender/contract';
+import type { Fact, Goal } from '@tender/contract';
 import { instant, money, number, text, type Value } from '@tender/engine';
+
+export const demoGoal: Goal = { words: '', maximumPounds: 500_000 };
 
 export const demoFacts: readonly Fact[] = [
   fact('past-project', 'Past project', text('Finance system for a school group')),

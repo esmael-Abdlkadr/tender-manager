@@ -6,8 +6,8 @@ import { Link } from 'react-router';
 import { readSources } from '../bid/bid-sources';
 import { type BuyerChange, isSafe } from '../bid/buyer-change';
 import { isOpenJob, useJob } from '../bid/use-agent';
+import glassRing from '../ui/glass-ring.webp';
 import styles from './agent-panel.module.css';
-import agentPicture from './agent.webp';
 import { AgentSteps } from './agent-steps';
 import { readReviewSteps, readWritingSteps } from './read-steps';
 import { SafePromise } from './safe-promise';
@@ -41,7 +41,7 @@ export function AgentPanel({ bid, change, chosenId, nextOpen, promise }: AgentPa
         All promises
       </Link>
       <header className={styles.agent}>
-        <img alt="" className={styles.picture} height={720} src={agentPicture} width={960} />
+        <img alt="" className={styles.picture} height={720} src={glassRing} width={960} />
         <h2>Bid agent</h2>
         <p role="status">{isWriting ? 'Writing a new sentence' : 'Review complete'}</p>
       </header>
