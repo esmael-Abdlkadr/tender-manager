@@ -1,0 +1,78 @@
+import type { Bid, BidPromise } from '@tender/contract';
+import { ArrowLeft, ArrowRight } from 'lucide-react';
+import { useEffect, useRef } from 'react';
+import { Link } from 'react-router';
+import { readSources } from '../bid/bid-sources';
+import { type BuyerChange, isSafe } from '../bid/buyer-change';
+import { toPlainText } from '../bid/sentence';
+import styles from './agent-panel.module.css';
+import agentPicture from './agent.webp';
+import { ReviewSteps } from './review-steps';
+import { SafePromise } from './safe-promise';
+import { SentenceReview } from './sentence-review';
+
+type AgentPanelProps = {
+  bid: Bid;
+  change: BuyerChange;
+  chosenId: string | undefined;
+  nextOpen: BidPromise | undefined;
+  promise: BidPromise | undefined;
+};
+
+export function AgentPanel({ bid, change, chosenId, nextOpen, promise }: AgentPanelProps) {
+  const sources = readSources(bid);
+  const panel = useRef<HTMLElement>(null);
+
+  useEffect(() => {
+    if (chosenId) {
+      panel.current?.scrollIntoView({ block: 'start' });
+    }
+  }, [chosenId]);
+
+  return (
+    <aside aria-label="Bid agent" className={styles.panel} ref={panel}>
+      <Link className={styles.back} to=".">
+        <ArrowLeft aria-hidden size={16} />
+        All promises
+      </Link>
+      <header className={styles.agent}>
+        <img alt="" className={styles.picture} height={720} src={agentPicture} width={960} />
+        <h2>Bid agent</h2>
+        <p>Review complete</p>
+      </header>
+      <ReviewSteps change={change} promiseCount={bid.promises.length} />
+
+      <div className={styles.answer}>
+        {!promise && (
+          <section>
+            <h2>Every promise is safe</h2>
+            <p>
+              {bid.readiness.isReady
+                ? 'Nothing waits for you. The bid is ready to send.'
+                : 'Some of the buyer’s rules have no answer yet.'}
+            </p>
+          </section>
+        )}
+        {promise && !isSafe(promise) && (
+          <SentenceReview
+            key={`${promise.id}-${promise.approvalVersion}`}
+            now={new Date(bid.notice.publishedAt)}
+            promise={promise}
+            sources={sources}
+          />
+        )}
+        {promise && isSafe(promise) && (
+          <>
+            <SafePromise promise={promise} sources={sources} />
+            {nextOpen && (
+              <Link className={styles.next} preventScrollReset to={`?promise=${nextOpen.id}`}>
+                Next: {toPlainText(nextOpen.title, sources)}
+                <ArrowRight aria-hidden size={15} />
+              </Link>
+            )}
+          </>
+        )}
+      </div>
+    </aside>
+  );
+}

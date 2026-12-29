@@ -1,0 +1,82 @@
+.details {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.meaning {
+  position: relative;
+  padding-left: var(--space-4);
+}
+
+.meaning::before {
+  position: absolute;
+  top: 0.4375rem;
+  left: 0;
+  width: 0.4375rem;
+  height: 0.4375rem;
+  border-radius: 50%;
+  background: var(--color-open);
+  content: '';
+}
+
+.meaning[data-is-safe='true']::before {
+  background: var(--color-safe);
+}
+
+.sentenceHeading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: var(--space-1);
+}
+
+.sentenceHeading h3 {
+  font-size: var(--text-body);
+  font-weight: 600;
+}
+
+.sentence,
+.editor {
+  width: 100%;
+  margin: 0;
+  padding: var(--space-3);
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius);
+  background: var(--color-canvas);
+  line-height: 1.75;
+}
+
+.editor {
+  display: block;
+  min-height: 7rem;
+  background: var(--color-surface);
+  field-sizing: content;
+  resize: vertical;
+}
+
+.problems {
+  display: grid;
+  gap: var(--space-1);
+  padding: var(--space-3);
+  border-radius: var(--radius-small);
+  background: var(--color-open-soft);
+  color: var(--color-open-text);
+  font-size: var(--text-small);
+}
+
+.error {
+  color: var(--color-broken);
+}
+
+.uses {
+  font-size: var(--text-small);
+}
+
+.actions {
+  display: flex;
+  position: sticky;
+  bottom: -1px;
+  gap: var(--space-2);
+  padding: var(--space-2) 0;
+  background: var(--color-surface);
+}

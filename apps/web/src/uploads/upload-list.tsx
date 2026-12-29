@@ -1,5 +1,6 @@
 import type { Upload } from '@tender/contract';
-import { formatDate, formatFileSize } from './format';
+import { formatDate, formatFileSize } from '../text/format';
+import { Button } from '../ui/button';
 import styles from './upload-list.module.css';
 import { useRemoveUpload } from './use-uploads';
 
@@ -9,11 +10,11 @@ export function UploadList({ uploads }: UploadListProps) {
   const removeUpload = useRemoveUpload();
 
   if (uploads.length === 0) {
-    return <p>No files yet.</p>;
+    return <p className={styles.empty}>No files yet.</p>;
   }
 
   return (
-    <ul className={styles.list}>
+    <ul>
       {uploads.map((upload) => (
         <li className={styles.item} key={upload.id}>
           <div>
@@ -22,17 +23,15 @@ export function UploadList({ uploads }: UploadListProps) {
               {formatFileSize(upload.byteSize)}, deleted on {formatDate(upload.expiresAt)}
             </p>
           </div>
-          <button
+          <Button
             aria-label={`Remove ${upload.fileName}`}
-            className={styles.remove}
             disabled={removeUpload.isPending}
             onClick={() => {
               removeUpload.mutate(upload.id);
             }}
-            type="button"
           >
             Remove
-          </button>
+          </Button>
         </li>
       ))}
     </ul>

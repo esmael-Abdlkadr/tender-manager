@@ -1,3 +1,4 @@
+import { FileUp } from 'lucide-react';
 import type { ChangeEvent } from 'react';
 import styles from './upload-form.module.css';
 import { useAddUpload } from './use-uploads';
@@ -16,9 +17,11 @@ export function UploadForm({ isDisabled }: UploadFormProps) {
   }
 
   return (
-    <div className={styles.form}>
-      <label className={styles.button}>
-        {addUpload.isPending ? 'Adding the file' : 'Add a PDF'}
+    <div>
+      <label className={styles.zone}>
+        <FileUp aria-hidden size={24} />
+        <strong>{addUpload.isPending ? 'Adding the file' : 'Add a PDF'}</strong>
+        <small>Drop it here or click to choose</small>
         <input
           accept="application/pdf"
           className={styles.input}

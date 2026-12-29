@@ -1,12 +1,6 @@
 import { Link } from 'react-router';
+import { Page } from '../ui/page';
 
 export function NotFoundPage() {
-  return (
-    <>
-      <h1>This page does not exist</h1>
-      <p>
-        <Link to="/">Go to the start page</Link>
-      </p>
-    </>
-  );
+  return <Page intro={<Link to="/">Go to the bid room</Link>} title="This page does not exist" />;
 }

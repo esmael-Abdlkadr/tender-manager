@@ -1,0 +1,66 @@
+import { RotateCcw } from 'lucide-react';
+import { Fragment, useState } from 'react';
+import { NavLink, Outlet, useSearchParams } from 'react-router';
+import { isSafe, readBuyerChange } from '../bid/buyer-change';
+import { useBid, useReplay } from '../bid/use-bid';
+import { Button } from '../ui/button';
+import { AgentPanel } from './agent-panel';
+import styles from './bid-room.module.css';
+import type { BidRoomView } from './use-bid-room';
+
+export function BidRoom() {
+  const bid = useBid();
+  const replay = useReplay();
+  const [replayCount, setReplayCount] = useState(0);
+  const [searchParams, setSearchParams] = useSearchParams();
+
+  const change = readBuyerChange(bid);
+  const chosen = bid.promises.find(({ id }) => id === searchParams.get('promise'));
+  const nextOpen = bid.promises.find((promise) => !isSafe(promise));
+  const selected = chosen ?? nextOpen;
+  const view: BidRoomView = { bid, change, selectedId: selected?.id };
+
+  function handleReplay() {
+    setSearchParams({});
+    setReplayCount(replayCount + 1);
+    replay.mutate();
+  }
+
+  return (
+    <div className={styles.room} data-has-choice={chosen !== undefined}>
+      <div className={styles.work}>
+        <header className={styles.heading}>
+          <h1>Bid room</h1>
+          <Button disabled={replay.isPending} onClick={handleReplay}>
+            <RotateCcw aria-hidden size={15} />
+            Replay change
+          </Button>
+        </header>
+        {replay.isError && (
+          <p className={styles.error} role="alert">
+            {replay.error.message}
+          </p>
+        )}
+        <nav aria-label="Bid room" className={styles.tabs}>
+          <NavLink end to="/bid">
+            Impact map
+          </NavLink>
+          <NavLink to="/bid/promises">
+            Promises <span className={styles.count}>{bid.promises.length}</span>
+          </NavLink>
+        </nav>
+        <Fragment key={replayCount}>
+          <Outlet context={view} />
+        </Fragment>
+      </div>
+      <AgentPanel
+        bid={bid}
+        change={change}
+        chosenId={chosen?.id}
+        key={replayCount}
+        nextOpen={nextOpen}
+        promise={selected}
+      />
+    </div>
+  );
+}

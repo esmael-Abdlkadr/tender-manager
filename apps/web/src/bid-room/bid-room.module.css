@@ -1,0 +1,70 @@
+.room {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) clamp(22rem, 30vw, 27rem);
+  gap: var(--space-5);
+  min-height: 100%;
+  padding: var(--space-4) var(--space-4) var(--space-4) var(--space-5);
+}
+
+.work {
+  display: grid;
+  gap: var(--space-4);
+  align-content: start;
+  padding-top: var(--space-2);
+}
+
+.heading {
+  display: flex;
+  gap: var(--space-4);
+  align-items: center;
+  justify-content: space-between;
+}
+
+.error {
+  color: var(--color-broken);
+}
+
+.tabs {
+  display: flex;
+  gap: var(--space-5);
+  border-bottom: 1px solid var(--color-line);
+}
+
+.tabs a {
+  margin-bottom: -1px;
+  padding: var(--space-2) var(--space-2) var(--space-3);
+  border-bottom: 2px solid transparent;
+  color: var(--color-text-quiet);
+  font-weight: 500;
+  text-decoration: none;
+}
+
+.tabs a:hover {
+  color: var(--color-text);
+}
+
+.tabs a[aria-current='page'] {
+  border-color: var(--color-text);
+  color: var(--color-text);
+}
+
+.count {
+  margin-left: var(--space-1);
+  padding: 0.125rem 0.4375rem;
+  border-radius: 6px;
+  background: var(--color-raised);
+  font-size: var(--text-tiny);
+  font-variant-numeric: tabular-nums;
+}
+
+@media (max-width: 72rem) {
+  .room {
+    grid-template-columns: minmax(0, 1fr);
+    padding: var(--space-4);
+  }
+
+  .room[data-has-choice='true'] .work,
+  .room[data-has-choice='false'] > :last-child {
+    display: none;
+  }
+}

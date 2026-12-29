@@ -1,0 +1,22 @@
+.button {
+  display: grid;
+  width: 2rem;
+  height: 2rem;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-small);
+  background: none;
+  cursor: pointer;
+  place-items: center;
+}
+
+.button:hover {
+  background: var(--color-raised);
+}
+
+@media (pointer: coarse) {
+  .button {
+    width: 2.75rem;
+    height: 2.75rem;
+  }
+}

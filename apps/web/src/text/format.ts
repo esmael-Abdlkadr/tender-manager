@@ -1,0 +1,49 @@
+const dateFormat = new Intl.DateTimeFormat('en-GB', {
+  dateStyle: 'long',
+  timeZone: 'Europe/London',
+});
+
+const dateTimeFormat = new Intl.DateTimeFormat('en-GB', {
+  dateStyle: 'long',
+  timeStyle: 'short',
+  timeZone: 'Europe/London',
+});
+
+const dayFormat = new Intl.DateTimeFormat('en-GB', {
+  day: 'numeric',
+  month: 'long',
+  timeZone: 'Europe/London',
+});
+
+const poundsFormat = new Intl.NumberFormat('en-GB', { maximumFractionDigits: 2 });
+
+const units = ['byte', 'kilobyte', 'megabyte'] as const;
+
+export function formatDate(instant: string): string {
+  return dateFormat.format(new Date(instant));
+}
+
+export function formatDateTime(instant: string): string {
+  return dateTimeFormat.format(new Date(instant)).replace(' at ', ', ');
+}
+
+export function formatDay(instant: string): string {
+  return dayFormat.format(new Date(instant));
+}
+
+export function formatCount(count: number, noun: string): string {
+  return `${count} ${noun}${count === 1 ? '' : 's'}`;
+}
+
+export function formatMoney(pence: number): string {
+  return `${poundsFormat.format(pence / 100)} GBP`;
+}
+
+export function formatFileSize(byteSize: number): string {
+  const power = Math.min(Math.floor(Math.log(byteSize) / Math.log(1024)), units.length - 1);
+  return new Intl.NumberFormat('en-GB', {
+    maximumFractionDigits: 1,
+    style: 'unit',
+    unit: units[power],
+  }).format(byteSize / 1024 ** power);
+}

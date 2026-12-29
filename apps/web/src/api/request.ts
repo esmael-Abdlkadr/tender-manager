@@ -20,6 +20,14 @@ export async function send(path: string, init?: RequestInit): Promise<Response> 
   return response;
 }
 
+export function sendJson(method: 'POST' | 'PUT', path: string, body: unknown): Promise<Response> {
+  return send(path, {
+    method,
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify(body),
+  });
+}
+
 async function readMessage(response: Response): Promise<string> {
   const body: unknown = await response.json().catch(() => null);
   return errorBodySchema.safeParse(body).data?.message ?? 'The server did not answer correctly';

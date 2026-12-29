@@ -1,3 +1,4 @@
+@import '@fontsource-variable/geist';
 @import './tokens.css';
 
 *,
@@ -10,20 +11,70 @@ body {
   margin: 0;
   background: var(--color-page);
   color: var(--color-text);
-  font: 400 1.0625rem / 1.5 var(--font-text);
+  font: 400 var(--text-body) / 1.5 var(--font-text);
+  -webkit-font-smoothing: antialiased;
+}
+
+h1,
+h2,
+h3,
+p {
+  margin: 0;
 }
 
 h1 {
-  margin: 0 0 var(--space-3);
-  font-size: 2rem;
-  line-height: 1.2;
+  font-size: var(--text-title);
+  font-weight: 600;
+  letter-spacing: -0.015em;
+  line-height: 1.25;
+  text-wrap: balance;
+}
+
+h2 {
+  font-size: var(--text-large);
+  font-weight: 600;
+  letter-spacing: -0.005em;
+  line-height: 1.35;
+}
+
+ul,
+ol,
+dl {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+dd {
+  margin: 0;
 }
 
 a {
   color: inherit;
+  text-underline-offset: 0.2em;
+}
+
+button,
+textarea {
+  color: inherit;
+  font: inherit;
+}
+
+::selection {
+  background: var(--color-safe-mark);
+  color: var(--color-text);
 }
 
 :focus-visible {
-  outline: 3px solid var(--color-changed);
+  outline: 2px solid var(--color-focus);
   outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
 }

@@ -1,0 +1,8 @@
+.fact {
+  padding: 0.0625rem 0.3125rem;
+  border-radius: 5px;
+  background: var(--color-safe-mark);
+  color: inherit;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}

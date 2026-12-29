@@ -1,20 +1,112 @@
-.header {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-2) var(--space-4);
-  align-items: baseline;
-  justify-content: space-between;
-  padding: var(--space-3) var(--page-margin);
-  border-bottom: 1px solid var(--color-divider);
+.app {
+  display: grid;
+  grid-template-rows: 3.25rem minmax(0, 1fr);
+  grid-template-columns: 13.5rem minmax(0, 1fr);
+  height: 100dvh;
 }
 
-.name {
-  color: inherit;
-  font-weight: 700;
+.menu {
+  display: flex;
+  flex-direction: column;
+  grid-row: 1 / -1;
+  gap: var(--space-5);
+  padding: var(--space-4) var(--space-3);
+  border-right: 1px solid var(--color-line);
+  background: var(--color-frame);
+}
+
+.brand {
+  display: flex;
+  gap: var(--space-2);
+  align-items: center;
+  padding: 0 var(--space-2);
+  font-size: 1.0625rem;
+  font-weight: 600;
+  letter-spacing: -0.015em;
   text-decoration: none;
 }
 
+.links {
+  display: grid;
+  gap: 2px;
+}
+
+.links a {
+  display: flex;
+  gap: var(--space-3);
+  align-items: center;
+  min-height: 2.375rem;
+  padding: 0 var(--space-3);
+  border-radius: var(--radius-small);
+  text-decoration: none;
+  transition: background 150ms var(--ease-out);
+}
+
+.links a:hover {
+  background: var(--color-line);
+}
+
+.links a[aria-current='page'] {
+  background: var(--color-surface);
+  box-shadow: var(--shadow-card);
+  font-weight: 500;
+}
+
+.status {
+  margin-top: auto;
+  padding: 0 var(--space-2);
+}
+
 .main {
-  max-width: 45rem;
-  padding: var(--space-6) var(--page-margin);
+  overflow-y: auto;
+}
+
+@media (max-width: 72rem) {
+  .app {
+    grid-template-rows: 3.25rem auto minmax(0, 1fr) auto;
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .menu {
+    display: contents;
+  }
+
+  .brand {
+    grid-row: 1;
+    grid-column: 1;
+    padding: 0 var(--space-4);
+    background: var(--color-frame);
+  }
+
+  .status {
+    grid-row: 1;
+    grid-column: 1;
+    align-self: center;
+    justify-self: end;
+    margin: 0;
+    padding: 0 var(--space-4);
+  }
+
+  .links {
+    grid-row: 4;
+    grid-auto-columns: 1fr;
+    grid-auto-flow: column;
+    padding: var(--space-1) var(--space-2);
+    border-top: 1px solid var(--color-line);
+    background: var(--color-frame);
+  }
+
+  .links a {
+    flex-direction: column;
+    gap: var(--space-1);
+    justify-content: center;
+    min-height: 3.25rem;
+    padding: 0 var(--space-1);
+    font-size: var(--text-tiny);
+    line-height: 1.2;
+  }
+
+  .links a:hover {
+    background: none;
+  }
 }

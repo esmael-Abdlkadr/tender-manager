@@ -1,19 +1,49 @@
 :root {
-  --color-page: #ebf5f5;
+  color-scheme: light;
+
+  --color-page: #ffffff;
+  --color-frame: #f6f7f7;
+  --color-canvas: #fafbfb;
   --color-surface: #ffffff;
-  --color-text: #0e262d;
-  --color-text-quiet: #4a6167;
-  --color-divider: #c5d7d6;
-  --color-changed: #fdd721;
-  --color-safe: #006b60;
-  --color-broken: #b42318;
+  --color-raised: #f1f2f3;
+  --color-line: #e7e9ea;
+  --color-line-strong: #d3d6d9;
+  --color-wire: #9a9fa5;
+  --color-text: #18181b;
+  --color-text-quiet: #5c6167;
+  --color-action: #18181b;
+  --color-action-hover: #34343a;
+  --color-action-text: #ffffff;
+  --color-safe: #019b62;
+  --color-safe-text: #04724a;
+  --color-safe-line: #56bd94;
+  --color-safe-soft: #e9f8f1;
+  --color-safe-mark: #c9f2de;
+  --color-open: #ff7900;
+  --color-open-text: #9a4a00;
+  --color-open-soft: #fff1e6;
+  --color-broken: #c8301f;
+  --color-focus: #019b62;
 
+  --space-1: 0.25rem;
   --space-2: 0.5rem;
-  --space-3: 1rem;
-  --space-4: 1.5rem;
-  --space-6: 3rem;
-  --page-margin: clamp(1rem, 4vw, 3rem);
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.5rem;
+  --space-6: 2rem;
 
-  --radius: 6px;
-  --font-text: system-ui, sans-serif;
+  --radius-small: 8px;
+  --radius: 10px;
+  --radius-large: 16px;
+  --shadow-card: 0 1px 2px rgb(24 24 27 / 0.05), 0 4px 12px -6px rgb(24 24 27 / 0.12);
+  --shadow-panel: 0 1px 2px rgb(24 24 27 / 0.04), 0 16px 40px -24px rgb(24 24 27 / 0.28);
+
+  --font-text: 'Geist Variable', system-ui, sans-serif;
+  --text-tiny: 0.75rem;
+  --text-small: 0.8125rem;
+  --text-body: 0.875rem;
+  --text-large: 1rem;
+  --text-title: 1.625rem;
+
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
 }

@@ -1,0 +1,118 @@
+.panel {
+  position: sticky;
+  top: var(--space-4);
+  display: grid;
+  align-content: start;
+  align-self: start;
+  max-height: calc(100dvh - 3.25rem - 2 * var(--space-4));
+  min-height: calc(100dvh - 3.25rem - 2 * var(--space-4));
+  overflow-y: auto;
+  scroll-margin-top: var(--space-4);
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-large);
+  container-type: inline-size;
+  background:
+    radial-gradient(ellipse 85% 15rem at 78% 0, var(--color-safe-mark), transparent),
+    var(--color-surface);
+  box-shadow: var(--shadow-panel);
+}
+
+.back {
+  display: none;
+}
+
+.agent {
+  position: relative;
+  padding: var(--space-6) var(--space-5) var(--space-5);
+}
+
+.agent h2 {
+  font-size: 1.3125rem;
+}
+
+.agent p {
+  display: flex;
+  gap: var(--space-2);
+  align-items: center;
+  margin-top: var(--space-1);
+  color: var(--color-text-quiet);
+}
+
+.agent p::before {
+  width: 0.4375rem;
+  height: 0.4375rem;
+  border-radius: 50%;
+  background: var(--color-safe);
+  content: '';
+}
+
+.picture {
+  position: absolute;
+  top: -2.25rem;
+  right: -2.75rem;
+  width: 20rem;
+  height: auto;
+  animation: settle 2600ms var(--ease-out);
+  filter: drop-shadow(0 1.25rem 1.25rem rgb(1 155 98 / 0.28));
+  pointer-events: none;
+}
+
+@container (max-width: 26rem) {
+  .picture {
+    top: -1.25rem;
+    right: -2rem;
+    width: 15rem;
+  }
+}
+
+.answer {
+  display: grid;
+  gap: var(--space-4);
+  margin: 0 var(--space-5) var(--space-5);
+  padding-top: var(--space-4);
+  border-top: 1px solid var(--color-line);
+}
+
+.answer p {
+  margin-top: var(--space-1);
+  color: var(--color-text-quiet);
+}
+
+.next {
+  display: inline-flex;
+  gap: var(--space-2);
+  align-items: center;
+  justify-self: start;
+  font-weight: 500;
+}
+
+@keyframes settle {
+  from {
+    opacity: 0;
+    transform: rotate(-32deg) scale(0.86);
+  }
+}
+
+@media (max-width: 72rem) {
+  .panel {
+    position: static;
+    max-height: none;
+    min-height: 0;
+    overflow: clip;
+  }
+
+  .back {
+    display: inline-flex;
+    gap: var(--space-2);
+    align-items: center;
+    justify-self: start;
+    min-height: 2.75rem;
+    padding: var(--space-3) var(--space-5) 0;
+    font-weight: 500;
+    text-decoration: none;
+  }
+
+  .agent {
+    padding-top: var(--space-3);
+  }
+}

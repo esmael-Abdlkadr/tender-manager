@@ -1,0 +1,36 @@
+.checks {
+  display: grid;
+  gap: var(--space-1);
+  font-size: var(--text-small);
+}
+
+.checks li {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  gap: var(--space-2);
+  align-items: baseline;
+}
+
+.checks svg {
+  align-self: center;
+  color: var(--color-broken);
+}
+
+.checks li[data-has-passed='true'] svg {
+  color: var(--color-safe);
+}
+
+.checks span {
+  white-space: nowrap;
+}
+
+.checks strong {
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+}
+
+.checks small {
+  color: var(--color-text-quiet);
+  font-size: var(--text-tiny);
+  text-align: right;
+}

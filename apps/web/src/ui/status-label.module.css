@@ -1,0 +1,24 @@
+.label {
+  display: inline-flex;
+  gap: var(--space-2);
+  align-items: center;
+  color: var(--color-text-quiet);
+  font-size: var(--text-small);
+  white-space: nowrap;
+}
+
+.label::before {
+  width: 0.4375rem;
+  height: 0.4375rem;
+  border-radius: 50%;
+  background: var(--color-open);
+  content: '';
+}
+
+.label[data-status='safe']::before {
+  background: var(--color-safe);
+}
+
+.label[data-status='broken']::before {
+  background: var(--color-broken);
+}
