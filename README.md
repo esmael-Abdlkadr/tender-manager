@@ -2,6 +2,19 @@
 
 Every bid is a list of promises. When the buyer changes a rule, or a fact about the company changes, the tool finds the promises that depend on it and opens only those again.
 
+## What the agent does by itself
+
+A timer calls the API every 30 minutes. Then the agent:
+
+1. reads every new notice on Find a Tender, the UK site for public contracts, and keeps the software tenders
+2. reads their strict rules and says "bid", "bid if", "read the file first" or "do not bid", with the line from the notice
+3. reads the tender of our bid again, and finds which promises a change breaks
+4. writes an email to the team when there is something to do
+
+A person approves every sentence. The AI finds and writes, plain code compares and decides. The reasons are in [docs/decisions.md](docs/decisions.md).
+
+Outside services: the Find a Tender API, the Gemini API and the Gmail API, all on free plans.
+
 ## Run it
 
 You need Node 26, pnpm and Docker.
@@ -47,4 +60,4 @@ To check a live address: `BASE_URL=https://... TIMER_SECRET=... pnpm test:e2e`
 
 ## Where the data comes from
 
-The tender is real: [Provision of Financial Management System](https://www.find-tender.service.gov.uk/Notice/118818-2026), First Federation Trust. It contains public sector information licensed under the [Open Government Licence v3.0](https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/). The company facts are test data.
+The tender is real: [Provision of Financial Management System](https://www.find-tender.service.gov.uk/Notice/118818-2026), First Federation Trust. It contains public sector information licensed under the [Open Government Licence v3.0](https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/). The eight other tenders in `fixtures/found-tenders.json` are real too and come from the same site. The company facts are test data.
