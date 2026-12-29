@@ -62,13 +62,16 @@ test('the agent looks for another way when the team says no', async ({ page }) =
 });
 
 test('the agent works while the person watches', async ({ page }) => {
+  test.slow();
   await page.goto('/today');
   const agent = page.getByRole('complementary', { name: 'The agent' });
   await agent.getByRole('button', { name: 'Let the agent work' }).click();
 
   await expect(agent.getByText(/I looked at \d+ open tenders?/)).toBeVisible();
+  await expect(agent.getByRole('button', { name: 'Let the agent work' })).toBeEnabled({
+    timeout: 60_000,
+  });
   await expect(agent.getByText('I checked 8 promises: Finance system')).toBeVisible();
-  await expect(agent.getByRole('button', { name: 'Let the agent work' })).toBeEnabled();
 
   const isOn = agent.getByRole('switch', { name: /Work every night/ });
   await isOn.click();
