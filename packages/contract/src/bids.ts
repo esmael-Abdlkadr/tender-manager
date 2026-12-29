@@ -1,6 +1,7 @@
 import type {
   BidReadiness,
   Check,
+  Helper,
   Limit,
   PromiseStatus,
   Reason,
@@ -111,6 +112,49 @@ export const promiseSchema = z.object({
     .nullable(),
 });
 
+const helperSchema = z.enum(['us', 'team', 'buyer']) satisfies z.ZodType<Helper>;
+
+export const planMoveSchema = z.discriminatedUnion('kind', [
+  z.object({
+    kind: z.literal('change'),
+    by: helperSchema,
+    sourceId: z.string(),
+    title: z.string(),
+    before: valueSchema,
+    after: valueSchema,
+  }),
+  z.object({
+    kind: z.literal('otherWay'),
+    promiseId: z.string(),
+    ruleId: z.string(),
+    title: z.string(),
+    words: z.string(),
+  }),
+]);
+
+export const rescueSchema = z.object({
+  tried: z.int().nonnegative(),
+  plans: z.array(z.object({ id: z.string(), moves: z.array(planMoveSchema).min(1) })),
+});
+
+export const helperQuestionSchema = z.object({
+  id: z.uuid(),
+  helper: helperSchema.exclude(['us']),
+  sourceId: z.string(),
+  title: z.string(),
+  value: valueSchema,
+  isAgreed: z.boolean().nullable(),
+  askedAt: instantSchema,
+});
+
+export const objectionSchema = z.object({
+  id: z.uuid(),
+  promiseId: z.string(),
+  reason: z.string(),
+  quote: z.string(),
+  isFixed: z.boolean(),
+});
+
 const noticeSchema = z.object({
   id: z.string(),
   url: z.url(),
@@ -123,6 +167,8 @@ export const bidSchema = z.object({
   title: z.string(),
   buyer: z.string(),
   notice: noticeSchema.extend({ closesAt: instantSchema }),
+  isExample: z.boolean(),
+  isStopped: z.boolean(),
   firstDraft: firstDraftSchema.nullable(),
   readiness: z.object({
     isReady: z.boolean(),
@@ -159,6 +205,9 @@ export const bidSchema = z.object({
   rules: z.array(ruleSchema),
   facts: z.array(factSchema),
   promises: z.array(promiseSchema),
+  rescue: rescueSchema.nullable(),
+  questions: z.array(helperQuestionSchema),
+  objections: z.array(objectionSchema),
 });
 
 export const approvalRequestSchema = z.object({
@@ -173,6 +222,18 @@ export const firstAnswerSchema = approvalRequestSchema.pick({
   sentence: true,
   sourceVersions: true,
 });
+
+export const approvalListSchema = z
+  .array(approvalRequestSchema.extend({ promiseId: z.string() }))
+  .min(1);
+
+export const planChoiceSchema = z.object({ planId: z.string().max(1000) });
+
+export const helperAnswerSchema = z.object({ isAgreed: z.boolean() });
+
+export const proofSchema = z.object({ words: writtenTextSchema.max(300) });
+
+export const startChangeSchema = z.object({ startsAt: instantSchema });
 
 export const noticeChoiceSchema = z.object({ noticeId: z.string() });
 
@@ -199,6 +260,15 @@ export type BidPromise = z.infer<typeof promiseSchema>;
 export type Bid = z.infer<typeof bidSchema>;
 export type ApprovalRequest = z.infer<typeof approvalRequestSchema>;
 export type FirstAnswer = z.infer<typeof firstAnswerSchema>;
+export type PromiseApprovalRequest = z.infer<typeof approvalListSchema>[number];
+export type PlanMove = z.infer<typeof planMoveSchema>;
+export type Rescue = z.infer<typeof rescueSchema>;
+export type HelperQuestion = z.infer<typeof helperQuestionSchema>;
+export type Objection = z.infer<typeof objectionSchema>;
+export type PlanChoice = z.infer<typeof planChoiceSchema>;
+export type HelperAnswer = z.infer<typeof helperAnswerSchema>;
+export type Proof = z.infer<typeof proofSchema>;
+export type StartChange = z.infer<typeof startChangeSchema>;
 export type NoticeChoice = z.infer<typeof noticeChoiceSchema>;
 export type FileCheck = z.infer<typeof fileCheckSchema>;
 export type QuestionToBuyer = z.infer<typeof questionToBuyerSchema>;

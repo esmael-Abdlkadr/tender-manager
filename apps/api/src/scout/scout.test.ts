@@ -1,4 +1,5 @@
 import type { JudgedTender } from '@tender/contract';
+import { demoGoal } from '@tender/demo';
 import { Client } from 'pg';
 import { afterEach, beforeEach, describe, expect, inject, it, vi } from 'vitest';
 import { FakeFindTender } from '../testing/fake-find-tender.js';
@@ -187,16 +188,26 @@ describe('the scout', () => {
     await testApp.runTimer();
     const other = await TestVisitor.start(testApp.url);
 
-    const response = await visitor.changeGoal({ words: 'library', maximumPounds: 100_000 });
+    const response = await visitor.changeGoal({
+      about: 'We build maps.',
+      words: 'library',
+      maximumPounds: 100_000,
+    });
 
     expect(response.status).toBe(200);
     expect(await visitor.readScout()).toMatchObject({
-      goal: { words: 'library', maximumPounds: 100_000 },
+      goal: { about: 'We build maps.', words: 'library', maximumPounds: 100_000 },
       tenders: [{ title: 'Library system' }],
       otherTenders: 1,
     });
-    expect((await other.readScout()).goal).toEqual({ words: '', maximumPounds: 500_000 });
-    expect((await visitor.changeGoal({ words: '', maximumPounds: 0 })).status).toBe(400);
+    expect((await other.readScout()).goal).toEqual({
+      about: demoGoal.about,
+      words: '',
+      maximumPounds: 500_000,
+    });
+    expect(
+      (await visitor.changeGoal({ about: 'We build maps.', words: '', maximumPounds: 0 })).status,
+    ).toBe(400);
   });
 
   it('sends one email a day about new tenders', async () => {

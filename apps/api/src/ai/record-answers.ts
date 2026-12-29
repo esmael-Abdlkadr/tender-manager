@@ -25,8 +25,8 @@ import { readRecordedAnswers, writeRecordedAnswers } from './recorded-answers.js
 
 const { GEMINI_API_KEY } = z.object({ GEMINI_API_KEY: z.string().min(1) }).parse(process.env);
 const exampleFile = join(import.meta.dirname, '../../../web/public/example-buyer-file.pdf');
-const onlyModel = z.enum(modelNames).optional().parse(process.argv[2]);
-const models = (onlyModel ? [onlyModel] : modelNames).map(
+const onlyModel = z.enum(modelNames.careful).optional().parse(process.argv[2]);
+const models = (onlyModel ? [onlyModel] : modelNames.careful).map(
   (name) => new Gemini(GEMINI_API_KEY, name),
 );
 const recorded = new Map((await readRecordedAnswers()).map((item) => [item.key, item]));

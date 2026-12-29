@@ -1,11 +1,14 @@
 import { Logger } from '@nestjs/common';
 import { z } from 'zod';
-import type { LanguageModel, Question, Reply } from './language-model.js';
+import type { LanguageModel, Question, Reply, Speed } from './language-model.js';
 
-export const modelNames = ['gemini-helium', 'gemini-4-hydrogen'] as const;
+export const modelNames = {
+  careful: ['gemini-helium', 'gemini-4-hydrogen'],
+  quick: ['gemini-3.5-flash-lite', 'gemini-3.1-flash-lite'],
+} as const;
 
 const endpoint = 'https://generativelanguage.googleapis.com/v1beta/interactions';
-const timeLimitMs = 60_000;
+const timeLimitsMs: Record<Speed, number> = { careful: 60_000, quick: 20_000 };
 const busyStatuses = new Set([429, 503]);
 
 const interactionSchema = z.object({
@@ -24,6 +27,7 @@ export class Gemini implements LanguageModel {
   constructor(
     private readonly apiKey: string,
     readonly name: string,
+    private readonly speed: Speed = 'careful',
   ) {}
 
   async ask(question: Question): Promise<Reply> {
@@ -44,7 +48,7 @@ export class Gemini implements LanguageModel {
   private send({ instructions, input, answerSchema }: Question): Promise<Response> {
     return fetch(endpoint, {
       method: 'POST',
-      signal: AbortSignal.timeout(timeLimitMs),
+      signal: AbortSignal.timeout(timeLimitsMs[this.speed]),
       headers: { 'content-type': 'application/json', 'x-goog-api-key': this.apiKey },
       body: JSON.stringify({
         model: this.name,

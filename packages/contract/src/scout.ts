@@ -5,6 +5,7 @@ import { valueSchema } from './bids.js';
 const instantSchema = z.iso.datetime({ offset: true });
 
 export const goalSchema = z.object({
+  about: z.string().trim().max(400),
   words: z.string().trim().max(80),
   maximumPounds: z.int().min(1000).max(1_000_000_000),
 });

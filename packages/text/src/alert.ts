@@ -16,6 +16,13 @@ export type BidAlert = {
   bidUrl: string;
 };
 
+export type ManyBidsAlert = {
+  causes: readonly AlertCause[];
+  bids: readonly (Pick<BidAlert, 'tender' | 'promises' | 'sources' | 'bidUrl'> & {
+    closesAt: string;
+  })[];
+};
+
 export type NoticeAlert = {
   tender: string;
   publishedAt: string;
@@ -62,13 +69,30 @@ export function writeBidAlert(alert: BidAlert): EmailText {
       toList('This changed:', causes.map(formatCause)),
       toList(
         'Please look at:',
-        promises.map(({ status, title }) => {
-          const reasons = status.reasons.map((reason) => formatReason(reason, sources)).join(' ');
-          return `${toPlainText(title, sources)}. ${status.kind === 'broken' ? 'Broken: ' : ''}${reasons}`;
-        }),
+        promises.map((promise) => describePromise(promise, sources)),
       ),
       `Still safe: ${formatCount(safeCount, 'other promise')}. The buyer does not know about this.`,
       `Open the bid: ${bidUrl}`,
+    ]),
+  };
+}
+
+export function writeManyBidsAlert({ bids, causes }: ManyBidsAlert): EmailText {
+  return {
+    subject: `One change breaks ${formatCount(bids.length, 'bid')}: ${causes.map(({ title }) => title).join(', ')}`,
+    body: joinParts([
+      'Hello,',
+      toList('This changed:', causes.map(formatCause)),
+      ...bids.map(({ bidUrl, closesAt, promises, sources, tender }) =>
+        [
+          toList(
+            `${tender}. Closes ${formatDateTime(closesAt)}.`,
+            promises.map((promise) => describePromise(promise, sources)),
+          ),
+          `Open the bid: ${bidUrl}`,
+        ].join('\n'),
+      ),
+      'The buyers do not know about this.',
     ]),
   };
 }
@@ -102,6 +126,14 @@ export function writeScoutAlert({ tenders, todayUrl }: ScoutAlert): EmailText {
       `See the exact rules: ${todayUrl}`,
     ]),
   };
+}
+
+function describePromise(
+  { status, title }: BidAlert['promises'][number],
+  sources: TitledSources,
+): string {
+  const reasons = status.reasons.map((reason) => formatReason(reason, sources)).join(' ');
+  return `${toPlainText(title, sources)}. ${status.kind === 'broken' ? 'Broken: ' : ''}${reasons}`;
 }
 
 function describeReading(causes: readonly AlertCause[] | null): string {

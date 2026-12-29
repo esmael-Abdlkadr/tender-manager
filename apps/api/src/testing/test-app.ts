@@ -16,6 +16,7 @@ type TestAppOptions = {
   agentEveryMinutes?: number;
   databaseUrl?: string;
   models?: readonly LanguageModel[];
+  quickModels?: readonly LanguageModel[];
   findTender?: Pick<FindTender, 'readRecord' | 'readReleases'>;
   mailer?: Mailer | null;
 };
@@ -30,6 +31,7 @@ export async function startTestApp({
   agentEveryMinutes = 0,
   databaseUrl = inject('databases').app,
   models = [],
+  quickModels = [],
   findTender = new FakeFindTender(),
   mailer = null,
 }: TestAppOptions = {}): Promise<TestApp> {
@@ -46,7 +48,7 @@ export async function startTestApp({
     .overrideProvider(ENVIRONMENT)
     .useValue(environment)
     .overrideProvider(LANGUAGE_MODELS)
-    .useValue(models)
+    .useValue({ careful: models, quick: quickModels })
     .overrideProvider(FindTender)
     .useValue(findTender)
     .overrideProvider(MAILER)

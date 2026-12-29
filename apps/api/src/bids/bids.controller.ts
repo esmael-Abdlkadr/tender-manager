@@ -16,6 +16,7 @@ import {
 } from '@nestjs/common';
 import {
   type ApprovalRequest,
+  approvalListSchema,
   approvalRequestSchema,
   type Bid,
   type FileCheck,
@@ -24,6 +25,7 @@ import {
   firstAnswerSchema,
   type NoticeChoice,
   noticeChoiceSchema,
+  type PromiseApprovalRequest,
   type QuestionToBuyer,
   questionToBuyerSchema,
 } from '@tender/contract';
@@ -117,6 +119,25 @@ export class BidsController {
     @Body({ schema: approvalRequestSchema }) request: ApprovalRequest,
   ): Promise<void> {
     assertApproved(await this.bids.approve(visitorId, bidId, promiseId, request));
+  }
+
+  @Post(':id/approvals')
+  @HttpCode(HttpStatus.NO_CONTENT)
+  async approveAll(
+    @CurrentVisitorId() visitorId: VisitorId,
+    @Param('id', ParseUUIDPipe) bidId: string,
+    @Body({ schema: approvalListSchema }) requests: PromiseApprovalRequest[],
+  ): Promise<void> {
+    assertApproved(await this.bids.approveAll(visitorId, bidId, requests));
+  }
+
+  @Post(':id/stop')
+  @HttpCode(HttpStatus.NO_CONTENT)
+  async stop(
+    @CurrentVisitorId() visitorId: VisitorId,
+    @Param('id', ParseUUIDPipe) bidId: string,
+  ): Promise<void> {
+    assertSaved(await this.bids.stop(visitorId, bidId));
   }
 
   @Post(':id/rules/:ruleId/answer')

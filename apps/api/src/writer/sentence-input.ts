@@ -13,7 +13,7 @@ import {
 } from '@tender/engine';
 import { writeValue } from '../ai/value-text.js';
 import type { SavedBid, SavedPromise } from '../bids/bids.queries.js';
-import { currentWording, readRules, readSources } from '../bids/saved-bid.js';
+import { currentWording, readRules, readSources } from '../bids/bid-sources.js';
 import type { UnprovenInput } from './find-unproven.js';
 import type { SentenceInput } from './write-sentence.js';
 

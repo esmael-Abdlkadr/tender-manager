@@ -10,6 +10,7 @@ const factRanges: Readonly<Partial<Record<string, FactRange>>> = {
   'cyber-insurance': { minimum: 0 },
   'credit-score': { minimum: 0, maximum: 100, isWhole: true },
   'current-ratio': { minimum: 0 },
+  'weeks-between-starts': { minimum: 0, isWhole: true },
 };
 
 export function readFactRange(factId: string): FactRange | undefined {

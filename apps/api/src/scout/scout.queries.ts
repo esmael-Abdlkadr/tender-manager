@@ -94,10 +94,10 @@ export async function insertRun(
 
 export async function readGoal(tx: Transaction, visitorId: VisitorId): Promise<Goal> {
   const [saved] = await tx
-    .select({ words: goal.words, maximumPounds: goal.maximumPounds })
+    .select({ about: goal.about, words: goal.words, maximumPounds: goal.maximumPounds })
     .from(goal)
     .where(eq(goal.visitorId, visitorId));
-  return saved ?? demoGoal;
+  return saved ? { ...saved, about: saved.about || demoGoal.about } : demoGoal;
 }
 
 export async function saveGoal(

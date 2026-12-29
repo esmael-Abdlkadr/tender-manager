@@ -5,6 +5,7 @@ import type {
   Bid,
   FileCheck,
   FirstAnswer,
+  PromiseApprovalRequest,
   QuestionToBuyer,
 } from '@tender/contract';
 import type { PromiseStatus } from '@tender/engine';
@@ -13,22 +14,26 @@ import { ENVIRONMENT, type Environment } from '../config/environment.js';
 import { Database, type Transaction } from '../db/database.js';
 import { insertBidEmail, insertBuyerQuestion } from '../emails/emails.queries.js';
 import { EmailsService } from '../emails/emails.service.js';
+import { deleteShifts } from '../shifts/shifts.queries.js';
 import type { VisitorId } from '../visitors/visitor-id.js';
 import { lockVisitor } from '../visitors/visitors.queries.js';
 import { useSavedAnswers } from '../writer/saved-answers.js';
 import { decideApproval, decideFirstAnswer } from './approval.js';
 import { alertAboutRules } from './bid-alert.js';
 import {
-  deleteBid,
+  deleteBids,
   deleteDraft,
   insertApprovals,
   insertFileCheck,
   insertPromises,
   moveBid,
+  type PromiseApproval,
   readBid,
+  stopBid,
 } from './bids.queries.js';
 import { insertDemoBid } from './demo-bid.js';
-import { isFirstDraftOpen, readRules, toBid, writeQuestion } from './saved-bid.js';
+import { isExample, isFirstDraftOpen, readRules } from './bid-sources.js';
+import { toBid, writeQuestion } from './saved-bid.js';
 import { type WordFile, writeWordFile } from './word-file.js';
 
 export type ApproveResult =
@@ -71,10 +76,12 @@ export class BidsService {
   async replay(visitorId: VisitorId, bidId: string): Promise<boolean> {
     const isReplayed = await this.database.asVisitor(visitorId, async (tx) => {
       await lockVisitor(tx, visitorId);
-      const old = await deleteBid(tx, visitorId, bidId);
-      if (!old) {
+      const old = await readBid(tx, visitorId, bidId);
+      if (!old || !isExample(old)) {
         return false;
       }
+      await deleteBids(tx, visitorId);
+      await deleteShifts(tx, visitorId);
       await deleteFacts(tx, visitorId);
       await insertDemoBid(tx, visitorId, { id: bidId, round: old.round + 1 });
       await this.saveAlert(tx, visitorId, bidId, null);
@@ -172,6 +179,49 @@ export class BidsService {
       ]);
       await deleteDraft(tx, visitorId, promise.id);
       return { kind: 'approved' };
+    });
+  }
+
+  approveAll(
+    visitorId: VisitorId,
+    bidId: string,
+    requests: readonly PromiseApprovalRequest[],
+  ): Promise<ApproveResult> {
+    return this.database.asVisitor(visitorId, async (tx) => {
+      await lockVisitor(tx, visitorId);
+      const saved = await readBid(tx, visitorId, bidId);
+      if (!saved) {
+        return { kind: 'notFound' };
+      }
+      const approvals: PromiseApproval[] = [];
+      for (const { promiseId, ...request } of requests) {
+        const promise = saved.promises.find(({ key }) => key === promiseId);
+        const decision = promise && decideApproval(saved, promise, request);
+        if (!decision) {
+          return { kind: 'notFound' };
+        }
+        if (decision.kind !== 'approved') {
+          return decision;
+        }
+        const { version, wording } = decision;
+        approvals.push({ ...wording, promiseId: promise.id, version });
+      }
+      await insertApprovals(tx, visitorId, approvals);
+      for (const { promiseId } of approvals) {
+        await deleteDraft(tx, visitorId, promiseId);
+      }
+      return { kind: 'approved' };
+    });
+  }
+
+  stop(visitorId: VisitorId, bidId: string): Promise<BidChangeResult> {
+    return this.database.asVisitor(visitorId, async (tx) => {
+      await lockVisitor(tx, visitorId);
+      const saved = await readBid(tx, visitorId, bidId);
+      if (!saved) {
+        return 'notFound';
+      }
+      return (await stopBid(tx, visitorId, bidId)) ? 'saved' : 'tooLate';
     });
   }
 

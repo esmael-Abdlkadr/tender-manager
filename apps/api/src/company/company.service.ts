@@ -1,16 +1,13 @@
 import { isDeepStrictEqual } from 'node:util';
 import { Inject, Injectable } from '@nestjs/common';
 import { type Fact, type FactChange, isPossibleFact } from '@tender/contract';
-import { alertAboutBreak } from '../bids/bid-alert.js';
-import { readBid, type SavedBid } from '../bids/bids.queries.js';
-import { toBid } from '../bids/saved-bid.js';
 import { ENVIRONMENT, type Environment } from '../config/environment.js';
 import { Database, type Transaction } from '../db/database.js';
-import { insertBidEmail } from '../emails/emails.queries.js';
 import { EmailsService } from '../emails/emails.service.js';
 import type { VisitorId } from '../visitors/visitor-id.js';
-import { findVisitor, lockVisitor } from '../visitors/visitors.queries.js';
-import { insertFacts } from './company.queries.js';
+import { lockVisitor } from '../visitors/visitors.queries.js';
+import { listFacts } from './company.queries.js';
+import { saveCompanyFact } from './save-fact.js';
 
 export type ChangeFactResult =
   | { kind: 'saved'; fact: Fact }
@@ -46,10 +43,8 @@ export class CompanyService {
     change: FactChange,
   ): Promise<ChangeFactResult> {
     await lockVisitor(tx, visitorId);
-    const visit = await findVisitor(tx, visitorId);
-    const before = visit && (await readBid(tx, visitorId, visit.bidId));
-    const current = before?.facts.find(({ id }) => id === factId);
-    if (!before || !current) {
+    const current = (await listFacts(tx, visitorId)).find(({ id }) => id === factId);
+    if (!current) {
       return { kind: 'notFound' };
     }
     if (current.version !== change.version) {
@@ -66,25 +61,7 @@ export class CompanyService {
     }
 
     const fact = { ...current, version: current.version + 1, value: change.value };
-    await insertFacts(tx, visitorId, [fact]);
-    await this.saveAlert(tx, visitorId, before, fact);
+    await saveCompanyFact(tx, visitorId, current, fact, this.environment.APP_URL);
     return { kind: 'saved', fact };
-  }
-
-  private async saveAlert(
-    tx: Transaction,
-    visitorId: VisitorId,
-    before: SavedBid,
-    changed: Fact,
-  ): Promise<void> {
-    const facts = before.facts.map((fact) => (fact.id === changed.id ? changed : fact));
-    const old = before.facts.find(({ id }) => id === changed.id);
-    const cause = { ...changed, before: old?.value ?? null };
-    const after = toBid({ ...before, facts });
-
-    const alert = alertAboutBreak(toBid(before), after, [cause], this.environment.APP_URL);
-    if (alert) {
-      await insertBidEmail(tx, visitorId, before.id, alert);
-    }
   }
 }

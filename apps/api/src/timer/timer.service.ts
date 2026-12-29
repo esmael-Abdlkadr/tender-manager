@@ -10,9 +10,11 @@ import { Database } from '../db/database.js';
 import { type WatchReport, WatchService } from '../guard/watch.service.js';
 import { findLastRun } from '../scout/scout.queries.js';
 import { type ScoutReport, ScoutService } from '../scout/scout.service.js';
+import { ShiftsService } from '../shifts/shifts.service.js';
 import { deleteExpiredUploads } from './timer.queries.js';
 
-export type TimerReport = WatchReport & ScoutReport & { deletedUploads: number };
+export type TimerReport = WatchReport &
+  ScoutReport & { deletedUploads: number; nightShifts: number };
 
 @Injectable()
 export class TimerService implements OnApplicationBootstrap, OnModuleDestroy {
@@ -25,6 +27,7 @@ export class TimerService implements OnApplicationBootstrap, OnModuleDestroy {
     private readonly database: Database,
     private readonly watch: WatchService,
     private readonly scout: ScoutService,
+    private readonly shifts: ShiftsService,
     @Inject(ENVIRONMENT) { AGENT_EVERY_MINUTES }: Environment,
   ) {
     this.pauseMs = AGENT_EVERY_MINUTES * 60_000;
@@ -69,6 +72,8 @@ export class TimerService implements OnApplicationBootstrap, OnModuleDestroy {
   async run(): Promise<TimerReport> {
     const deletedUploads = await this.database.asSystem(deleteExpiredUploads);
     const watchReport = await this.watch.checkTenders();
-    return { deletedUploads, ...watchReport, ...(await this.scout.findTenders()) };
+    const scoutReport = await this.scout.findTenders();
+    const nightShifts = await this.shifts.workTonight();
+    return { deletedUploads, ...watchReport, ...scoutReport, nightShifts };
   }
 }

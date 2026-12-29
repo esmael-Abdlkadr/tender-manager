@@ -1,6 +1,7 @@
-import { eq } from 'drizzle-orm';
+import { demoTender } from '@tender/demo';
+import { and, eq } from 'drizzle-orm';
 import type { Transaction } from '../db/database.js';
-import { bid, visitor } from '../db/schema.js';
+import { bid, notice, visitor } from '../db/schema.js';
 import type { VisitorId } from './visitor-id.js';
 
 export async function findVisitor(
@@ -11,7 +12,8 @@ export async function findVisitor(
     .select({ bidId: bid.id, startedAt: visitor.startedAt })
     .from(visitor)
     .innerJoin(bid, eq(bid.visitorId, visitor.id))
-    .where(eq(visitor.id, visitorId));
+    .innerJoin(notice, eq(notice.id, bid.noticeId))
+    .where(and(eq(visitor.id, visitorId), eq(notice.tenderId, demoTender.id)));
   return row ?? null;
 }
 

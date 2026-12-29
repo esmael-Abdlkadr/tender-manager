@@ -7,5 +7,6 @@ import { FirstDraftService } from './first-draft.service.js';
   imports: [AiModule],
   controllers: [FirstDraftController],
   providers: [FirstDraftService],
+  exports: [FirstDraftService],
 })
 export class FirstDraftModule {}

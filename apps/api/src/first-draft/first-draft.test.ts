@@ -2,7 +2,8 @@ import { type ActivityEntry, type Bid, type BidPromise, jobSchema } from '@tende
 import { demoPromises } from '@tender/demo';
 import { sql } from 'drizzle-orm';
 import { afterAll, beforeAll, beforeEach, describe, expect, inject, it, vi } from 'vitest';
-import type { Reply } from '../ai/language-model.js';
+import { z } from 'zod';
+import type { Question, Reply } from '../ai/language-model.js';
 import { Database } from '../db/database.js';
 import { firstDraft } from '../db/schema.js';
 import { answered, FakeModel } from '../testing/fake-model.js';
@@ -10,8 +11,11 @@ import { startTestApp, type TestApp } from '../testing/test-app.js';
 import { createTestDatabase, type TestDatabase } from '../testing/test-database.js';
 import { TestVisitor } from '../testing/test-visitor.js';
 
+const answersSchema = z.object({
+  answers: z.array(z.object({ questionId: z.string(), sentences: z.array(z.string()) })),
+});
 const changeNoticeId = '118818-2026';
-const nothingUnproven = answered({ unproven: [] });
+const nothingUnproven = provedExcept();
 
 function writtenAnswers(greeting: string): Reply {
   return answered({
@@ -21,6 +25,20 @@ function writtenAnswers(greeting: string): Reply {
       sentence: `${greeting} ${sentence}`,
     })),
   });
+}
+
+function provedExcept(...unproven: string[]): (question: Question) => Reply {
+  return ({ input }) => {
+    const { answers } = answersSchema.parse(JSON.parse(input));
+    return answered({
+      claims: answers.flatMap(({ questionId, sentences }) =>
+        sentences.map((sentence) => {
+          const words = unproven.find((part) => sentence.includes(part));
+          return { questionId, words: words ?? sentence, proof: words ? 'none' : 'no-claim' };
+        }),
+      ),
+    });
+  };
 }
 
 function findPromise({ promises }: Bid, promiseId: string): BidPromise {
@@ -79,10 +97,7 @@ describe('the agent writes the first draft', () => {
   }
 
   it('answers every question of the first notice with two calls', async () => {
-    model.willReply(
-      writtenAnswers('Hello.'),
-      answered({ unproven: [{ questionId: 'functions', words: 'all needed functions' }] }),
-    );
+    model.willReply(writtenAnswers('Hello.'), provedExcept('all needed functions'));
 
     await start();
     const bid = await finish();
@@ -136,7 +151,12 @@ describe('the agent writes the first draft', () => {
       usesOtherWay: false,
       limitFacts: [],
     });
-    model.willReply(writtenAnswers('Dear buyer.'), nothingUnproven, newPrice, nothingUnproven);
+    model.willReply(
+      writtenAnswers('Dear buyer.'),
+      nothingUnproven,
+      newPrice,
+      answered({ unproven: [] }),
+    );
     const change = { noticeId: changeNoticeId };
     await start();
     await approveAll(await finish());

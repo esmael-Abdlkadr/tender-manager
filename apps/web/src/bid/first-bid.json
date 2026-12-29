@@ -9,6 +9,8 @@
     "publishedAt": "2026-12-15T15:59:05.000Z",
     "closesAt": "2027-01-22T12:00:00.000Z"
   },
+  "isExample": true,
+  "isStopped": false,
   "firstDraft": null,
   "readiness": {
     "isReady": false,
@@ -383,6 +385,16 @@
         "amount": 6
       },
       "isPrivate": false
+    },
+    {
+      "id": "weeks-between-starts",
+      "title": "Weeks between two project starts",
+      "version": 1,
+      "value": {
+        "kind": "number",
+        "amount": 8
+      },
+      "isPrivate": true
     },
     {
       "id": "yearly-sales",
@@ -771,5 +783,8 @@
       "job": null,
       "draft": null
     }
-  ]
+  ],
+  "rescue": null,
+  "questions": [],
+  "objections": []
 }

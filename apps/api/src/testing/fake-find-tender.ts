@@ -17,6 +17,7 @@ export class FakeFindTender {
   readonly windows: { from: Date; until: Date }[] = [];
   private change: ReleaseChange | null = null;
   private releases: unknown[] = [];
+  private readonly records = new Map<string, unknown[]>();
   private isDown = false;
 
   publish(change: ReleaseChange): void {
@@ -25,6 +26,10 @@ export class FakeFindTender {
 
   publishReleases(...releases: unknown[]): void {
     this.releases = releases;
+  }
+
+  publishRecord(tenderId: string, ...releases: unknown[]): void {
+    this.records.set(tenderId, releases);
   }
 
   goDown(): void {
@@ -37,8 +42,12 @@ export class FakeFindTender {
     return Promise.resolve(this.releases);
   }
 
-  async readRecord(): Promise<unknown> {
+  async readRecord(tenderId: string): Promise<unknown> {
     this.assertUp();
+    const published = this.records.get(tenderId);
+    if (published) {
+      return { records: [{ releases: published }] };
+    }
     const [{ releases }] = recordSchema.parse(
       JSON.parse(await readFile(recordFile, 'utf8')),
     ).records;

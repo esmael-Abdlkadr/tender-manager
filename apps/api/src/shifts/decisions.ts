@@ -1,0 +1,190 @@
+import type { Bid, BidPromise, BidSummary, MorningDecision } from '@tender/contract';
+import {
+  findClashes,
+  type ProjectStart,
+  promiseStatus,
+  type Source,
+  type Value,
+} from '@tender/engine';
+import { formatReason, toPlainText } from '@tender/text';
+import { canAskBuyer } from '../bids/bid-rescue.js';
+import { isExample, toTitledSources } from '../bids/bid-sources.js';
+import type { SavedBid } from '../bids/bids.queries.js';
+import { toBid } from '../bids/saved-bid.js';
+
+type OpenBid = { saved: SavedBid; bid: Bid };
+
+const weekMs = 7 * 24 * 3_600_000;
+const contractStart = 'contract-start';
+const weeksBetweenStarts = 'weeks-between-starts';
+
+export function readDecisions(bids: readonly SavedBid[], now: Date): MorningDecision[] {
+  const open = bids
+    .filter((saved) => !saved.stoppedAt && (isExample(saved) || saved.notice.closesAt > now))
+    .map((saved): OpenBid => ({ saved, bid: toBid(saved) }));
+  return [
+    ...open.flatMap(({ bid }) => decideQuestion(bid)),
+    ...open.flatMap(({ bid }) => decideRescue(bid)),
+    ...decideClashes(open),
+    ...open.flatMap(({ bid }) => decideApprovals(bid)),
+    ...open.flatMap(({ bid }) => decideProofs(bid)),
+  ];
+}
+
+export function summarizeBid(saved: SavedBid): BidSummary {
+  const bid = toBid(saved);
+  const count = (kind: BidPromise['status']['kind']) =>
+    bid.promises.filter(({ status }) => status.kind === kind).length;
+  return {
+    id: bid.id,
+    title: bid.title,
+    buyer: bid.buyer,
+    closesAt: bid.notice.closesAt,
+    startsAt: findStart(bid),
+    isExample: bid.isExample,
+    isStopped: bid.isStopped,
+    isReady: bid.readiness.isReady,
+    safeCount: count('safe'),
+    brokenCount: count('broken'),
+    openCount: count('checkAgain') + count('waitingForApproval'),
+  };
+}
+
+function decideQuestion(bid: Bid): MorningDecision[] {
+  return bid.questions
+    .filter(({ isAgreed }) => isAgreed === null)
+    .map((question) => ({ kind: 'answer', ...nameOf(bid), question }));
+}
+
+function decideRescue(bid: Bid): MorningDecision[] {
+  const { rescue } = bid;
+  if (!rescue || isWaiting(bid)) {
+    return [];
+  }
+  const problems = readProblems(bid);
+  return rescue.plans.length > 0
+    ? [{ kind: 'rescue', ...nameOf(bid), problems, rescue }]
+    : [{ kind: 'stop', ...nameOf(bid), problems, tried: rescue.tried }];
+}
+
+function decideClashes(open: readonly OpenBid[]): MorningDecision[] {
+  const weeks = open.flatMap(({ bid }) => bid.facts).find(({ id }) => id === weeksBetweenStarts);
+  if (weeks?.value.kind !== 'number') {
+    return [];
+  }
+  const neededWeeks = weeks.value.amount;
+  const starts = open.flatMap(({ bid }): ProjectStart[] => {
+    const startsAt = findStart(bid);
+    return startsAt ? [{ bidId: bid.id, startsAt }] : [];
+  });
+
+  return findClashes(starts, neededWeeks).flatMap(({ first, second, weeks: weeksBetween }) => {
+    const [one, other] = [first, second].map(({ bidId }) =>
+      open.find(({ bid }) => bid.id === bidId),
+    );
+    if (!one || !other || isWaiting(one.bid) || isWaiting(other.bid)) {
+      return [];
+    }
+    const laterStart = new Date(Date.parse(first.startsAt) + neededWeeks * weekMs).toISOString();
+    return [
+      {
+        kind: 'clash',
+        first: { ...nameOf(one.bid), startsAt: first.startsAt },
+        second: { ...nameOf(other.bid), startsAt: second.startsAt },
+        weeks: weeksBetween,
+        neededWeeks,
+        laterStart,
+        canAsk: canAskBuyer(other.saved) && !hasRefused(other.bid, laterStart),
+      },
+    ];
+  });
+}
+
+function decideApprovals(bid: Bid): MorningDecision[] {
+  const sources = toTitledSources(bid);
+  const now = new Date(bid.notice.publishedAt);
+  const doubted = new Set(bid.objections.flatMap((item) => (item.isFixed ? [] : [item.promiseId])));
+  const ready = bid.promises.flatMap(({ approvalVersion, draft, id, title }) => {
+    const isSafe =
+      draft !== null &&
+      draft.checks.length > 0 &&
+      !doubted.has(id) &&
+      draft.unproven.length === 0 &&
+      promiseStatus({ wording: draft, isApproved: true }, sources, now).kind === 'safe';
+    return isSafe
+      ? [
+          {
+            approval: {
+              promiseId: id,
+              round: bid.round,
+              approvalVersion,
+              draftAnsweredAt: draft.answeredAt,
+              sentence: draft.sentence,
+              sourceVersions: { ...draft.sourceVersions },
+            },
+            sentence: {
+              promise: toPlainText(title, sources),
+              text: toPlainText(draft.sentence, sources),
+            },
+          },
+        ]
+      : [];
+  });
+  return ready.length > 0
+    ? [
+        {
+          kind: 'approve',
+          ...nameOf(bid),
+          approvals: ready.map(({ approval }) => approval),
+          sentences: ready.map(({ sentence }) => sentence),
+        },
+      ]
+    : [];
+}
+
+function decideProofs(bid: Bid): MorningDecision[] {
+  const sources = toTitledSources(bid);
+  const gaps = bid.objections
+    .filter(({ isFixed }) => !isFixed)
+    .flatMap(({ id: objectionId, promiseId, reason }) => {
+      const promise = bid.promises.find(({ id }) => id === promiseId);
+      return promise?.approvalVersion === 0
+        ? [{ objectionId, promise: toPlainText(promise.title, sources), reason }]
+        : [];
+    });
+  return gaps.length > 0 ? [{ kind: 'proof', ...nameOf(bid), gaps }] : [];
+}
+
+function readProblems(bid: Bid) {
+  const sources = toTitledSources(bid);
+  return bid.promises
+    .filter(({ status }) => status.kind === 'broken')
+    .map(({ status, title }) => ({
+      promise: toPlainText(title, sources),
+      reason: status.reasons.map((reason) => formatReason(reason, sources)).join(' '),
+    }));
+}
+
+function findStart({ rules }: Pick<Bid, 'rules'>): string | null {
+  const start: Pick<Source, 'value'> | undefined = rules.find(({ id }) => id === contractStart);
+  return start?.value.kind === 'instant' ? start.value.time : null;
+}
+
+function hasRefused({ questions }: Bid, laterStart: string): boolean {
+  return questions.some(
+    ({ isAgreed, sourceId, value }) =>
+      isAgreed === false && sourceId === contractStart && isSameTime(value, laterStart),
+  );
+}
+
+function isSameTime(value: Value, time: string): boolean {
+  return value.kind === 'instant' && Date.parse(value.time) === Date.parse(time);
+}
+
+function isWaiting({ questions }: Bid): boolean {
+  return questions.some(({ isAgreed }) => isAgreed === null);
+}
+
+function nameOf({ buyer, id: bidId, title: tender }: Bid) {
+  return { bidId, tender, buyer };
+}

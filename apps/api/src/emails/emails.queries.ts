@@ -42,6 +42,24 @@ export async function insertBidEmail(
   await tx.insert(email).values({ ...text, visitorId, bidId });
 }
 
+export async function insertReportEmail(
+  tx: Transaction,
+  visitorId: VisitorId,
+  text: EmailText,
+): Promise<void> {
+  await tx.insert(email).values({ ...text, visitorId });
+}
+
+export async function insertRequestEmail(
+  tx: Transaction,
+  visitorId: VisitorId,
+  bidId: string,
+  recipient: EmailRecipient,
+  text: EmailText,
+): Promise<void> {
+  await tx.insert(email).values({ ...text, visitorId, bidId, recipient });
+}
+
 export async function insertBuyerQuestion(
   tx: Transaction,
   visitorId: VisitorId,

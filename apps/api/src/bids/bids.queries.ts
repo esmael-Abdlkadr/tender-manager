@@ -1,9 +1,8 @@
 import type { Fact, FileCheck, Job } from '@tender/contract';
 import type { Wording } from '@tender/engine';
-import { and, asc, desc, eq, inArray } from 'drizzle-orm';
-import { listFacts } from '../company/company.queries.js';
+import { and, asc, desc, eq, inArray, isNull, sql } from 'drizzle-orm';
 import type { Transaction } from '../db/database.js';
-import { approval, bid, bidPromise, draft, fileCheck, job } from '../db/schema.js';
+import { approval, bid, bidPromise, draft, fileCheck, job, notice } from '../db/schema.js';
 import { findFirstDraft, type SavedFirstDraft } from '../first-draft/first-draft.queries.js';
 import { type FileRuleRow, listFileRules } from '../file-rules/file-rules.queries.js';
 import { withFileRules } from '../file-rules/with-file-rules.js';
@@ -14,7 +13,14 @@ import {
   type TenderAtNotice,
 } from '../tenders/tenders.queries.js';
 import { findBuyerQuestion, type SavedQuestion } from '../emails/emails.queries.js';
+import {
+  type HelperQuestionRow,
+  listObjections,
+  listQuestions,
+  type ObjectionRow,
+} from '../helpers/helpers.queries.js';
 import type { VisitorId } from '../visitors/visitor-id.js';
+import { listBidFacts } from './bid-facts.js';
 import type { Outline } from './outline.js';
 
 export type PromiseApproval = Wording & { promiseId: string; version: number };
@@ -44,12 +50,16 @@ export type BidStart = { id: string; round: number };
 export type SavedBid = TenderAtNotice & {
   id: string;
   round: number;
+  stoppedAt: Date | null;
   nextNotice: NoticeTime | null;
   firstDraft: SavedFirstDraft | null;
   fileRules: FileRuleRow[];
   fileCheck: SavedFileCheck | null;
   buyerQuestion: SavedQuestion | null;
   facts: Fact[];
+  ownFactIds: string[];
+  questions: HelperQuestionRow[];
+  objections: ObjectionRow[];
   promises: SavedPromise[];
 };
 
@@ -59,7 +69,12 @@ export async function readBid(
   bidId: string,
 ): Promise<SavedBid | null> {
   const [row] = await tx
-    .select({ id: bid.id, round: bid.round, noticeId: bid.noticeId })
+    .select({
+      id: bid.id,
+      round: bid.round,
+      noticeId: bid.noticeId,
+      stoppedAt: bid.stoppedAt,
+    })
     .from(bid)
     .where(and(eq(bid.visitorId, visitorId), eq(bid.id, bidId)));
   if (!row) {
@@ -72,15 +87,57 @@ export async function readBid(
     ...current,
     id: row.id,
     round: row.round,
+    stoppedAt: row.stoppedAt,
     ruleVersions: withFileRules(current.ruleVersions, fileRules),
     fileRules,
     nextNotice: await findNextNotice(tx, current.notice),
     firstDraft,
     fileCheck: await findFileCheck(tx, visitorId, bidId, row.noticeId),
     buyerQuestion: await findBuyerQuestion(tx, visitorId, { bidId, noticeId: row.noticeId }),
-    facts: await listFacts(tx, visitorId),
+    ...(await listBidFacts(tx, visitorId, bidId)),
+    questions: await listQuestions(tx, visitorId, bidId),
+    objections: await listObjections(tx, visitorId, bidId),
     promises: await listPromises(tx, visitorId, bidId, firstDraft),
   };
+}
+
+export async function readOpenBids(tx: Transaction, visitorId: VisitorId): Promise<SavedBid[]> {
+  const rows = await tx
+    .select({ id: bid.id })
+    .from(bid)
+    .innerJoin(notice, eq(notice.id, bid.noticeId))
+    .where(and(eq(bid.visitorId, visitorId), isNull(bid.stoppedAt)))
+    .orderBy(asc(notice.closesAt), asc(bid.id));
+  const bids: SavedBid[] = [];
+  for (const { id } of rows) {
+    const saved = await readBid(tx, visitorId, id);
+    bids.push(...(saved ? [saved] : []));
+  }
+  return bids;
+}
+
+export async function listBidTenders(
+  tx: Transaction,
+  visitorId: VisitorId,
+): Promise<{ bidId: string; tenderId: string }[]> {
+  return tx
+    .select({ bidId: bid.id, tenderId: notice.tenderId })
+    .from(bid)
+    .innerJoin(notice, eq(notice.id, bid.noticeId))
+    .where(eq(bid.visitorId, visitorId))
+    .orderBy(asc(bid.startedAt), asc(bid.id));
+}
+
+export async function stopBid(
+  tx: Transaction,
+  visitorId: VisitorId,
+  bidId: string,
+): Promise<boolean> {
+  const { rowCount } = await tx
+    .update(bid)
+    .set({ stoppedAt: sql`now()` })
+    .where(and(eq(bid.visitorId, visitorId), eq(bid.id, bidId), isNull(bid.stoppedAt)));
+  return rowCount === 1;
 }
 
 export async function insertBid(
@@ -102,6 +159,10 @@ export async function deleteBid(
     .where(and(eq(bid.visitorId, visitorId), eq(bid.id, bidId)))
     .returning({ id: bid.id, round: bid.round });
   return row ?? null;
+}
+
+export async function deleteBids(tx: Transaction, visitorId: VisitorId): Promise<void> {
+  await tx.delete(bid).where(eq(bid.visitorId, visitorId));
 }
 
 export async function moveBid(

@@ -8,13 +8,19 @@ import {
   type Goal,
   type Job,
   jobSchema,
+  type Morning,
+  morningSchema,
   type Scout,
   scoutSchema,
   type Upload,
   uploadListSchema,
   visitorSchema,
 } from '@tender/contract';
+import type { Value } from '@tender/engine';
+import { expect, vi } from 'vitest';
 import { type VisitorId, visitorIdSchema } from '../visitors/visitor-id.js';
+
+const waitTime = { timeout: 5_000, interval: 25 };
 
 export class TestVisitor {
   private constructor(
@@ -52,9 +58,28 @@ export class TestVisitor {
     return this.request(`bids/${bidId}/replay`, { method: 'POST' });
   }
 
-  async readBid(): Promise<Bid> {
-    const response = await this.request(`bids/${this.bidId}`);
+  async readBid(bidId = this.bidId): Promise<Bid> {
+    const response = await this.request(`bids/${bidId}`);
     return bidSchema.parse(await response.json());
+  }
+
+  async readMorning(): Promise<Morning> {
+    return morningSchema.parse(await (await this.request('morning')).json());
+  }
+
+  async work(): Promise<Morning> {
+    await this.request('morning/shift', { method: 'POST' });
+    return vi.waitFor(async () => {
+      const morning = await this.readMorning();
+      expect(morning.shift?.state).not.toBe('working');
+      return morning;
+    }, waitTime);
+  }
+
+  async changeFact(factId: string, value: Value): Promise<Response> {
+    const { facts } = await this.readBid();
+    const version = facts.find(({ id }) => id === factId)?.version;
+    return this.sendJson('PUT', `facts/${factId}`, { version, value });
   }
 
   async readActivity(): Promise<ActivityEntry[]> {

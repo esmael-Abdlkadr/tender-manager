@@ -11,4 +11,8 @@ export type LanguageModel = {
   ask(question: Question): Promise<Reply>;
 };
 
+export type Speed = 'careful' | 'quick';
+
+export type LanguageModels = Readonly<Record<Speed, readonly LanguageModel[]>>;
+
 export const LANGUAGE_MODELS = Symbol('LANGUAGE_MODELS');

@@ -11,8 +11,12 @@ export async function takeOneOfToday(
   usage: typeof aiUsage | typeof emailUsage,
   spender: string,
   limit: DailyLimit,
+  suffix = '',
 ): Promise<boolean> {
-  return (await count(tx, usage, spender, limit.spender)) && count(tx, usage, 'app', limit.app);
+  return (
+    (await count(tx, usage, `${spender}${suffix}`, limit.spender)) &&
+    count(tx, usage, `app${suffix}`, limit.app)
+  );
 }
 
 async function count(

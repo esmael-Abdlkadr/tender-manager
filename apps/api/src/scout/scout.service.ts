@@ -12,7 +12,7 @@ import { EmailsService } from '../emails/emails.service.js';
 import { FindTender } from '../tenders/find-tender.js';
 import type { VisitorId } from '../visitors/visitor-id.js';
 import { type FoundTenderRow, readScoutNews } from './found-tender.js';
-import { fitsGoal, judgeTenders } from './judge-tender.js';
+import { fitsGoal, judgeTender, judgeTenders } from './judge-tender.js';
 import { readRules, toRulesInput } from './read-rules.js';
 import {
   countReadTry,
@@ -29,6 +29,12 @@ import {
 } from './scout.queries.js';
 
 export type ScoutReport = { foundTenders: number; readTenders: number; scoutFailures: number };
+
+export type ScoutWork = {
+  goal: Goal;
+  openCount: number;
+  tenders: { found: FoundTenderRow; judged: JudgedTender }[];
+};
 
 const hour = 3_600_000;
 const longestWindow = 6 * hour;
@@ -76,6 +82,20 @@ export class ScoutService {
         },
         tenders: judgeTenders(tenders, facts, demoTender.id),
         otherTenders: openTenders.length - tenders.length,
+      };
+    });
+  }
+
+  listWork(visitorId: VisitorId): Promise<ScoutWork> {
+    return this.database.asVisitor(visitorId, async (tx) => {
+      const goal = await readGoal(tx, visitorId);
+      const facts = await listFacts(tx, visitorId);
+      const openTenders = await listOpenTenders(tx);
+      const fitting = openTenders.filter((tender) => fitsGoal(tender, goal));
+      return {
+        goal,
+        openCount: openTenders.length,
+        tenders: fitting.map((found) => ({ found, judged: judgeTender(found, facts, false) })),
       };
     });
   }

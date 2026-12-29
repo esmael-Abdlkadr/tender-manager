@@ -1,7 +1,8 @@
 import { isDeepStrictEqual } from 'node:util';
 import { Injectable } from '@nestjs/common';
 import type { JobFailure } from '@tender/contract';
-import { type AskAi, AiService } from '../ai/ai.service.js';
+import { AiService, type AskAi, quickly } from '../ai/ai.service.js';
+import { isExample } from '../bids/bid-sources.js';
 import { readBid, type SavedBid, saveDrafts, type SavedPromise } from '../bids/bids.queries.js';
 import { Database } from '../db/database.js';
 import type { VisitorId } from '../visitors/visitor-id.js';
@@ -26,6 +27,7 @@ export class WriterService {
     visitorId: VisitorId,
     address: PromiseAddress,
     onStep: (step: WriteStep) => Promise<void>,
+    atSpeed: (ask: AskAi) => AskAi = (ask) => ask,
   ): Promise<WriteResult> {
     const before = await this.database.asVisitor(visitorId, async (tx) =>
       findWork(await readBid(tx, visitorId, address.bidId), address),
@@ -38,7 +40,8 @@ export class WriterService {
       await onStep(task.name === writeSentence.name ? 'writing' : 'checking');
       return this.ai.ask(visitorId, task, input);
     };
-    const result = await writeDraft(ask, before.saved, before.promise);
+    const askAtSpeed = isExample(before.saved) ? atSpeed(ask) : quickly(ask);
+    const result = await writeDraft(askAtSpeed, before.saved, before.promise);
     if (result.kind !== 'written') {
       return result;
     }

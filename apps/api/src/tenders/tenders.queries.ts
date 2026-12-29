@@ -98,6 +98,18 @@ export async function saveTenderCheck(
     .where(eq(tender.id, tenderId));
 }
 
+export async function insertTender(
+  tx: Transaction,
+  { buyer, id, title }: Pick<TenderRow, 'id' | 'title' | 'buyer'>,
+  firstNotice: NoticeRow,
+  rules: readonly RuleVersionRow[],
+): Promise<void> {
+  const { rowCount } = await tx.insert(tender).values({ id, title, buyer }).onConflictDoNothing();
+  if (rowCount === 1) {
+    await insertNotice(tx, firstNotice, rules);
+  }
+}
+
 export async function insertNotice(
   tx: Transaction,
   newNotice: NoticeRow,

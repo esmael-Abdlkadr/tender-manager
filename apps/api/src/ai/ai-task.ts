@@ -1,11 +1,12 @@
 import { createHash } from 'node:crypto';
 import { z } from 'zod';
 import { modelNames } from './gemini.js';
-import type { LanguageModel, Question } from './language-model.js';
+import type { LanguageModel, Question, Speed } from './language-model.js';
 
 export type AiTask<Input extends object, Answer> = {
   name: string;
   version: number;
+  speed?: Speed;
   instructions: string;
   answerSchema: (input: Input) => z.ZodType<Answer>;
   findProblems: (answer: Answer, input: Input) => string[];
@@ -16,6 +17,10 @@ export type AskResult<Answer> =
   | { kind: 'busy' }
   | { kind: 'limitReached' }
   | { kind: 'noAnswer' };
+
+export function speedOf({ speed = 'careful' }: { speed?: Speed }): Speed {
+  return speed;
+}
 
 export async function askModels<Input extends object, Answer>(
   models: readonly LanguageModel[],
@@ -64,7 +69,7 @@ export function answerKey<Input extends object, Answer>(
 ): string {
   const question = toQuestion(task, input, []);
   return createHash('sha256')
-    .update(JSON.stringify([modelNames, task.name, task.version, question]))
+    .update(JSON.stringify([modelNames[speedOf(task)], task.name, task.version, question]))
     .digest('hex');
 }
 

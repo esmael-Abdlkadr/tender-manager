@@ -1,0 +1,1776 @@
+{
+    "uri": "https://www.find-tender.service.gov.uk/api/1.0/ocdsRecordPackages/ocds-h6vhtk-07d76b",
+    "publisher": {
+        "name": "Cabinet Office",
+        "scheme": "GB-GOR",
+        "uid": "D2",
+        "uri": "https://www.gov.uk/government/organisations/cabinet-office"
+    },
+    "publishedDate": "2026-12-22T10:48:03Z",
+    "license": "http://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/",
+    "publicationPolicy": "https://www.gov.uk/government/publications/open-contracting",
+    "version": "1.1",
+    "extensions": [
+        "https://standard.open-contracting.org/profiles/eu/latest/en/extension.json",
+        "https://raw.githubusercontent.com/open-contracting-extensions/ocds_amendment_rationale_classifications_extension/master/extension.json",
+        "https://raw.githubusercontent.com/open-contracting-extensions/ocds_budget_breakdown_extension/master/extension.json",
+        "https://raw.githubusercontent.com/open-contracting-extensions/ocds_contract_completion_extension/master/extension.json",
+        "https://raw.githubusercontent.com/open-contracting-extensions/ocds_documentation_extension/master/extension.json",
+        "https://raw.githubusercontent.com/open-contracting-extensions/ocds_pagination_extension/master/extension.json",
+        "https://raw.githubusercontent.com/open-contracting-extensions/ocds_suitability_extension/master/extension.json",
+        "https://raw.githubusercontent.com/portaledcahn/ocds_Links_extension/main/extension.json",
+        "https://raw.githubusercontent.com/cabinetoffice/ocds_uk_extension/main/extension.json"
+    ],
+    "packages": [
+        "https://www.find-tender.service.gov.uk/api/1.0/ocdsRecordPackages/ocds-h6vhtk-07d76b"
+    ],
+    "records": [
+        {
+            "ocid": "ocds-h6vhtk-07d76b",
+            "releases": [
+                {
+                    "ocid": "ocds-h6vhtk-07d76b",
+                    "id": "120683-2026",
+                    "tag": [
+                        "tender"
+                    ],
+                    "date": "2026-12-21T09:29:38Z",
+                    "initiationType": "tender",
+                    "parties": [
+                        {
+                            "name": "Oxford City Council",
+                            "id": "GB-PPON-PJQW-3663-YMYQ",
+                            "identifier": {
+                                "scheme": "GB-PPON",
+                                "id": "PJQW-3663-YMYQ"
+                            },
+                            "address": {
+                                "streetAddress": "Oxford Town Hall, St Aldates",
+                                "locality": "Oxford",
+                                "postalCode": "OX1 1BX",
+                                "country": "GB",
+                                "countryName": "United Kingdom",
+                                "region": "UKJ14"
+                            },
+                            "contactPoint": {
+                                "email": "Procurement@oxford.gov.uk"
+                            },
+                            "roles": [
+                                "buyer"
+                            ],
+                            "details": {
+                                "classifications": [
+                                    {
+                                        "scheme": "UK_CA_TYPE",
+                                        "id": "publicAuthoritySubCentralGovernment",
+                                        "description": "Public authority - sub-central government"
+                                    }
+                                ]
+                            }
+                        }
+                    ],
+                    "buyer": {
+                        "id": "GB-PPON-PJQW-3663-YMYQ",
+                        "name": "Oxford City Council"
+                    },
+                    "tender": {
+                        "id": "ocds-h6vhtk-07d76b",
+                        "legalBasis": {
+                            "id": "2023/54",
+                            "scheme": "UKPGA",
+                            "uri": "https://www.legislation.gov.uk/ukpga/2023/54/contents"
+                        },
+                        "title": "Corporate Geographic Information System (GIS)",
+                        "description": "The Council requires a corporate GIS solution to support spatial data creation, management, analysis, integration, publishing and collaboration. The solution must be capable of supporting current service requirements and future organisational change, including collaboration and data sharing with other councils in the context of Local Government Reorganisation (LGR).",
+                        "status": "active",
+                        "items": [
+                            {
+                                "id": "1",
+                                "additionalClassifications": [
+                                    {
+                                        "scheme": "CPV",
+                                        "id": "38221000",
+                                        "description": "Geographic information systems (GIS or equivalent)"
+                                    },
+                                    {
+                                        "scheme": "CPV",
+                                        "id": "48000000",
+                                        "description": "Software package and information systems"
+                                    },
+                                    {
+                                        "scheme": "CPV",
+                                        "id": "48326000",
+                                        "description": "Mapping software package"
+                                    },
+                                    {
+                                        "scheme": "CPV",
+                                        "id": "48326100",
+                                        "description": "Digital mapping system"
+                                    },
+                                    {
+                                        "scheme": "CPV",
+                                        "id": "72000000",
+                                        "description": "IT services: consulting, software development, Internet and support"
+                                    },
+                                    {
+                                        "scheme": "CPV",
+                                        "id": "72261000",
+                                        "description": "Software support services"
+                                    },
+                                    {
+                                        "scheme": "CPV",
+                                        "id": "72263000",
+                                        "description": "Software implementation services"
+                                    },
+                                    {
+                                        "scheme": "CPV",
+                                        "id": "72267000",
+                                        "description": "Software maintenance and repair services"
+                                    },
+                                    {
+                                        "scheme": "CPV",
+                                        "id": "72311100",
+                                        "description": "Data conversion services"
+                                    },
+                                    {
+                                        "scheme": "CPV",
+                                        "id": "72322000",
+                                        "description": "Data management services"
+                                    }
+                                ],
+                                "relatedLot": "1"
+                            }
+                        ],
+                        "value": {
+                            "amountGross": 263997,
+                            "currency": "GBP"
+                        },
+                        "procurementMethod": "open",
+                        "procurementMethodDetails": "Open procedure",
+                        "mainProcurementCategory": "services",
+                        "aboveThreshold": true,
+                        "coveredBy": [
+                            "GPA"
+                        ],
+                        "submissionMethodDetails": "https://in-tend.co.uk/ocfordcc",
+                        "submissionTerms": {
+                            "electronicSubmissionPolicy": "allowed",
+                            "languages": [
+                                "en"
+                            ]
+                        },
+                        "tenderPeriod": {
+                            "endDate": "2027-01-28T12:00:00+00:00"
+                        },
+                        "awardPeriod": {
+                            "endDate": "2027-02-19T23:59:59+00:00"
+                        },
+                        "lots": [
+                            {
+                                "id": "1",
+                                "status": "active",
+                                "value": {
+                                    "amountGross": 263997,
+                                    "currency": "AED"
+                                },
+                                "awardCriteria": {
+                                    "criteria": [
+                                        {
+                                            "type": "quality",
+                                            "name": "Quality",
+                                            "numbers": [
+                                                {
+                                                    "number": 60,
+                                                    "weight": "percentageExact"
+                                                }
+                                            ]
+                                        },
+                                        {
+                                            "type": "price",
+                                            "name": "Price",
+                                            "numbers": [
+                                                {
+                                                    "number": 40,
+                                                    "weight": "percentageExact"
+                                                }
+                                            ]
+                                        }
+                                    ]
+                                },
+                                "suitability": {
+                                    "sme": true
+                                },
+                                "contractPeriod": {
+                                    "startDate": "2027-04-21T00:00:00+01:00",
+                                    "endDate": "2028-04-21T23:59:59+01:00",
+                                    "maxExtentDate": "2030-04-21T23:59:59+01:00"
+                                },
+                                "hasRenewal": true,
+                                "renewal": {
+                                    "description": "period of 12 months, at the Council's discretion, up to a maximum contract period of three years, ending on 31 March 2030"
+                                },
+                                "description": null
+                            }
+                        ],
+                        "documents": [
+                            {
+                                "id": "conflictOfInterest",
+                                "documentType": "conflictOfInterest",
+                                "description": "Not published"
+                            },
+                            {
+                                "id": "120683-2026",
+                                "documentType": "tenderNotice",
+                                "noticeType": "UK4",
+                                "description": "Tender notice on Find a Tender",
+                                "url": "https://www.find-tender.service.gov.uk/Notice/120683-2026",
+                                "datePublished": "2026-12-21T09:29:38Z",
+                                "format": "text/html"
+                            }
+                        ]
+                    },
+                    "language": "en",
+                    "extensions": [
+                        "https://standard.open-contracting.org/profiles/eu/latest/en/extension.json",
+                        "https://raw.githubusercontent.com/open-contracting-extensions/ocds_amendment_rationale_classifications_extension/master/extension.json",
+                        "https://raw.githubusercontent.com/open-contracting-extensions/ocds_budget_breakdown_extension/master/extension.json",
+                        "https://raw.githubusercontent.com/open-contracting-extensions/ocds_contract_completion_extension/master/extension.json",
+                        "https://raw.githubusercontent.com/open-contracting-extensions/ocds_documentation_extension/master/extension.json",
+                        "https://raw.githubusercontent.com/open-contracting-extensions/ocds_pagination_extension/master/extension.json",
+                        "https://raw.githubusercontent.com/open-contracting-extensions/ocds_performance_failures_extension/master/extension.json",
+                        "https://raw.githubusercontent.com/open-contracting-extensions/ocds_suitability_extension/master/extension.json",
+                        "https://raw.githubusercontent.com/portaledcahn/ocds_Links_extension/main/extension.json",
+                        "https://raw.githubusercontent.com/cabinetoffice/ocds_uk_extension/main/extension.json"
+                    ]
+                },
+                {
+                    "id": "121141-2026",
+                    "tag": [
+                        "tenderUpdate"
+                    ],
+                    "date": "2026-12-22T08:24:12Z",
+                    "initiationType": "tender",
+                    "ocid": "ocds-h6vhtk-07d76b",
+                    "parties": [
+                        {
+                            "name": "Oxford City Council",
+                            "id": "GB-PPON-PJQW-3663-YMYQ",
+                            "identifier": {
+                                "scheme": "GB-PPON",
+                                "id": "PJQW-3663-YMYQ"
+                            },
+                            "address": {
+                                "streetAddress": "Oxford Town Hall, St Aldates",
+                                "locality": "Oxford",
+                                "postalCode": "OX1 1BX",
+                                "country": "GB",
+                                "countryName": "United Kingdom",
+                                "region": "UKJ14"
+                            },
+                            "contactPoint": {
+                                "email": "Procurement@oxford.gov.uk"
+                            },
+                            "roles": [
+                                "buyer"
+                            ],
+                            "details": {
+                                "classifications": [
+                                    {
+                                        "scheme": "UK_CA_TYPE",
+                                        "id": "publicAuthoritySubCentralGovernment",
+                                        "description": "Public authority - sub-central government"
+                                    }
+                                ]
+                            }
+                        }
+                    ],
+                    "buyer": {
+                        "id": "GB-PPON-PJQW-3663-YMYQ",
+                        "name": "Oxford City Council"
+                    },
+                    "tender": {
+                        "id": "ocds-h6vhtk-07d76b",
+                        "legalBasis": {
+                            "id": "2023/54",
+                            "scheme": "UKPGA",
+                            "uri": "https://www.legislation.gov.uk/ukpga/2023/54/contents"
+                        },
+                        "title": "Corporate Geographic Information System (GIS)",
+                        "description": "The Council requires a corporate GIS solution to support spatial data creation, management, analysis, integration, publishing and collaboration. The solution must be capable of supporting current service requirements and future organisational change, including collaboration and data sharing with other councils in the context of Local Government Reorganisation (LGR).",
+                        "status": "active",
+                        "items": [
+                            {
+                                "id": "1",
+                                "additionalClassifications": [
+                                    {
+                                        "scheme": "CPV",
+                                        "id": "38221000",
+                                        "description": "Geographic information systems (GIS or equivalent)"
+                                    },
+                                    {
+                                        "scheme": "CPV",
+                                        "id": "48000000",
+                                        "description": "Software package and information systems"
+                                    },
+                                    {
+                                        "scheme": "CPV",
+                                        "id": "48326000",
+                                        "description": "Mapping software package"
+                                    },
+                                    {
+                                        "scheme": "CPV",
+                                        "id": "48326100",
+                                        "description": "Digital mapping system"
+                                    },
+                                    {
+                                        "scheme": "CPV",
+                                        "id": "72000000",
+                                        "description": "IT services: consulting, software development, Internet and support"
+                                    },
+                                    {
+                                        "scheme": "CPV",
+                                        "id": "72261000",
+                                        "description": "Software support services"
+                                    },
+                                    {
+                                        "scheme": "CPV",
+                                        "id": "72263000",
+                                        "description": "Software implementation services"
+                                    },
+                                    {
+                                        "scheme": "CPV",
+                                        "id": "72267000",
+                                        "description": "Software maintenance and repair services"
+                                    },
+                                    {
+                                        "scheme": "CPV",
+                                        "id": "72311100",
+                                        "description": "Data conversion services"
+                                    },
+                                    {
+                                        "scheme": "CPV",
+                                        "id": "72322000",
+                                        "description": "Data management services"
+                                    }
+                                ],
+                                "relatedLot": "1"
+                            }
+                        ],
+                        "value": {
+                            "amountGross": 263997,
+                            "currency": "GBP"
+                        },
+                        "procurementMethod": "open",
+                        "procurementMethodDetails": "Open procedure",
+                        "mainProcurementCategory": "services",
+                        "aboveThreshold": true,
+                        "coveredBy": [
+                            "GPA"
+                        ],
+                        "submissionMethodDetails": "https://in-tend.co.uk/oxfordcc",
+                        "submissionTerms": {
+                            "electronicSubmissionPolicy": "allowed",
+                            "languages": [
+                                "en"
+                            ]
+                        },
+                        "tenderPeriod": {
+                            "endDate": "2027-01-28T12:00:00+00:00"
+                        },
+                        "awardPeriod": {
+                            "endDate": "2027-02-19T23:59:59+00:00"
+                        },
+                        "lots": [
+                            {
+                                "id": "1",
+                                "status": "active",
+                                "value": {
+                                    "amountGross": 263997,
+                                    "currency": "AED"
+                                },
+                                "awardCriteria": {
+                                    "criteria": [
+                                        {
+                                            "type": "quality",
+                                            "name": "Quality",
+                                            "numbers": [
+                                                {
+                                                    "number": 60,
+                                                    "weight": "percentageExact"
+                                                }
+                                            ]
+                                        },
+                                        {
+                                            "type": "price",
+                                            "name": "Price",
+                                            "numbers": [
+                                                {
+                                                    "number": 40,
+                                                    "weight": "percentageExact"
+                                                }
+                                            ]
+                                        }
+                                    ]
+                                },
+                                "suitability": {
+                                    "sme": true
+                                },
+                                "contractPeriod": {
+                                    "startDate": "2027-04-21T00:00:00+01:00",
+                                    "endDate": "2028-04-21T23:59:59+01:00",
+                                    "maxExtentDate": "2030-04-21T23:59:59+01:00"
+                                },
+                                "hasRenewal": true,
+                                "renewal": {
+                                    "description": "period of 12 months, at the Council's discretion, up to a maximum contract period of three years, ending on 31 March 2030"
+                                },
+                                "description": null
+                            }
+                        ],
+                        "documents": [
+                            {
+                                "id": "conflictOfInterest",
+                                "documentType": "conflictOfInterest",
+                                "description": "Not published"
+                            },
+                            {
+                                "id": "121141-2026",
+                                "documentType": "tenderNotice",
+                                "noticeType": "UK4",
+                                "description": "Tender notice on Find a Tender",
+                                "url": "https://www.find-tender.service.gov.uk/Notice/121141-2026",
+                                "datePublished": "2026-12-22T08:24:12Z",
+                                "format": "text/html"
+                            }
+                        ]
+                    },
+                    "language": "en",
+                    "extensions": [
+                        "https://standard.open-contracting.org/profiles/eu/latest/en/extension.json",
+                        "https://raw.githubusercontent.com/open-contracting-extensions/ocds_amendment_rationale_classifications_extension/master/extension.json",
+                        "https://raw.githubusercontent.com/open-contracting-extensions/ocds_budget_breakdown_extension/master/extension.json",
+                        "https://raw.githubusercontent.com/open-contracting-extensions/ocds_contract_completion_extension/master/extension.json",
+                        "https://raw.githubusercontent.com/open-contracting-extensions/ocds_documentation_extension/master/extension.json",
+                        "https://raw.githubusercontent.com/open-contracting-extensions/ocds_pagination_extension/master/extension.json",
+                        "https://raw.githubusercontent.com/open-contracting-extensions/ocds_performance_failures_extension/master/extension.json",
+                        "https://raw.githubusercontent.com/open-contracting-extensions/ocds_suitability_extension/master/extension.json",
+                        "https://raw.githubusercontent.com/portaledcahn/ocds_Links_extension/main/extension.json",
+                        "https://raw.githubusercontent.com/cabinetoffice/ocds_uk_extension/main/extension.json"
+                    ]
+                },
+                {
+                    "id": "121251-2026",
+                    "tag": [
+                        "tenderUpdate"
+                    ],
+                    "date": "2026-12-22T10:48:02Z",
+                    "initiationType": "tender",
+                    "ocid": "ocds-h6vhtk-07d76b",
+                    "parties": [
+                        {
+                            "name": "Oxford City Council",
+                            "id": "GB-PPON-PJQW-3663-YMYQ",
+                            "identifier": {
+                                "scheme": "GB-PPON",
+                                "id": "PJQW-3663-YMYQ"
+                            },
+                            "address": {
+                                "streetAddress": "Oxford Town Hall, St Aldates",
+                                "locality": "Oxford",
+                                "postalCode": "OX1 1BX",
+                                "country": "GB",
+                                "countryName": "United Kingdom",
+                                "region": "UKJ14"
+                            },
+                            "contactPoint": {
+                                "email": "Procurement@oxford.gov.uk"
+                            },
+                            "roles": [
+                                "buyer"
+                            ],
+                            "details": {
+                                "classifications": [
+                                    {
+                                        "scheme": "UK_CA_TYPE",
+                                        "id": "publicAuthoritySubCentralGovernment",
+                                        "description": "Public authority - sub-central government"
+                                    }
+                                ]
+                            }
+                        }
+                    ],
+                    "buyer": {
+                        "id": "GB-PPON-PJQW-3663-YMYQ",
+                        "name": "Oxford City Council"
+                    },
+                    "tender": {
+                        "id": "ocds-h6vhtk-07d76b",
+                        "legalBasis": {
+                            "id": "2023/54",
+                            "scheme": "UKPGA",
+                            "uri": "https://www.legislation.gov.uk/ukpga/2023/54/contents"
+                        },
+                        "title": "Corporate Geographic Information System (GIS)",
+                        "description": "The Council requires a corporate GIS solution to support spatial data creation, management, analysis, integration, publishing and collaboration. The solution must be capable of supporting current service requirements and future organisational change, including collaboration and data sharing with other councils in the context of Local Government Reorganisation (LGR).",
+                        "status": "active",
+                        "items": [
+                            {
+                                "id": "1",
+                                "additionalClassifications": [
+                                    {
+                                        "scheme": "CPV",
+                                        "id": "38221000",
+                                        "description": "Geographic information systems (GIS or equivalent)"
+                                    },
+                                    {
+                                        "scheme": "CPV",
+                                        "id": "48000000",
+                                        "description": "Software package and information systems"
+                                    },
+                                    {
+                                        "scheme": "CPV",
+                                        "id": "48326000",
+                                        "description": "Mapping software package"
+                                    },
+                                    {
+                                        "scheme": "CPV",
+                                        "id": "48326100",
+                                        "description": "Digital mapping system"
+                                    },
+                                    {
+                                        "scheme": "CPV",
+                                        "id": "72000000",
+                                        "description": "IT services: consulting, software development, Internet and support"
+                                    },
+                                    {
+                                        "scheme": "CPV",
+                                        "id": "72261000",
+                                        "description": "Software support services"
+                                    },
+                                    {
+                                        "scheme": "CPV",
+                                        "id": "72263000",
+                                        "description": "Software implementation services"
+                                    },
+                                    {
+                                        "scheme": "CPV",
+                                        "id": "72267000",
+                                        "description": "Software maintenance and repair services"
+                                    },
+                                    {
+                                        "scheme": "CPV",
+                                        "id": "72311100",
+                                        "description": "Data conversion services"
+                                    },
+                                    {
+                                        "scheme": "CPV",
+                                        "id": "72322000",
+                                        "description": "Data management services"
+                                    }
+                                ],
+                                "relatedLot": "1"
+                            }
+                        ],
+                        "value": {
+                            "amountGross": 263997,
+                            "currency": "GBP"
+                        },
+                        "procurementMethod": "open",
+                        "procurementMethodDetails": "Open procedure",
+                        "mainProcurementCategory": "services",
+                        "aboveThreshold": true,
+                        "coveredBy": [
+                            "GPA"
+                        ],
+                        "submissionMethodDetails": "https://in-tendhost.co.uk/oxfordcc",
+                        "submissionTerms": {
+                            "electronicSubmissionPolicy": "allowed",
+                            "languages": [
+                                "en"
+                            ]
+                        },
+                        "tenderPeriod": {
+                            "endDate": "2027-01-28T12:00:00+00:00"
+                        },
+                        "awardPeriod": {
+                            "endDate": "2027-02-19T23:59:59+00:00"
+                        },
+                        "lots": [
+                            {
+                                "id": "1",
+                                "status": "active",
+                                "value": {
+                                    "amountGross": 263997,
+                                    "currency": "AED"
+                                },
+                                "awardCriteria": {
+                                    "criteria": [
+                                        {
+                                            "type": "quality",
+                                            "name": "Quality",
+                                            "numbers": [
+                                                {
+                                                    "number": 60,
+                                                    "weight": "percentageExact"
+                                                }
+                                            ]
+                                        },
+                                        {
+                                            "type": "price",
+                                            "name": "Price",
+                                            "numbers": [
+                                                {
+                                                    "number": 40,
+                                                    "weight": "percentageExact"
+                                                }
+                                            ]
+                                        }
+                                    ]
+                                },
+                                "suitability": {
+                                    "sme": true
+                                },
+                                "contractPeriod": {
+                                    "startDate": "2027-04-21T00:00:00+01:00",
+                                    "endDate": "2028-04-21T23:59:59+01:00",
+                                    "maxExtentDate": "2030-04-21T23:59:59+01:00"
+                                },
+                                "hasRenewal": true,
+                                "renewal": {
+                                    "description": "period of 12 months, at the Council's discretion, up to a maximum contract period of three years, ending on 31 March 2030"
+                                },
+                                "description": null
+                            }
+                        ],
+                        "documents": [
+                            {
+                                "id": "conflictOfInterest",
+                                "documentType": "conflictOfInterest",
+                                "description": "Not published"
+                            },
+                            {
+                                "id": "121251-2026",
+                                "documentType": "tenderNotice",
+                                "noticeType": "UK4",
+                                "description": "Tender notice on Find a Tender",
+                                "url": "https://www.find-tender.service.gov.uk/Notice/121251-2026",
+                                "datePublished": "2026-12-22T10:48:02Z",
+                                "format": "text/html"
+                            }
+                        ]
+                    },
+                    "language": "en",
+                    "extensions": [
+                        "https://standard.open-contracting.org/profiles/eu/latest/en/extension.json",
+                        "https://raw.githubusercontent.com/open-contracting-extensions/ocds_amendment_rationale_classifications_extension/master/extension.json",
+                        "https://raw.githubusercontent.com/open-contracting-extensions/ocds_budget_breakdown_extension/master/extension.json",
+                        "https://raw.githubusercontent.com/open-contracting-extensions/ocds_contract_completion_extension/master/extension.json",
+                        "https://raw.githubusercontent.com/open-contracting-extensions/ocds_documentation_extension/master/extension.json",
+                        "https://raw.githubusercontent.com/open-contracting-extensions/ocds_pagination_extension/master/extension.json",
+                        "https://raw.githubusercontent.com/open-contracting-extensions/ocds_performance_failures_extension/master/extension.json",
+                        "https://raw.githubusercontent.com/open-contracting-extensions/ocds_suitability_extension/master/extension.json",
+                        "https://raw.githubusercontent.com/portaledcahn/ocds_Links_extension/main/extension.json",
+                        "https://raw.githubusercontent.com/cabinetoffice/ocds_uk_extension/main/extension.json"
+                    ]
+                }
+            ],
+            "compiledRelease": {
+                "tag": [
+                    "compiled"
+                ],
+                "id": "ocds-h6vhtk-07d76b-2026-12-22T10:48:02Z",
+                "date": "2026-12-22T10:48:02Z",
+                "ocid": "ocds-h6vhtk-07d76b",
+                "initiationType": "tender",
+                "parties": [
+                    {
+                        "id": "GB-PPON-PJQW-3663-YMYQ",
+                        "name": "Oxford City Council",
+                        "identifier": {
+                            "scheme": "GB-PPON",
+                            "id": "PJQW-3663-YMYQ"
+                        },
+                        "address": {
+                            "streetAddress": "Oxford Town Hall, St Aldates",
+                            "locality": "Oxford",
+                            "postalCode": "OX1 1BX",
+                            "country": "GB",
+                            "countryName": "United Kingdom",
+                            "region": "UKJ14"
+                        },
+                        "contactPoint": {
+                            "email": "Procurement@oxford.gov.uk"
+                        },
+                        "roles": [
+                            "buyer"
+                        ],
+                        "details": {
+                            "classifications": [
+                                {
+                                    "scheme": "UK_CA_TYPE",
+                                    "id": "publicAuthoritySubCentralGovernment",
+                                    "description": "Public authority - sub-central government"
+                                }
+                            ]
+                        }
+                    }
+                ],
+                "buyer": {
+                    "id": "GB-PPON-PJQW-3663-YMYQ",
+                    "name": "Oxford City Council"
+                },
+                "tender": {
+                    "id": "ocds-h6vhtk-07d76b",
+                    "legalBasis": {
+                        "id": "2023/54",
+                        "scheme": "UKPGA",
+                        "uri": "https://www.legislation.gov.uk/ukpga/2023/54/contents"
+                    },
+                    "title": "Corporate Geographic Information System (GIS)",
+                    "description": "The Council requires a corporate GIS solution to support spatial data creation, management, analysis, integration, publishing and collaboration. The solution must be capable of supporting current service requirements and future organisational change, including collaboration and data sharing with other councils in the context of Local Government Reorganisation (LGR).",
+                    "status": "active",
+                    "items": [
+                        {
+                            "id": "1",
+                            "additionalClassifications": [
+                                {
+                                    "scheme": "CPV",
+                                    "id": "38221000",
+                                    "description": "Geographic information systems (GIS or equivalent)"
+                                },
+                                {
+                                    "scheme": "CPV",
+                                    "id": "48000000",
+                                    "description": "Software package and information systems"
+                                },
+                                {
+                                    "scheme": "CPV",
+                                    "id": "48326000",
+                                    "description": "Mapping software package"
+                                },
+                                {
+                                    "scheme": "CPV",
+                                    "id": "48326100",
+                                    "description": "Digital mapping system"
+                                },
+                                {
+                                    "scheme": "CPV",
+                                    "id": "72000000",
+                                    "description": "IT services: consulting, software development, Internet and support"
+                                },
+                                {
+                                    "scheme": "CPV",
+                                    "id": "72261000",
+                                    "description": "Software support services"
+                                },
+                                {
+                                    "scheme": "CPV",
+                                    "id": "72263000",
+                                    "description": "Software implementation services"
+                                },
+                                {
+                                    "scheme": "CPV",
+                                    "id": "72267000",
+                                    "description": "Software maintenance and repair services"
+                                },
+                                {
+                                    "scheme": "CPV",
+                                    "id": "72311100",
+                                    "description": "Data conversion services"
+                                },
+                                {
+                                    "scheme": "CPV",
+                                    "id": "72322000",
+                                    "description": "Data management services"
+                                }
+                            ],
+                            "relatedLot": "1"
+                        }
+                    ],
+                    "value": {
+                        "amountGross": 263997,
+                        "currency": "GBP"
+                    },
+                    "procurementMethod": "open",
+                    "procurementMethodDetails": "Open procedure",
+                    "mainProcurementCategory": "services",
+                    "aboveThreshold": true,
+                    "coveredBy": [
+                        "GPA"
+                    ],
+                    "submissionMethodDetails": "https://in-tendhost.co.uk/oxfordcc",
+                    "submissionTerms": {
+                        "electronicSubmissionPolicy": "allowed",
+                        "languages": [
+                            "en"
+                        ]
+                    },
+                    "tenderPeriod": {
+                        "endDate": "2027-01-28T12:00:00+00:00"
+                    },
+                    "awardPeriod": {
+                        "endDate": "2027-02-19T23:59:59+00:00"
+                    },
+                    "lots": [
+                        {
+                            "id": "1",
+                            "status": "active",
+                            "value": {
+                                "amountGross": 263997,
+                                "currency": "AED"
+                            },
+                            "awardCriteria": {
+                                "criteria": [
+                                    {
+                                        "type": "quality",
+                                        "name": "Quality",
+                                        "numbers": [
+                                            {
+                                                "number": 60,
+                                                "weight": "percentageExact"
+                                            }
+                                        ]
+                                    },
+                                    {
+                                        "type": "price",
+                                        "name": "Price",
+                                        "numbers": [
+                                            {
+                                                "number": 40,
+                                                "weight": "percentageExact"
+                                            }
+                                        ]
+                                    }
+                                ]
+                            },
+                            "suitability": {
+                                "sme": true
+                            },
+                            "contractPeriod": {
+                                "startDate": "2027-04-21T00:00:00+01:00",
+                                "endDate": "2028-04-21T23:59:59+01:00",
+                                "maxExtentDate": "2030-04-21T23:59:59+01:00"
+                            },
+                            "hasRenewal": true,
+                            "renewal": {
+                                "description": "period of 12 months, at the Council's discretion, up to a maximum contract period of three years, ending on 31 March 2030"
+                            }
+                        }
+                    ],
+                    "documents": [
+                        {
+                            "id": "conflictOfInterest",
+                            "documentType": "conflictOfInterest",
+                            "description": "Not published"
+                        },
+                        {
+                            "id": "120683-2026",
+                            "documentType": "tenderNotice",
+                            "noticeType": "UK4",
+                            "description": "Tender notice on Find a Tender",
+                            "url": "https://www.find-tender.service.gov.uk/Notice/120683-2026",
+                            "datePublished": "2026-12-21T09:29:38Z",
+                            "format": "text/html"
+                        },
+                        {
+                            "id": "121141-2026",
+                            "documentType": "tenderNotice",
+                            "noticeType": "UK4",
+                            "description": "Tender notice on Find a Tender",
+                            "url": "https://www.find-tender.service.gov.uk/Notice/121141-2026",
+                            "datePublished": "2026-12-22T08:24:12Z",
+                            "format": "text/html"
+                        },
+                        {
+                            "id": "121251-2026",
+                            "documentType": "tenderNotice",
+                            "noticeType": "UK4",
+                            "description": "Tender notice on Find a Tender",
+                            "url": "https://www.find-tender.service.gov.uk/Notice/121251-2026",
+                            "datePublished": "2026-12-22T10:48:02Z",
+                            "format": "text/html"
+                        }
+                    ]
+                },
+                "language": "en",
+                "extensions": [
+                    "https://standard.open-contracting.org/profiles/eu/latest/en/extension.json",
+                    "https://raw.githubusercontent.com/open-contracting-extensions/ocds_amendment_rationale_classifications_extension/master/extension.json",
+                    "https://raw.githubusercontent.com/open-contracting-extensions/ocds_budget_breakdown_extension/master/extension.json",
+                    "https://raw.githubusercontent.com/open-contracting-extensions/ocds_contract_completion_extension/master/extension.json",
+                    "https://raw.githubusercontent.com/open-contracting-extensions/ocds_documentation_extension/master/extension.json",
+                    "https://raw.githubusercontent.com/open-contracting-extensions/ocds_pagination_extension/master/extension.json",
+                    "https://raw.githubusercontent.com/open-contracting-extensions/ocds_performance_failures_extension/master/extension.json",
+                    "https://raw.githubusercontent.com/open-contracting-extensions/ocds_suitability_extension/master/extension.json",
+                    "https://raw.githubusercontent.com/portaledcahn/ocds_Links_extension/main/extension.json",
+                    "https://raw.githubusercontent.com/cabinetoffice/ocds_uk_extension/main/extension.json"
+                ]
+            },
+            "versionedRelease": {
+                "ocid": "ocds-h6vhtk-07d76b",
+                "initiationType": [
+                    {
+                        "releaseID": "120683-2026",
+                        "releaseDate": "2026-12-21T09:29:38Z",
+                        "releaseTag": [
+                            "tender"
+                        ],
+                        "value": "tender"
+                    }
+                ],
+                "parties": [
+                    {
+                        "id": "GB-PPON-PJQW-3663-YMYQ",
+                        "name": [
+                            {
+                                "releaseID": "120683-2026",
+                                "releaseDate": "2026-12-21T09:29:38Z",
+                                "releaseTag": [
+                                    "tender"
+                                ],
+                                "value": "Oxford City Council"
+                            }
+                        ],
+                        "identifier": {
+                            "scheme": [
+                                {
+                                    "releaseID": "120683-2026",
+                                    "releaseDate": "2026-12-21T09:29:38Z",
+                                    "releaseTag": [
+                                        "tender"
+                                    ],
+                                    "value": "GB-PPON"
+                                }
+                            ],
+                            "id": [
+                                {
+                                    "releaseID": "120683-2026",
+                                    "releaseDate": "2026-12-21T09:29:38Z",
+                                    "releaseTag": [
+                                        "tender"
+                                    ],
+                                    "value": "PJQW-3663-YMYQ"
+                                }
+                            ]
+                        },
+                        "address": {
+                            "streetAddress": [
+                                {
+                                    "releaseID": "120683-2026",
+                                    "releaseDate": "2026-12-21T09:29:38Z",
+                                    "releaseTag": [
+                                        "tender"
+                                    ],
+                                    "value": "Oxford Town Hall, St Aldates"
+                                }
+                            ],
+                            "locality": [
+                                {
+                                    "releaseID": "120683-2026",
+                                    "releaseDate": "2026-12-21T09:29:38Z",
+                                    "releaseTag": [
+                                        "tender"
+                                    ],
+                                    "value": "Oxford"
+                                }
+                            ],
+                            "postalCode": [
+                                {
+                                    "releaseID": "120683-2026",
+                                    "releaseDate": "2026-12-21T09:29:38Z",
+                                    "releaseTag": [
+                                        "tender"
+                                    ],
+                                    "value": "OX1 1BX"
+                                }
+                            ],
+                            "country": [
+                                {
+                                    "releaseID": "120683-2026",
+                                    "releaseDate": "2026-12-21T09:29:38Z",
+                                    "releaseTag": [
+                                        "tender"
+                                    ],
+                                    "value": "GB"
+                                }
+                            ],
+                            "countryName": [
+                                {
+                                    "releaseID": "120683-2026",
+                                    "releaseDate": "2026-12-21T09:29:38Z",
+                                    "releaseTag": [
+                                        "tender"
+                                    ],
+                                    "value": "United Kingdom"
+                                }
+                            ],
+                            "region": [
+                                {
+                                    "releaseID": "120683-2026",
+                                    "releaseDate": "2026-12-21T09:29:38Z",
+                                    "releaseTag": [
+                                        "tender"
+                                    ],
+                                    "value": "UKJ14"
+                                }
+                            ]
+                        },
+                        "contactPoint": {
+                            "email": [
+                                {
+                                    "releaseID": "120683-2026",
+                                    "releaseDate": "2026-12-21T09:29:38Z",
+                                    "releaseTag": [
+                                        "tender"
+                                    ],
+                                    "value": "Procurement@oxford.gov.uk"
+                                }
+                            ]
+                        },
+                        "roles": [
+                            {
+                                "releaseID": "120683-2026",
+                                "releaseDate": "2026-12-21T09:29:38Z",
+                                "releaseTag": [
+                                    "tender"
+                                ],
+                                "value": [
+                                    "buyer"
+                                ]
+                            }
+                        ],
+                        "details": {
+                            "classifications": [
+                                {
+                                    "releaseID": "120683-2026",
+                                    "releaseDate": "2026-12-21T09:29:38Z",
+                                    "releaseTag": [
+                                        "tender"
+                                    ],
+                                    "value": [
+                                        {
+                                            "scheme": "UK_CA_TYPE",
+                                            "id": "publicAuthoritySubCentralGovernment",
+                                            "description": "Public authority - sub-central government"
+                                        }
+                                    ]
+                                }
+                            ]
+                        }
+                    }
+                ],
+                "buyer": {
+                    "id": [
+                        {
+                            "releaseID": "120683-2026",
+                            "releaseDate": "2026-12-21T09:29:38Z",
+                            "releaseTag": [
+                                "tender"
+                            ],
+                            "value": "GB-PPON-PJQW-3663-YMYQ"
+                        }
+                    ],
+                    "name": [
+                        {
+                            "releaseID": "120683-2026",
+                            "releaseDate": "2026-12-21T09:29:38Z",
+                            "releaseTag": [
+                                "tender"
+                            ],
+                            "value": "Oxford City Council"
+                        }
+                    ]
+                },
+                "tender": {
+                    "id": [
+                        {
+                            "releaseID": "120683-2026",
+                            "releaseDate": "2026-12-21T09:29:38Z",
+                            "releaseTag": [
+                                "tender"
+                            ],
+                            "value": "ocds-h6vhtk-07d76b"
+                        }
+                    ],
+                    "legalBasis": {
+                        "id": [
+                            {
+                                "releaseID": "120683-2026",
+                                "releaseDate": "2026-12-21T09:29:38Z",
+                                "releaseTag": [
+                                    "tender"
+                                ],
+                                "value": "2023/54"
+                            }
+                        ],
+                        "scheme": [
+                            {
+                                "releaseID": "120683-2026",
+                                "releaseDate": "2026-12-21T09:29:38Z",
+                                "releaseTag": [
+                                    "tender"
+                                ],
+                                "value": "UKPGA"
+                            }
+                        ],
+                        "uri": [
+                            {
+                                "releaseID": "120683-2026",
+                                "releaseDate": "2026-12-21T09:29:38Z",
+                                "releaseTag": [
+                                    "tender"
+                                ],
+                                "value": "https://www.legislation.gov.uk/ukpga/2023/54/contents"
+                            }
+                        ]
+                    },
+                    "title": [
+                        {
+                            "releaseID": "120683-2026",
+                            "releaseDate": "2026-12-21T09:29:38Z",
+                            "releaseTag": [
+                                "tender"
+                            ],
+                            "value": "Corporate Geographic Information System (GIS)"
+                        }
+                    ],
+                    "description": [
+                        {
+                            "releaseID": "120683-2026",
+                            "releaseDate": "2026-12-21T09:29:38Z",
+                            "releaseTag": [
+                                "tender"
+                            ],
+                            "value": "The Council requires a corporate GIS solution to support spatial data creation, management, analysis, integration, publishing and collaboration. The solution must be capable of supporting current service requirements and future organisational change, including collaboration and data sharing with other councils in the context of Local Government Reorganisation (LGR)."
+                        }
+                    ],
+                    "status": [
+                        {
+                            "releaseID": "120683-2026",
+                            "releaseDate": "2026-12-21T09:29:38Z",
+                            "releaseTag": [
+                                "tender"
+                            ],
+                            "value": "active"
+                        }
+                    ],
+                    "items": [
+                        {
+                            "id": "1",
+                            "additionalClassifications": [
+                                {
+                                    "releaseID": "120683-2026",
+                                    "releaseDate": "2026-12-21T09:29:38Z",
+                                    "releaseTag": [
+                                        "tender"
+                                    ],
+                                    "value": [
+                                        {
+                                            "scheme": "CPV",
+                                            "id": "38221000",
+                                            "description": "Geographic information systems (GIS or equivalent)"
+                                        },
+                                        {
+                                            "scheme": "CPV",
+                                            "id": "48000000",
+                                            "description": "Software package and information systems"
+                                        },
+                                        {
+                                            "scheme": "CPV",
+                                            "id": "48326000",
+                                            "description": "Mapping software package"
+                                        },
+                                        {
+                                            "scheme": "CPV",
+                                            "id": "48326100",
+                                            "description": "Digital mapping system"
+                                        },
+                                        {
+                                            "scheme": "CPV",
+                                            "id": "72000000",
+                                            "description": "IT services: consulting, software development, Internet and support"
+                                        },
+                                        {
+                                            "scheme": "CPV",
+                                            "id": "72261000",
+                                            "description": "Software support services"
+                                        },
+                                        {
+                                            "scheme": "CPV",
+                                            "id": "72263000",
+                                            "description": "Software implementation services"
+                                        },
+                                        {
+                                            "scheme": "CPV",
+                                            "id": "72267000",
+                                            "description": "Software maintenance and repair services"
+                                        },
+                                        {
+                                            "scheme": "CPV",
+                                            "id": "72311100",
+                                            "description": "Data conversion services"
+                                        },
+                                        {
+                                            "scheme": "CPV",
+                                            "id": "72322000",
+                                            "description": "Data management services"
+                                        }
+                                    ]
+                                }
+                            ],
+                            "relatedLot": [
+                                {
+                                    "releaseID": "120683-2026",
+                                    "releaseDate": "2026-12-21T09:29:38Z",
+                                    "releaseTag": [
+                                        "tender"
+                                    ],
+                                    "value": "1"
+                                }
+                            ]
+                        }
+                    ],
+                    "value": {
+                        "amountGross": [
+                            {
+                                "releaseID": "120683-2026",
+                                "releaseDate": "2026-12-21T09:29:38Z",
+                                "releaseTag": [
+                                    "tender"
+                                ],
+                                "value": 263997
+                            }
+                        ],
+                        "currency": [
+                            {
+                                "releaseID": "120683-2026",
+                                "releaseDate": "2026-12-21T09:29:38Z",
+                                "releaseTag": [
+                                    "tender"
+                                ],
+                                "value": "GBP"
+                            }
+                        ]
+                    },
+                    "procurementMethod": [
+                        {
+                            "releaseID": "120683-2026",
+                            "releaseDate": "2026-12-21T09:29:38Z",
+                            "releaseTag": [
+                                "tender"
+                            ],
+                            "value": "open"
+                        }
+                    ],
+                    "procurementMethodDetails": [
+                        {
+                            "releaseID": "120683-2026",
+                            "releaseDate": "2026-12-21T09:29:38Z",
+                            "releaseTag": [
+                                "tender"
+                            ],
+                            "value": "Open procedure"
+                        }
+                    ],
+                    "mainProcurementCategory": [
+                        {
+                            "releaseID": "120683-2026",
+                            "releaseDate": "2026-12-21T09:29:38Z",
+                            "releaseTag": [
+                                "tender"
+                            ],
+                            "value": "services"
+                        }
+                    ],
+                    "aboveThreshold": [
+                        {
+                            "releaseID": "120683-2026",
+                            "releaseDate": "2026-12-21T09:29:38Z",
+                            "releaseTag": [
+                                "tender"
+                            ],
+                            "value": true
+                        }
+                    ],
+                    "coveredBy": [
+                        {
+                            "releaseID": "120683-2026",
+                            "releaseDate": "2026-12-21T09:29:38Z",
+                            "releaseTag": [
+                                "tender"
+                            ],
+                            "value": [
+                                "GPA"
+                            ]
+                        }
+                    ],
+                    "submissionMethodDetails": [
+                        {
+                            "releaseID": "120683-2026",
+                            "releaseDate": "2026-12-21T09:29:38Z",
+                            "releaseTag": [
+                                "tender"
+                            ],
+                            "value": "https://in-tend.co.uk/ocfordcc"
+                        },
+                        {
+                            "releaseID": "121141-2026",
+                            "releaseDate": "2026-12-22T08:24:12Z",
+                            "releaseTag": [
+                                "tenderUpdate"
+                            ],
+                            "value": "https://in-tend.co.uk/oxfordcc"
+                        },
+                        {
+                            "releaseID": "121251-2026",
+                            "releaseDate": "2026-12-22T10:48:02Z",
+                            "releaseTag": [
+                                "tenderUpdate"
+                            ],
+                            "value": "https://in-tendhost.co.uk/oxfordcc"
+                        }
+                    ],
+                    "submissionTerms": {
+                        "electronicSubmissionPolicy": [
+                            {
+                                "releaseID": "120683-2026",
+                                "releaseDate": "2026-12-21T09:29:38Z",
+                                "releaseTag": [
+                                    "tender"
+                                ],
+                                "value": "allowed"
+                            }
+                        ],
+                        "languages": [
+                            {
+                                "releaseID": "120683-2026",
+                                "releaseDate": "2026-12-21T09:29:38Z",
+                                "releaseTag": [
+                                    "tender"
+                                ],
+                                "value": [
+                                    "en"
+                                ]
+                            }
+                        ]
+                    },
+                    "tenderPeriod": {
+                        "endDate": [
+                            {
+                                "releaseID": "120683-2026",
+                                "releaseDate": "2026-12-21T09:29:38Z",
+                                "releaseTag": [
+                                    "tender"
+                                ],
+                                "value": "2027-01-28T12:00:00+00:00"
+                            }
+                        ]
+                    },
+                    "awardPeriod": {
+                        "endDate": [
+                            {
+                                "releaseID": "120683-2026",
+                                "releaseDate": "2026-12-21T09:29:38Z",
+                                "releaseTag": [
+                                    "tender"
+                                ],
+                                "value": "2027-02-19T23:59:59+00:00"
+                            }
+                        ]
+                    },
+                    "lots": [
+                        {
+                            "id": "1",
+                            "status": [
+                                {
+                                    "releaseID": "120683-2026",
+                                    "releaseDate": "2026-12-21T09:29:38Z",
+                                    "releaseTag": [
+                                        "tender"
+                                    ],
+                                    "value": "active"
+                                }
+                            ],
+                            "value": {
+                                "amountGross": [
+                                    {
+                                        "releaseID": "120683-2026",
+                                        "releaseDate": "2026-12-21T09:29:38Z",
+                                        "releaseTag": [
+                                            "tender"
+                                        ],
+                                        "value": 263997
+                                    }
+                                ],
+                                "currency": [
+                                    {
+                                        "releaseID": "120683-2026",
+                                        "releaseDate": "2026-12-21T09:29:38Z",
+                                        "releaseTag": [
+                                            "tender"
+                                        ],
+                                        "value": "AED"
+                                    }
+                                ]
+                            },
+                            "awardCriteria": {
+                                "criteria": [
+                                    {
+                                        "releaseID": "120683-2026",
+                                        "releaseDate": "2026-12-21T09:29:38Z",
+                                        "releaseTag": [
+                                            "tender"
+                                        ],
+                                        "value": [
+                                            {
+                                                "type": "quality",
+                                                "name": "Quality",
+                                                "numbers": [
+                                                    {
+                                                        "number": 60,
+                                                        "weight": "percentageExact"
+                                                    }
+                                                ]
+                                            },
+                                            {
+                                                "type": "price",
+                                                "name": "Price",
+                                                "numbers": [
+                                                    {
+                                                        "number": 40,
+                                                        "weight": "percentageExact"
+                                                    }
+                                                ]
+                                            }
+                                        ]
+                                    }
+                                ]
+                            },
+                            "suitability": {
+                                "sme": [
+                                    {
+                                        "releaseID": "120683-2026",
+                                        "releaseDate": "2026-12-21T09:29:38Z",
+                                        "releaseTag": [
+                                            "tender"
+                                        ],
+                                        "value": true
+                                    }
+                                ]
+                            },
+                            "contractPeriod": {
+                                "startDate": [
+                                    {
+                                        "releaseID": "120683-2026",
+                                        "releaseDate": "2026-12-21T09:29:38Z",
+                                        "releaseTag": [
+                                            "tender"
+                                        ],
+                                        "value": "2027-04-21T00:00:00+01:00"
+                                    }
+                                ],
+                                "endDate": [
+                                    {
+                                        "releaseID": "120683-2026",
+                                        "releaseDate": "2026-12-21T09:29:38Z",
+                                        "releaseTag": [
+                                            "tender"
+                                        ],
+                                        "value": "2028-04-21T23:59:59+01:00"
+                                    }
+                                ],
+                                "maxExtentDate": [
+                                    {
+                                        "releaseID": "120683-2026",
+                                        "releaseDate": "2026-12-21T09:29:38Z",
+                                        "releaseTag": [
+                                            "tender"
+                                        ],
+                                        "value": "2030-04-21T23:59:59+01:00"
+                                    }
+                                ]
+                            },
+                            "hasRenewal": [
+                                {
+                                    "releaseID": "120683-2026",
+                                    "releaseDate": "2026-12-21T09:29:38Z",
+                                    "releaseTag": [
+                                        "tender"
+                                    ],
+                                    "value": true
+                                }
+                            ],
+                            "renewal": {
+                                "description": [
+                                    {
+                                        "releaseID": "120683-2026",
+                                        "releaseDate": "2026-12-21T09:29:38Z",
+                                        "releaseTag": [
+                                            "tender"
+                                        ],
+                                        "value": "period of 12 months, at the Council's discretion, up to a maximum contract period of three years, ending on 31 March 2030"
+                                    }
+                                ]
+                            },
+                            "description": [
+                                {
+                                    "releaseID": "120683-2026",
+                                    "releaseDate": "2026-12-21T09:29:38Z",
+                                    "releaseTag": [
+                                        "tender"
+                                    ],
+                                    "value": null
+                                }
+                            ]
+                        }
+                    ],
+                    "documents": [
+                        {
+                            "id": "conflictOfInterest",
+                            "documentType": [
+                                {
+                                    "releaseID": "120683-2026",
+                                    "releaseDate": "2026-12-21T09:29:38Z",
+                                    "releaseTag": [
+                                        "tender"
+                                    ],
+                                    "value": "conflictOfInterest"
+                                }
+                            ],
+                            "description": [
+                                {
+                                    "releaseID": "120683-2026",
+                                    "releaseDate": "2026-12-21T09:29:38Z",
+                                    "releaseTag": [
+                                        "tender"
+                                    ],
+                                    "value": "Not published"
+                                }
+                            ]
+                        },
+                        {
+                            "id": "120683-2026",
+                            "documentType": [
+                                {
+                                    "releaseID": "120683-2026",
+                                    "releaseDate": "2026-12-21T09:29:38Z",
+                                    "releaseTag": [
+                                        "tender"
+                                    ],
+                                    "value": "tenderNotice"
+                                }
+                            ],
+                            "noticeType": [
+                                {
+                                    "releaseID": "120683-2026",
+                                    "releaseDate": "2026-12-21T09:29:38Z",
+                                    "releaseTag": [
+                                        "tender"
+                                    ],
+                                    "value": "UK4"
+                                }
+                            ],
+                            "description": [
+                                {
+                                    "releaseID": "120683-2026",
+                                    "releaseDate": "2026-12-21T09:29:38Z",
+                                    "releaseTag": [
+                                        "tender"
+                                    ],
+                                    "value": "Tender notice on Find a Tender"
+                                }
+                            ],
+                            "url": [
+                                {
+                                    "releaseID": "120683-2026",
+                                    "releaseDate": "2026-12-21T09:29:38Z",
+                                    "releaseTag": [
+                                        "tender"
+                                    ],
+                                    "value": "https://www.find-tender.service.gov.uk/Notice/120683-2026"
+                                }
+                            ],
+                            "datePublished": [
+                                {
+                                    "releaseID": "120683-2026",
+                                    "releaseDate": "2026-12-21T09:29:38Z",
+                                    "releaseTag": [
+                                        "tender"
+                                    ],
+                                    "value": "2026-12-21T09:29:38Z"
+                                }
+                            ],
+                            "format": [
+                                {
+                                    "releaseID": "120683-2026",
+                                    "releaseDate": "2026-12-21T09:29:38Z",
+                                    "releaseTag": [
+                                        "tender"
+                                    ],
+                                    "value": "text/html"
+                                }
+                            ]
+                        },
+                        {
+                            "id": "121141-2026",
+                            "documentType": [
+                                {
+                                    "releaseID": "121141-2026",
+                                    "releaseDate": "2026-12-22T08:24:12Z",
+                                    "releaseTag": [
+                                        "tenderUpdate"
+                                    ],
+                                    "value": "tenderNotice"
+                                }
+                            ],
+                            "noticeType": [
+                                {
+                                    "releaseID": "121141-2026",
+                                    "releaseDate": "2026-12-22T08:24:12Z",
+                                    "releaseTag": [
+                                        "tenderUpdate"
+                                    ],
+                                    "value": "UK4"
+                                }
+                            ],
+                            "description": [
+                                {
+                                    "releaseID": "121141-2026",
+                                    "releaseDate": "2026-12-22T08:24:12Z",
+                                    "releaseTag": [
+                                        "tenderUpdate"
+                                    ],
+                                    "value": "Tender notice on Find a Tender"
+                                }
+                            ],
+                            "url": [
+                                {
+                                    "releaseID": "121141-2026",
+                                    "releaseDate": "2026-12-22T08:24:12Z",
+                                    "releaseTag": [
+                                        "tenderUpdate"
+                                    ],
+                                    "value": "https://www.find-tender.service.gov.uk/Notice/121141-2026"
+                                }
+                            ],
+                            "datePublished": [
+                                {
+                                    "releaseID": "121141-2026",
+                                    "releaseDate": "2026-12-22T08:24:12Z",
+                                    "releaseTag": [
+                                        "tenderUpdate"
+                                    ],
+                                    "value": "2026-12-22T08:24:12Z"
+                                }
+                            ],
+                            "format": [
+                                {
+                                    "releaseID": "121141-2026",
+                                    "releaseDate": "2026-12-22T08:24:12Z",
+                                    "releaseTag": [
+                                        "tenderUpdate"
+                                    ],
+                                    "value": "text/html"
+                                }
+                            ]
+                        },
+                        {
+                            "id": "121251-2026",
+                            "documentType": [
+                                {
+                                    "releaseID": "121251-2026",
+                                    "releaseDate": "2026-12-22T10:48:02Z",
+                                    "releaseTag": [
+                                        "tenderUpdate"
+                                    ],
+                                    "value": "tenderNotice"
+                                }
+                            ],
+                            "noticeType": [
+                                {
+                                    "releaseID": "121251-2026",
+                                    "releaseDate": "2026-12-22T10:48:02Z",
+                                    "releaseTag": [
+                                        "tenderUpdate"
+                                    ],
+                                    "value": "UK4"
+                                }
+                            ],
+                            "description": [
+                                {
+                                    "releaseID": "121251-2026",
+                                    "releaseDate": "2026-12-22T10:48:02Z",
+                                    "releaseTag": [
+                                        "tenderUpdate"
+                                    ],
+                                    "value": "Tender notice on Find a Tender"
+                                }
+                            ],
+                            "url": [
+                                {
+                                    "releaseID": "121251-2026",
+                                    "releaseDate": "2026-12-22T10:48:02Z",
+                                    "releaseTag": [
+                                        "tenderUpdate"
+                                    ],
+                                    "value": "https://www.find-tender.service.gov.uk/Notice/121251-2026"
+                                }
+                            ],
+                            "datePublished": [
+                                {
+                                    "releaseID": "121251-2026",
+                                    "releaseDate": "2026-12-22T10:48:02Z",
+                                    "releaseTag": [
+                                        "tenderUpdate"
+                                    ],
+                                    "value": "2026-12-22T10:48:02Z"
+                                }
+                            ],
+                            "format": [
+                                {
+                                    "releaseID": "121251-2026",
+                                    "releaseDate": "2026-12-22T10:48:02Z",
+                                    "releaseTag": [
+                                        "tenderUpdate"
+                                    ],
+                                    "value": "text/html"
+                                }
+                            ]
+                        }
+                    ]
+                },
+                "language": [
+                    {
+                        "releaseID": "120683-2026",
+                        "releaseDate": "2026-12-21T09:29:38Z",
+                        "releaseTag": [
+                            "tender"
+                        ],
+                        "value": "en"
+                    }
+                ],
+                "extensions": [
+                    {
+                        "releaseID": "120683-2026",
+                        "releaseDate": "2026-12-21T09:29:38Z",
+                        "releaseTag": [
+                            "tender"
+                        ],
+                        "value": [
+                            "https://standard.open-contracting.org/profiles/eu/latest/en/extension.json",
+                            "https://raw.githubusercontent.com/open-contracting-extensions/ocds_amendment_rationale_classifications_extension/master/extension.json",
+                            "https://raw.githubusercontent.com/open-contracting-extensions/ocds_budget_breakdown_extension/master/extension.json",
+                            "https://raw.githubusercontent.com/open-contracting-extensions/ocds_contract_completion_extension/master/extension.json",
+                            "https://raw.githubusercontent.com/open-contracting-extensions/ocds_documentation_extension/master/extension.json",
+                            "https://raw.githubusercontent.com/open-contracting-extensions/ocds_pagination_extension/master/extension.json",
+                            "https://raw.githubusercontent.com/open-contracting-extensions/ocds_performance_failures_extension/master/extension.json",
+                            "https://raw.githubusercontent.com/open-contracting-extensions/ocds_suitability_extension/master/extension.json",
+                            "https://raw.githubusercontent.com/portaledcahn/ocds_Links_extension/main/extension.json",
+                            "https://raw.githubusercontent.com/cabinetoffice/ocds_uk_extension/main/extension.json"
+                        ]
+                    }
+                ]
+            }
+        }
+    ]
+}

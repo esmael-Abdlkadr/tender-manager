@@ -2,10 +2,19 @@ import { splitSentence, sourcesOfSentence } from '@tender/engine';
 import { formatAmount } from './format.js';
 import { formatValue, type TitledSources } from './format-value.js';
 
+const longestTitle = 64;
+
 export function toPlainText(sentence: string, sources: TitledSources): string {
   return splitSentence(sentence)
     .map((part) => (part.kind === 'text' ? part.text : formatPlace(part.sourceId, sources)))
     .join('');
+}
+
+export function shortenTitle(title: string): string {
+  if (title.length <= longestTitle) {
+    return title;
+  }
+  return `${title.slice(0, title.lastIndexOf(' ', longestTitle - 1)).replace(/[\s,;:–-]+$/, '')}…`;
 }
 
 export function formatPlace(sourceId: string, sources: TitledSources): string {

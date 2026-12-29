@@ -44,7 +44,9 @@ Return one entry in "answers" for each question, with the id of the question in 
 - sentence: what the company says to the buyer, in simple and friendly English, 1 to 4 short sentences. Answer the question first.
 ${sentenceRules}
 - Name each fact that proves the answer, with its place. The buyer gives marks for proof.
-- If no fact answers the question, say only what the facts prove. Do not fill the gap with a promise.
+- The company has no other products, services, skills or experience than the ones in "facts". Never write "we offer", "we provide", "our solution" or "we have experience" with something that no fact names, even if the buyer asks for it.
+- If no fact answers the question, write 1 short sentence with the closest fact. A person adds the missing proof later. Do not hide the gap with a promise.
+- Never write how many marks a question has. That is a hint for the company, not an answer.
 - meaning: tell the company in 1 short sentence what the buyer looks at here and why this answer fits. Talk about "we" and "our", not "you". Do not repeat the sentence, and do not write a place here.
 
 If the input has "problems", your last answer was wrong for these reasons. Correct them.`,
@@ -55,12 +57,16 @@ function findProblems({ answers }: WrittenAnswers, input: AnswersInput): string[
 
   return questions.flatMap(({ id, rules }) => {
     const [answer, ...others] = answers.filter(({ questionId }) => questionId === id);
+    const weights = rules.filter(({ value }) => value.endsWith('of the marks'));
     if (!answer || others.length > 0) {
       return [`The question "${id}" must have one answer.`];
     }
     return [
       ...findWrongPlaces(answer.sentence, [...facts, ...rules]),
       ...findMeaningProblems(answer.meaning, input),
+      ...weights
+        .filter((rule) => answer.sentence.includes(`{${rule.id}}`))
+        .map((rule) => `Do not write {${rule.id}}. It says only how many marks the question has.`),
     ].map((problem) => `${id}: ${problem}`);
   });
 }

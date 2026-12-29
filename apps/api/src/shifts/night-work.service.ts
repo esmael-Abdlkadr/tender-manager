@@ -1,0 +1,381 @@
+import { Injectable, Logger } from '@nestjs/common';
+import type { Bid, JudgedTender, MorningDecision, ShiftAgent } from '@tender/contract';
+import {
+  formatCount,
+  formatDate,
+  formatMove,
+  formatReason,
+  formatValue,
+  shortenTitle,
+  toPlainText,
+} from '@tender/text';
+import { AiService, type AskAi, quickly } from '../ai/ai.service.js';
+import { BidStarterService, type StartResult } from '../bids/bid-starter.service.js';
+import { isFirstDraftOpen, toTitledSources } from '../bids/bid-sources.js';
+import { listBidTenders, readBid, readOpenBids, saveDrafts } from '../bids/bids.queries.js';
+import { BidsService } from '../bids/bids.service.js';
+import { toBid } from '../bids/saved-bid.js';
+import { Database } from '../db/database.js';
+import { FirstDraftService } from '../first-draft/first-draft.service.js';
+import { insertObjections } from '../helpers/helpers.queries.js';
+import { findDrafted, reviewBid } from '../review/review-bid.js';
+import { chooseTenders, toChoiceInput } from '../scout/choose-tenders.js';
+import type { FoundTenderRow } from '../scout/found-tender.js';
+import { ScoutService, type ScoutWork } from '../scout/scout.service.js';
+import type { VisitorId } from '../visitors/visitor-id.js';
+import { lockVisitor } from '../visitors/visitors.queries.js';
+import { WriterService } from '../writer/writer.service.js';
+import { readDecisions } from './decisions.js';
+import type { NewStep } from './shifts.queries.js';
+
+export type AddStep = (step: NewStep) => Promise<void>;
+
+type Worker = { visitorId: VisitorId; addStep: AddStep };
+type Candidate = ScoutWork['tenders'][number];
+
+const bidsPerNight = 3;
+const shortestTime = 3 * 24 * 3_600_000;
+
+@Injectable()
+export class NightWorkService {
+  private readonly logger = new Logger(NightWorkService.name);
+
+  constructor(
+    private readonly database: Database,
+    private readonly ai: AiService,
+    private readonly scout: ScoutService,
+    private readonly bids: BidsService,
+    private readonly starter: BidStarterService,
+    private readonly firstDraft: FirstDraftService,
+    private readonly writer: WriterService,
+  ) {}
+
+  async run(visitorId: VisitorId, addStep: AddStep): Promise<MorningDecision[]> {
+    const worker: Worker = { visitorId, addStep };
+    await this.startBids(worker);
+    for (const bidId of await this.listOpenBidIds(visitorId)) {
+      await this.useNewNotice(worker, bidId);
+      await this.writeBid(worker, bidId);
+      await this.attackBid(worker, bidId);
+      await this.checkBid(worker, bidId);
+    }
+    return this.compareBids(worker);
+  }
+
+  private async startBids(worker: Worker): Promise<void> {
+    const { addStep, visitorId } = worker;
+    const { goal, openCount, tenders } = await this.scout.listWork(visitorId);
+    const known = await this.database.asVisitor(visitorId, (tx) => listBidTenders(tx, visitorId));
+    const knownIds = new Set(known.map(({ tenderId }) => tenderId));
+    const candidates = tenders.filter(({ found }) => !knownIds.has(found.id));
+    await addStep({
+      agent: 'finder',
+      words: `I looked at ${formatCount(openCount, 'open tender')}`,
+      detail: `${candidates.length} of them fit your price and have no bid yet.`,
+    });
+    if (candidates.length === 0) {
+      return;
+    }
+
+    const chosen = await this.chooseWork(worker, goal.about, candidates);
+    let started = 0;
+    for (const { found } of chosen) {
+      if (started === bidsPerNight) {
+        break;
+      }
+      const result = await this.startBid(visitorId, found);
+      started += result?.kind === 'started' ? 1 : 0;
+      await addStep(describeStart(found, result));
+    }
+  }
+
+  private async chooseWork(
+    { addStep, visitorId }: Worker,
+    about: string,
+    candidates: readonly Candidate[],
+  ): Promise<Candidate[]> {
+    const input = toChoiceInput(
+      about,
+      candidates.map(({ found }) => found),
+    );
+    const reading = await this.ai.ask(visitorId, chooseTenders, input);
+    if (reading.kind !== 'answered') {
+      await addStep({
+        agent: 'finder',
+        words: 'I could not choose new tenders',
+        detail: 'The AI did not answer. I try again next time.',
+      });
+      return [];
+    }
+    const choices = new Map(reading.answer.choices.map((choice) => [choice.tenderId, choice]));
+    const isLate = ({ closesAt }: FoundTenderRow) => closesAt.getTime() < Date.now() + shortestTime;
+
+    const ours: Candidate[] = [];
+    for (const candidate of candidates) {
+      const { found, judged } = candidate;
+      const choice = choices.get(found.id);
+      const problem = isLate(found)
+        ? `It closes on ${formatDate(judged.closesAt)}. That is too soon for a good bid.`
+        : findBlocker(judged);
+      if (choice?.isOurWork && !problem) {
+        ours.push(candidate);
+      } else {
+        await addStep({
+          agent: 'finder',
+          words: `Not for us: ${shortenTitle(found.title)}`,
+          detail: (choice?.isOurWork ? problem : choice?.reason) ?? null,
+        });
+      }
+    }
+    return ours;
+  }
+
+  private async startBid(visitorId: VisitorId, found: FoundTenderRow): Promise<StartResult | null> {
+    try {
+      return await this.starter.start(visitorId, found);
+    } catch (error) {
+      this.logger.warn(`The bid for ${found.id} did not start: ${String(error)}`);
+      return null;
+    }
+  }
+
+  private async useNewNotice({ addStep, visitorId }: Worker, bidId: string): Promise<void> {
+    const bid = await this.bids.find(visitorId, bidId);
+    const newer = bid?.watch.newerNotice;
+    if (bid && newer?.isRead) {
+      const result = await this.bids.useNotice(visitorId, bidId, newer.id);
+      if (result === 'saved') {
+        await addStep({
+          agent: 'guard',
+          bidId,
+          words: `The buyer changed the rules: ${shortenTitle(bid.title)}`,
+          detail: 'I moved our bid to the new notice and checked every promise again.',
+        });
+      }
+    }
+  }
+
+  private async writeBid({ addStep, visitorId }: Worker, bidId: string): Promise<void> {
+    const saved = await this.read(visitorId, bidId);
+    if (!saved) {
+      return;
+    }
+    const title = shortenTitle(saved.tender.title);
+    if (!isFirstDraftOpen(saved)) {
+      await this.writeMissing({ addStep, visitorId }, toBid(saved));
+      return;
+    }
+    const draft = await this.firstDraft.writeQuickly(visitorId, bidId);
+    if (!draft) {
+      return;
+    }
+    const written = await this.read(visitorId, bidId);
+    const drafts = written ? findDrafted(written) : [];
+    const unproven = drafts.flatMap((promise) => promise.draft.unproven);
+    await addStep(
+      draft.state === 'done'
+        ? {
+            agent: 'writer',
+            bidId,
+            words: `I wrote ${formatCount(drafts.length, 'answer')}: ${title}`,
+            detail:
+              unproven.length === 0
+                ? 'Every claim has a company fact behind it.'
+                : `No proof yet for: ${unproven.map((words) => `“${words}”`).join(', ')}.`,
+          }
+        : {
+            agent: 'writer',
+            bidId,
+            words: `I could not write the answers: ${title}`,
+            detail: 'The AI did not answer. I try again next time.',
+          },
+    );
+  }
+
+  private async writeMissing({ addStep, visitorId }: Worker, bid: Bid): Promise<void> {
+    const otherWays = new Set(
+      bid.rescue?.plans.flatMap(({ moves }) =>
+        moves.flatMap((move) => (move.kind === 'otherWay' ? [move.promiseId] : [])),
+      ),
+    );
+    const toWrite = bid.promises.filter(
+      ({ draft, id, status }) => !draft && (status.kind === 'checkAgain' || otherWays.has(id)),
+    );
+    const saved = await this.read(visitorId, bid.id);
+    let written = 0;
+    for (const { id: key } of toWrite) {
+      const promiseId = saved?.promises.find((promise) => promise.key === key)?.id;
+      if (promiseId) {
+        const address = { bidId: bid.id, promiseId };
+        const result = await this.writer.write(visitorId, address, ignoreStep, quickly);
+        written += result.kind === 'saved' ? 1 : 0;
+      }
+    }
+    if (written > 0) {
+      await addStep({
+        agent: 'writer',
+        bidId: bid.id,
+        words: `I wrote ${formatCount(written, 'new sentence')}: ${shortenTitle(bid.title)}`,
+        detail: 'The old ones did not fit the new rules.',
+      });
+    }
+  }
+
+  private async attackBid({ addStep, visitorId }: Worker, bidId: string): Promise<void> {
+    const saved = await this.read(visitorId, bidId);
+    if (!saved || findDrafted(saved).length === 0 || saved.objections.length > 0) {
+      return;
+    }
+    const title = shortenTitle(saved.tender.title);
+    const ask: AskAi = (task, input) => this.ai.ask(visitorId, task, input);
+    const review = await reviewBid(quickly(ask), saved);
+    if (review.kind !== 'reviewed') {
+      return;
+    }
+    const { drafts, objections } = review;
+    await this.database.asVisitor(visitorId, async (tx) => {
+      await lockVisitor(tx, visitorId);
+      const now = await readBid(tx, visitorId, bidId);
+      const openIds = new Set(now ? findDrafted(now).map(({ id }) => id) : []);
+      await insertObjections(
+        tx,
+        visitorId,
+        bidId,
+        now ? objections.filter(({ promiseId }) => openIds.has(promiseId)) : [],
+      );
+      await saveDrafts(
+        tx,
+        visitorId,
+        drafts.filter(({ promiseId }) => openIds.has(promiseId)),
+      );
+    });
+
+    await addStep({
+      agent: 'buyer',
+      bidId,
+      words: `I read our bid like the buyer: ${title}`,
+      detail:
+        objections.length === 0
+          ? 'I found no reason to say no.'
+          : objections.map(({ reason }) => reason).join('\n'),
+    });
+    if (drafts.length > 0) {
+      const open = objections.filter(({ isFixed }) => !isFixed).length;
+      await addStep({
+        agent: 'writer',
+        bidId,
+        words: `I made ${formatCount(drafts.length, 'weak answer')} better: ${title}`,
+        detail: open > 0 ? `${formatCount(open, 'point')} needs a proof from you.` : null,
+      });
+    }
+  }
+
+  private async checkBid({ addStep, visitorId }: Worker, bidId: string): Promise<void> {
+    const saved = await this.read(visitorId, bidId);
+    if (!saved) {
+      return;
+    }
+    const bid = toBid(saved);
+    const title = shortenTitle(bid.title);
+    const sources = toTitledSources(bid);
+    const broken = bid.promises.filter(({ status }) => status.kind === 'broken');
+    await addStep({
+      agent: 'guard',
+      bidId,
+      words: `I checked ${formatCount(bid.promises.length, 'promise')}: ${title}`,
+      detail:
+        broken.length === 0
+          ? 'None of them is broken.'
+          : broken
+              .map(({ status, title: promise }) =>
+                [
+                  `Broken: ${toPlainText(promise, sources)}.`,
+                  ...status.reasons.map((reason) => formatReason(reason, sources)),
+                ].join(' '),
+              )
+              .join('\n'),
+    });
+    if (bid.rescue) {
+      const [best] = bid.rescue.plans;
+      await addStep({
+        agent: 'rescuer',
+        bidId,
+        words: `I tried ${formatCount(bid.rescue.tried, 'way')} to save it: ${title}`,
+        detail: best
+          ? `${bid.rescue.plans.length} of them work. ${best.moves.map(formatMove).join('. ')}.`
+          : 'No way works. I think we should stop this bid.',
+      });
+    }
+  }
+
+  private async compareBids({ addStep, visitorId }: Worker): Promise<MorningDecision[]> {
+    const bids = await this.database.asVisitor(visitorId, (tx) => readOpenBids(tx, visitorId));
+    const decisions = readDecisions(bids, new Date());
+    for (const decision of decisions) {
+      if (decision.kind === 'clash') {
+        const { first, neededWeeks, second } = decision;
+        await addStep({
+          agent: 'guard',
+          bidId: second.bidId,
+          words: 'If we win both, the team has two starts at the same time',
+          detail: `${shortenTitle(first.tender)} starts on ${formatDate(first.startsAt)}, and ${shortenTitle(second.tender)} on ${formatDate(second.startsAt)}. Our team needs ${formatCount(neededWeeks, 'week')} between them.`,
+        });
+      }
+    }
+    return decisions;
+  }
+
+  private async listOpenBidIds(visitorId: VisitorId): Promise<string[]> {
+    const bids = await this.database.asVisitor(visitorId, (tx) => readOpenBids(tx, visitorId));
+    return bids.map(({ id }) => id);
+  }
+
+  private read(visitorId: VisitorId, bidId: string) {
+    return this.database.asVisitor(visitorId, (tx) => readBid(tx, visitorId, bidId));
+  }
+}
+
+function findBlocker({ decision, rules }: JudgedTender): string | null {
+  if (decision !== 'doNotBid') {
+    return null;
+  }
+  const blocker = rules.find(({ result }) => result === 'notMet');
+  return [blocker?.requirement, blocker?.advice].filter(Boolean).join(' ');
+}
+
+function describeStart(found: FoundTenderRow, result: StartResult | null): NewStep {
+  const agent: ShiftAgent = 'finder';
+  const title = shortenTitle(found.title);
+  switch (result?.kind) {
+    case 'started':
+      return {
+        agent,
+        bidId: result.bidId,
+        words: `I started a bid: ${title}`,
+        detail: `${found.buyer}. It closes on ${formatDate(found.closesAt.toISOString())}. I set our price to ${formatValue(result.price)}, the most that the rules allow.`,
+      };
+    case 'manyParts':
+      return {
+        agent,
+        words: `You must choose: ${title}`,
+        detail: `This tender has ${result.count} parts. I cannot choose a part for you.`,
+      };
+    case 'noLimits':
+      return {
+        agent,
+        words: `You must look at it: ${title}`,
+        detail: 'The notice does not say the price or the first day.',
+      };
+    case 'exists':
+    case undefined:
+      return {
+        agent,
+        words: `I could not start a bid: ${title}`,
+        detail: 'The tender site did not answer. I try again next time.',
+      };
+  }
+}
+
+function ignoreStep(): Promise<void> {
+  return Promise.resolve();
+}

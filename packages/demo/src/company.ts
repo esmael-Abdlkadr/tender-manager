@@ -1,7 +1,12 @@
 import type { Fact, Goal } from '@tender/contract';
 import { instant, money, number, text, type Value } from '@tender/engine';
 
-export const demoGoal: Goal = { words: '', maximumPounds: 500_000 };
+export const demoGoal: Goal = {
+  about:
+    'We are a team of 6. We build and run web systems for schools, councils and public offices: finance, records, maps and websites. We do not sell licences or hardware of other companies.',
+  words: '',
+  maximumPounds: 500_000,
+};
 
 export const demoFacts: readonly Fact[] = [
   fact('past-project', 'Past project', text('Finance system for a school group')),
@@ -17,6 +22,10 @@ export const demoFacts: readonly Fact[] = [
   fact('profit', 'Profit last year', money(84_000)),
   fact('net-assets', 'Net assets', money(310_000)),
   fact('cyber-insurance', 'Our cyber insurance', money(1_000_000)),
+  {
+    ...fact('weeks-between-starts', 'Weeks between two project starts', number(8)),
+    isPrivate: true,
+  },
 ];
 
 function fact(id: string, title: string, value: Value): Fact {

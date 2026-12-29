@@ -113,6 +113,20 @@
       "when": 1798552379476,
       "tag": "0015_first_draft_access",
       "breakpoints": true
+    },
+    {
+      "idx": 16,
+      "version": "7",
+      "when": 1798569847339,
+      "tag": "0016_many_bids",
+      "breakpoints": true
+    },
+    {
+      "idx": 17,
+      "version": "7",
+      "when": 1798569847757,
+      "tag": "0017_many_bids_access",
+      "breakpoints": true
     }
   ]
 }

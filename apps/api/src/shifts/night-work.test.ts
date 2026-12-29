@@ -1,0 +1,274 @@
+import type { Morning, MorningDecision } from '@tender/contract';
+import { instant, money } from '@tender/engine';
+import { afterEach, beforeEach, describe, expect, inject, it } from 'vitest';
+import { FakeFindTender } from '../testing/fake-find-tender.js';
+import { FakeMailer } from '../testing/fake-mailer.js';
+import { answered, FakeModel } from '../testing/fake-model.js';
+import { gisTenderId, readGisRelease } from '../testing/gis-tender.js';
+import { startTestApp, type TestApp } from '../testing/test-app.js';
+import { createTestDatabase, type TestDatabase } from '../testing/test-database.js';
+import { TestVisitor } from '../testing/test-visitor.js';
+
+const inDays = (days: number) => new Date(Date.now() + days * 24 * 3_600_000).toISOString();
+
+const choice = (isOurWork: boolean) =>
+  answered({
+    choices: [{ tenderId: gisTenderId, isOurWork, reason: 'The council needs a map system.' }],
+  });
+
+const weakAnswer = 'Our past project was a {past-project}.';
+const betterAnswer = 'Our past project was a {past-project}. Our team has {team-size} people.';
+
+const answers = (needs: string) =>
+  answered({
+    answers: [
+      { questionId: 'needs', sentence: needs, meaning: 'We show our work.' },
+      { questionId: 'rule-quality', sentence: 'We are {team-size} people.', meaning: 'Our team.' },
+    ],
+  });
+
+const objection = {
+  questionId: 'needs',
+  reason: 'You do not say who does the work.',
+  quote: 'Corporate Geographic Information System (GIS)',
+  canFixWithFacts: true,
+};
+
+const claims = (...rest: object[]) =>
+  answered({
+    claims: [{ questionId: 'needs', words: 'Our past project', proof: 'past-project' }, ...rest],
+  });
+
+const quality = { questionId: 'rule-quality', words: '6 people', proof: 'team-size' };
+
+describe('the night work', () => {
+  let database: TestDatabase;
+  let findTender: FakeFindTender;
+  let mailer: FakeMailer;
+  let model: FakeModel;
+  let testApp: TestApp;
+  let visitor: TestVisitor;
+
+  beforeEach(async () => {
+    database = await createTestDatabase(inject('databases').template);
+    findTender = new FakeFindTender();
+    mailer = new FakeMailer();
+    model = new FakeModel();
+    testApp = await startTestApp({
+      databaseUrl: database.app,
+      findTender,
+      mailer,
+      quickModels: [model],
+    });
+    visitor = await TestVisitor.start(testApp.url);
+
+    const release = await readGisRelease(inDays(30));
+    findTender.publishReleases(release);
+    findTender.publishRecord(gisTenderId, release);
+    await testApp.runTimer();
+  });
+
+  afterEach(async () => {
+    await testApp.app.close();
+    await database.drop();
+  });
+
+  function workOnTheNewTender(...more: Parameters<FakeModel['willReply']>): Promise<Morning> {
+    model.willReply(choice(true), answers(weakAnswer), claims(quality), ...more);
+    return visitor.work();
+  }
+
+  function newBidOf({ bids }: Morning): string {
+    return bids.find(({ isExample }) => !isExample)?.id ?? '';
+  }
+
+  it('starts a bid, attacks it, fixes it, and asks for one yes', async () => {
+    const morning = await workOnTheNewTender(
+      answered({ objections: [objection] }),
+      answered({
+        answers: [{ questionId: 'needs', sentence: betterAnswer, meaning: 'We name our team.' }],
+      }),
+      claims({ questionId: 'needs', words: 'Our team has 6 people', proof: 'team-size' }),
+    );
+
+    expect(morning.shift?.state).toBe('done');
+    expect(morning.shift?.steps.map(({ agent, words }) => [agent, words])).toMatchSnapshot();
+
+    const bid = await visitor.readBid(newBidOf(morning));
+    expect(bid.promises.map(({ draft, id }) => [id, draft?.model, draft?.sentence])).toEqual([
+      ['needs', 'fake-model', betterAnswer],
+      ['price', 'code', 'Our total price is {price} without VAT.'],
+      ['start', 'code', 'We can start on {contract-start}.'],
+      ['rule-quality', 'fake-model', 'We are {team-size} people.'],
+      ['deadline', 'code', 'We send our offer before {last-day}.'],
+    ]);
+    expect(bid.objections).toMatchObject([{ promiseId: 'needs', isFixed: true }]);
+    expect(bid.facts.find(({ id }) => id === 'price')?.value).toEqual(money(219_997));
+  });
+
+  it('approves everything that code can prove with one yes', async () => {
+    const morning = await workOnTheNewTender(answered({ objections: [] }));
+    const bidId = newBidOf(morning);
+    const decision = morning.decisions.find(
+      (item) => item.kind === 'approve' && item.bidId === bidId,
+    );
+    const approvals = decision?.kind === 'approve' ? decision.approvals : [];
+    expect(approvals.map(({ promiseId }) => promiseId)).toEqual(['price', 'start', 'deadline']);
+
+    const response = await visitor.sendJson('POST', `bids/${bidId}/approvals`, approvals);
+    expect(response.status).toBe(204);
+
+    const { promises } = await visitor.readBid(bidId);
+    expect(promises.filter(({ status }) => status.kind === 'safe').map(({ id }) => id)).toEqual([
+      'price',
+      'start',
+      'deadline',
+    ]);
+    const again = await visitor.sendJson('POST', `bids/${bidId}/approvals`, approvals);
+    expect(again.status).toBe(409);
+  });
+
+  it('approves nothing when one sentence of the list is old', async () => {
+    const morning = await workOnTheNewTender(answered({ objections: [] }));
+    const bidId = newBidOf(morning);
+    const decision = morning.decisions.find(
+      (item) => item.kind === 'approve' && item.bidId === bidId,
+    );
+    await visitor.changeFact('team-free-from', instant('2027-03-15T00:00:00Z'));
+
+    const approvals = decision?.kind === 'approve' ? decision.approvals : [];
+    const response = await visitor.sendJson('POST', `bids/${bidId}/approvals`, approvals);
+    expect(response.status).toBe(409);
+    const { promises } = await visitor.readBid(bidId);
+    expect(promises.every(({ approvalVersion }) => approvalVersion === 0)).toBe(true);
+  });
+
+  it('sees that two projects start too close to each other and asks the second buyer', async () => {
+    const { decisions } = await workOnTheNewTender(answered({ objections: [] }));
+    const clash = decisions.find(isClash);
+    expect(clash).toMatchObject({
+      first: { tender: 'Finance system' },
+      second: { tender: 'Corporate Geographic Information System (GIS)' },
+      weeks: 2,
+      neededWeeks: 8,
+      laterStart: '2027-05-26T23:00:00.000Z',
+      canAsk: true,
+    });
+    const bidId = clash?.second.bidId ?? '';
+
+    mailer.willAnswer();
+    const asked = await visitor.sendJson('POST', `bids/${bidId}/later-start`, {
+      startsAt: clash?.laterStart,
+    });
+    expect(asked.status).toBe(204);
+    const { questions } = await visitor.readBid(bidId);
+    expect(questions).toMatchObject([{ helper: 'buyer', isAgreed: null }]);
+    expect((await visitor.readMorning()).decisions.some(isClash)).toBe(false);
+
+    await visitor.sendJson('POST', `bids/${bidId}/questions/${questions[0]?.id}/answer`, {
+      isAgreed: true,
+    });
+    const { rules } = await visitor.readBid(bidId);
+    expect(rules.find(({ id }) => id === 'contract-start')).toMatchObject({
+      version: 2,
+      value: { time: '2027-05-26T23:00:00.000Z' },
+    });
+    expect((await visitor.readMorning()).decisions.some(isClash)).toBe(false);
+  });
+
+  it('sends one email when one change of the company breaks two bids', async () => {
+    await workOnTheNewTender(answered({ objections: [] }));
+    await expect.poll(() => mailer.emails.at(-1)?.subject).toContain('Good morning');
+    mailer.willAnswer();
+
+    await visitor.changeFact('team-free-from', instant('2027-06-01T00:00:00Z'));
+    await expect.poll(() => mailer.emails).toHaveLength(1);
+    expect(mailer.emails).toMatchSnapshot();
+
+    const { decisions } = await visitor.readMorning();
+    expect(decisions.filter(({ kind }) => kind === 'rescue')).toHaveLength(2);
+  });
+
+  it('writes a better answer when a person gives a proof', async () => {
+    const morning = await workOnTheNewTender(
+      answered({ objections: [{ ...objection, canFixWithFacts: false }] }),
+    );
+    const bidId = newBidOf(morning);
+    const gap = morning.decisions.find((item) => item.kind === 'proof')?.gaps[0];
+    expect(gap?.reason).toBe(objection.reason);
+
+    model.willReply(
+      answered({
+        meaning: 'We name a map project.',
+        sentence: 'We did work like this before: {proof-needs}.',
+        usesOtherWay: false,
+        limitFacts: [],
+      }),
+      answered({ unproven: [] }),
+    );
+    const response = await visitor.sendJson(
+      'POST',
+      `bids/${bidId}/objections/${gap?.objectionId}/proof`,
+      { words: 'A map system for Adama city' },
+    );
+    expect(response.status).toBe(204);
+
+    await expect
+      .poll(async () => (await visitor.readBid(bidId)).promises[0]?.draft?.sentence)
+      .toBe('We did work like this before: {proof-needs}.');
+    const bid = await visitor.readBid(bidId);
+    expect(bid.objections).toMatchObject([{ isFixed: true }]);
+    expect(bid.facts.find(({ id }) => id === 'proof-needs')?.value).toEqual({
+      kind: 'text',
+      text: 'A map system for Adama city',
+    });
+  });
+
+  it('leaves a tender that is not our work', async () => {
+    model.willReply(choice(false));
+    const { bids, shift } = await visitor.work();
+
+    expect(bids).toHaveLength(1);
+    expect(shift?.steps.map(({ detail }) => detail)).toContain('The council needs a map system.');
+  });
+
+  it('starts no bid twice', async () => {
+    await workOnTheNewTender(answered({ objections: [] }));
+    model.willReply();
+    const { bids, shift } = await visitor.work();
+
+    expect(bids).toHaveLength(2);
+    expect(shift?.state).toBe('done');
+    expect(model.questions).toEqual([]);
+  });
+
+  it('finishes the night when the AI and the tender site are down', async () => {
+    findTender.goDown();
+    model.willReply(choice(true));
+    const { bids, shift } = await visitor.work();
+
+    expect(bids).toHaveLength(1);
+    expect(shift?.state).toBe('done');
+    expect(shift?.steps.at(1)?.words).toBe(
+      'I could not start a bid: Corporate Geographic Information System (GIS)',
+    );
+  });
+
+  it('works once in the night for a person who said yes', async () => {
+    model.willReply(choice(false));
+    expect((await testApp.runTimer()).nightShifts).toBe(0);
+
+    await visitor.sendJson('PUT', 'morning/work', { worksAlone: true });
+    mailer.willAnswer();
+    expect((await testApp.runTimer()).nightShifts).toBe(1);
+    expect((await testApp.runTimer()).nightShifts).toBe(0);
+    expect((await visitor.readMorning()).worksAlone).toBe(true);
+
+    await expect.poll(() => mailer.emails).toHaveLength(1);
+    expect(mailer.emails).toMatchSnapshot();
+  });
+});
+
+function isClash(decision: MorningDecision): decision is MorningDecision & { kind: 'clash' } {
+  return decision.kind === 'clash';
+}

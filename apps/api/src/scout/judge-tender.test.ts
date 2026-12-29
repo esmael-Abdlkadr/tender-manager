@@ -161,15 +161,17 @@ describe('the goal', () => {
   const durham = readTender('durham', []);
 
   it.each([
-    [{ words: '', maximumPounds: 120_000 }, true],
-    [{ words: '', maximumPounds: 119_999 }, false],
-    [{ words: 'Website, finance', maximumPounds: 500_000 }, true],
-    [{ words: 'finance', maximumPounds: 500_000 }, false],
+    [{ about: '', words: '', maximumPounds: 120_000 }, true],
+    [{ about: '', words: '', maximumPounds: 119_999 }, false],
+    [{ about: '', words: 'Website, finance', maximumPounds: 500_000 }, true],
+    [{ about: '', words: 'finance', maximumPounds: 500_000 }, false],
   ])('%j fits: %s', (goal, fits) => {
     expect(fitsGoal(durham, goal)).toBe(fits);
   });
 
   it('keeps a tender that does not say its value', () => {
-    expect(fitsGoal({ ...durham, value: null }, { words: '', maximumPounds: 1000 })).toBe(true);
+    expect(
+      fitsGoal({ ...durham, value: null }, { about: '', words: '', maximumPounds: 1000 }),
+    ).toBe(true);
   });
 });

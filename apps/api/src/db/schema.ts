@@ -5,10 +5,12 @@ import type {
   FirstDraft,
   FoundRule,
   Job,
+  ShiftAgent,
+  ShiftState,
   Passage,
   Quote,
 } from '@tender/contract';
-import type { Check, Section, SourceVersions, Value } from '@tender/engine';
+import type { Check, Helper, Section, SourceVersions, Value } from '@tender/engine';
 import type { Outline } from '../bids/outline.js';
 import type { StrictRule } from '../scout/read-rules.js';
 import { type SQL, sql } from 'drizzle-orm';
@@ -156,6 +158,7 @@ export const visitor = pgTable(
   {
     id: uuid().primaryKey(),
     startedAt: instant().notNull().defaultNow(),
+    worksAlone: boolean().notNull().default(false),
   },
   (table) => [visibleToOwner(table.id)],
 );
@@ -164,6 +167,7 @@ export const goal = pgTable(
   'goal',
   {
     visitorId: visitorId().primaryKey(),
+    about: text().notNull().default(''),
     words: text().notNull(),
     maximumPounds: integer().notNull(),
   },
@@ -239,8 +243,106 @@ export const bid = pgTable(
       .references(() => notice.id),
     round: integer().notNull().default(1),
     startedAt: instant().notNull().defaultNow(),
+    stoppedAt: instant(),
   },
   (table) => [index().on(table.visitorId), visibleToOwner(table.visitorId)],
+);
+
+export const bidFactVersion = pgTable(
+  'bid_fact_version',
+  {
+    visitorId: visitorId(),
+    bidId: bidId(),
+    factId: text().notNull(),
+    version: integer().notNull(),
+    title: text().notNull(),
+    value: jsonb().$type<Value>().notNull(),
+    createdAt: instant().notNull().defaultNow(),
+  },
+  (table) => [
+    primaryKey({ columns: [table.bidId, table.factId, table.version] }),
+    index().on(table.visitorId),
+    visibleToOwner(table.visitorId),
+  ],
+);
+
+export const helperQuestion = pgTable(
+  'helper_question',
+  {
+    id: uuid().primaryKey().defaultRandom(),
+    visitorId: visitorId(),
+    bidId: bidId(),
+    helper: text().$type<Exclude<Helper, 'us'>>().notNull(),
+    sourceId: text().notNull(),
+    title: text().notNull(),
+    value: jsonb().$type<Value>().notNull(),
+    isAgreed: boolean(),
+    askedAt: instant().notNull().defaultNow(),
+    answeredAt: instant(),
+  },
+  (table) => [
+    index().on(table.visitorId),
+    index().on(table.bidId),
+    visibleToOwner(table.visitorId),
+  ],
+);
+
+export const objection = pgTable(
+  'objection',
+  {
+    id: uuid().primaryKey().defaultRandom(),
+    visitorId: visitorId(),
+    bidId: bidId(),
+    promiseId: promiseId(),
+    reason: text().notNull(),
+    quote: text().notNull(),
+    isFixed: boolean().notNull().default(false),
+    createdAt: instant().notNull().defaultNow(),
+  },
+  (table) => [
+    index().on(table.visitorId),
+    index().on(table.promiseId),
+    visibleToOwner(table.visitorId),
+  ],
+);
+
+export const shift = pgTable(
+  'shift',
+  {
+    id: uuid().primaryKey().defaultRandom(),
+    visitorId: visitorId(),
+    state: text().$type<ShiftState>().notNull().default('working'),
+    startedAt: instant().notNull().defaultNow(),
+    touchedAt: instant().notNull().defaultNow(),
+  },
+  (table) => [
+    index().on(table.visitorId),
+    uniqueIndex('one_open_shift')
+      .on(table.visitorId)
+      .where(sql`${table.state} = 'working'`),
+    visibleToOwner(table.visitorId),
+  ],
+);
+
+export const shiftStep = pgTable(
+  'shift_step',
+  {
+    id: integer().primaryKey().generatedAlwaysAsIdentity(),
+    visitorId: visitorId(),
+    shiftId: uuid()
+      .notNull()
+      .references(() => shift.id, { onDelete: 'cascade' }),
+    bidId: uuid().references(() => bid.id, { onDelete: 'set null' }),
+    agent: text().$type<ShiftAgent>().notNull(),
+    words: text().notNull(),
+    detail: text(),
+    at: instant().notNull().defaultNow(),
+  },
+  (table) => [
+    index().on(table.visitorId),
+    index().on(table.shiftId),
+    visibleToOwner(table.visitorId),
+  ],
 );
 
 export const firstDraft = pgTable(
@@ -248,10 +350,7 @@ export const firstDraft = pgTable(
   {
     id: uuid().primaryKey(),
     visitorId: visitorId(),
-    bidId: uuid()
-      .notNull()
-      .unique()
-      .references(() => bid.id, { onDelete: 'cascade' }),
+    bidId: bidId().unique(),
     state: text().$type<FirstDraft['state']>().notNull().default('writing'),
     failure: text().$type<FirstDraft['failure']>(),
     touchedAt: instant().notNull().defaultNow(),
@@ -263,9 +362,7 @@ export const fileCheck = pgTable(
   'file_check',
   {
     visitorId: visitorId(),
-    bidId: uuid()
-      .notNull()
-      .references(() => bid.id, { onDelete: 'cascade' }),
+    bidId: bidId(),
     noticeId: text()
       .notNull()
       .references(() => notice.id),
@@ -283,9 +380,7 @@ export const fileRule = pgTable(
   'file_rule',
   {
     visitorId: visitorId(),
-    bidId: uuid()
-      .notNull()
-      .references(() => bid.id, { onDelete: 'cascade' }),
+    bidId: bidId(),
     noticeId: text()
       .notNull()
       .references(() => notice.id),
@@ -294,6 +389,7 @@ export const fileRule = pgTable(
     ...ruleText(),
     uploadId: uuid().notNull(),
     fileName: text().notNull(),
+    isAnswer: boolean().notNull().default(false),
     usedAt: instant().notNull().defaultNow(),
   },
   (table) => [
@@ -308,9 +404,7 @@ export const bidPromise = pgTable(
   {
     id: uuid().primaryKey(),
     visitorId: visitorId(),
-    bidId: uuid()
-      .notNull()
-      .references(() => bid.id, { onDelete: 'cascade' }),
+    bidId: bidId(),
     key: text().notNull(),
     position: integer().notNull(),
     title: text().notNull(),
@@ -401,6 +495,12 @@ function visitorId() {
   return uuid()
     .notNull()
     .references(() => visitor.id, { onDelete: 'cascade' });
+}
+
+function bidId() {
+  return uuid()
+    .notNull()
+    .references(() => bid.id, { onDelete: 'cascade' });
 }
 
 function promiseId() {

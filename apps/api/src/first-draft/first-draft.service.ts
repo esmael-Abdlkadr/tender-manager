@@ -1,10 +1,10 @@
 import { isDeepStrictEqual } from 'node:util';
 import { Injectable, Logger, type OnModuleDestroy } from '@nestjs/common';
 import type { FirstDraft } from '@tender/contract';
-import { AiService, type AskAi } from '../ai/ai.service.js';
+import { AiService, type AskAi, quickly } from '../ai/ai.service.js';
 import { deleteBid, readBid, type SavedBid, saveDrafts } from '../bids/bids.queries.js';
 import { insertBlankBid } from '../bids/demo-bid.js';
-import { isFirstDraftOpen } from '../bids/saved-bid.js';
+import { isExample, isFirstDraftOpen } from '../bids/bid-sources.js';
 import { Database, type Transaction } from '../db/database.js';
 import { closeOpenJobs } from '../jobs/jobs.queries.js';
 import type { VisitorId } from '../visitors/visitor-id.js';
@@ -30,7 +30,23 @@ export class FirstDraftService implements OnModuleDestroy {
   }
 
   async start(visitorId: VisitorId, bidId: string): Promise<boolean> {
-    const started = await this.database.asVisitor(visitorId, async (tx) => {
+    const { isFound, work } = await this.prepare(visitorId, bidId);
+    if (work) {
+      this.runInBackground(visitorId, work);
+    }
+    return isFound;
+  }
+
+  async writeQuickly(visitorId: VisitorId, bidId: string): Promise<FirstDraft | null> {
+    const { work } = await this.prepare(visitorId, bidId);
+    return work && this.run(visitorId, work, quickly);
+  }
+
+  private prepare(
+    visitorId: VisitorId,
+    bidId: string,
+  ): Promise<{ isFound: boolean; work: Work | null }> {
+    return this.database.asVisitor(visitorId, async (tx) => {
       await lockVisitor(tx, visitorId);
       const saved = await readBid(tx, visitorId, bidId);
       if (!saved || isBeingWritten(saved) || waitsForPerson(saved)) {
@@ -38,23 +54,21 @@ export class FirstDraftService implements OnModuleDestroy {
       }
       if (isFirstDraftOpen(saved)) {
         await closeOpenJobs(tx, visitorId, bidId);
-      } else {
+      } else if (isExample(saved)) {
         await deleteBid(tx, visitorId, bidId);
         await insertBlankBid(tx, visitorId, { id: bidId, round: saved.round + 1 });
+      } else {
+        return { isFound: true, work: null };
       }
       const draftId = await startFirstDraft(tx, visitorId, bidId);
       const blank = await readBid(tx, visitorId, bidId);
       return { isFound: true, work: blank && { draftId, saved: blank } };
     });
-
-    if (started.work) {
-      this.runInBackground(visitorId, started.work);
-    }
-    return started.isFound;
   }
 
   private runInBackground(visitorId: VisitorId, work: Work): void {
-    const writing = this.run(visitorId, work)
+    const writing = this.run(visitorId, work, (ask) => ask)
+      .then(() => undefined)
       .catch((error: unknown) => {
         this.logger.error('The first draft stopped', error instanceof Error ? error.stack : '');
       })
@@ -62,7 +76,11 @@ export class FirstDraftService implements OnModuleDestroy {
     this.running.add(writing);
   }
 
-  private async run(visitorId: VisitorId, { draftId, saved }: Work): Promise<void> {
+  private async run(
+    visitorId: VisitorId,
+    { draftId, saved }: Work,
+    atSpeed: (ask: AskAi) => AskAi,
+  ): Promise<FirstDraft> {
     const ask: AskAi = async (task, input) => {
       if (task.name === findUnprovenAnswers.name) {
         await this.database.asVisitor(visitorId, async (tx) => {
@@ -72,15 +90,17 @@ export class FirstDraftService implements OnModuleDestroy {
       }
       return this.ai.ask(visitorId, task, input);
     };
-    const result = await draftAnswers(ask, saved);
+    const result = await draftAnswers(isExample(saved) ? atSpeed(ask) : quickly(ask), saved);
 
-    await this.database.asVisitor(visitorId, async (tx) => {
+    return this.database.asVisitor(visitorId, async (tx) => {
       await lockVisitor(tx, visitorId);
       const now = await readBid(tx, visitorId, saved.id);
-      if (now?.firstDraft?.id === draftId) {
-        const change = await saveResult(tx, visitorId, result, { before: saved, now });
-        await updateFirstDraft(tx, visitorId, draftId, change);
+      if (now?.firstDraft?.id !== draftId) {
+        return { state: 'failed', failure: 'tooLate' };
       }
+      const change = await saveResult(tx, visitorId, result, { before: saved, now });
+      await updateFirstDraft(tx, visitorId, draftId, change);
+      return change;
     });
   }
 }

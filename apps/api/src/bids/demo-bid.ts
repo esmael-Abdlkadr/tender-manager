@@ -16,7 +16,7 @@ import {
   type SavedPromise,
 } from './bids.queries.js';
 import type { Outline } from './outline.js';
-import { readSources } from './saved-bid.js';
+import { readSources } from './bid-sources.js';
 
 export async function insertDemoBid(
   tx: Transaction,
@@ -87,6 +87,10 @@ function createBid(
     fileCheck: null,
     buyerQuestion: null,
     facts,
+    ownFactIds: [],
+    stoppedAt: null,
+    questions: [],
+    objections: [],
     promises: demoPromises.map((promise) => ({
       ...startPromise(promise),
       key: promise.id,

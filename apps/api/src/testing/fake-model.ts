@@ -1,19 +1,22 @@
 import type { LanguageModel, Question, Reply } from '../ai/language-model.js';
 
+type FakeReply = Reply | Promise<Reply> | ((question: Question) => Reply);
+
 export class FakeModel implements LanguageModel {
   readonly questions: Question[] = [];
-  private replies: (Reply | Promise<Reply>)[] = [];
+  private replies: FakeReply[] = [];
 
   constructor(readonly name = 'fake-model') {}
 
-  willReply(...replies: (Reply | Promise<Reply>)[]): void {
+  willReply(...replies: FakeReply[]): void {
     this.questions.length = 0;
     this.replies = replies;
   }
 
   ask(question: Question): Promise<Reply> {
     this.questions.push(question);
-    return Promise.resolve(this.replies.shift() ?? { kind: 'unavailable' });
+    const reply = this.replies.shift() ?? { kind: 'unavailable' };
+    return Promise.resolve(typeof reply === 'function' ? reply(question) : reply);
   }
 }
 

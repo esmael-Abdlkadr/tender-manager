@@ -6,7 +6,7 @@ import type { SavedRule } from '../tenders/tenders.queries.js';
 import type { VisitorId } from '../visitors/visitor-id.js';
 
 export type FileRuleRow = typeof fileRule.$inferSelect;
-export type FileSource = Pick<FileRuleRow, 'uploadId' | 'fileName'>;
+export type FileSource = Pick<FileRuleRow, 'uploadId' | 'fileName'> & { isAnswer?: boolean };
 export type ReadingResult = Pick<
   FileReading,
   'state' | 'failure' | 'readPages' | 'pageCount' | 'rules'

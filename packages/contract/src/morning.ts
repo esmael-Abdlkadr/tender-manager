@@ -1,0 +1,70 @@
+import { z } from 'zod';
+import { approvalListSchema, helperQuestionSchema, rescueSchema } from './bids.js';
+import { shiftSchema } from './shifts.js';
+
+const instantSchema = z.iso.datetime({ offset: true });
+
+const bidNameSchema = z.object({ bidId: z.uuid(), tender: z.string(), buyer: z.string() });
+
+const projectSchema = bidNameSchema.extend({ startsAt: instantSchema });
+
+const problemSchema = z.object({ promise: z.string(), reason: z.string() });
+
+const gapSchema = z.object({ objectionId: z.uuid(), promise: z.string(), reason: z.string() });
+
+export const decisionSchema = z.discriminatedUnion('kind', [
+  bidNameSchema.extend({
+    kind: z.literal('approve'),
+    approvals: approvalListSchema,
+    sentences: z.array(z.object({ promise: z.string(), text: z.string() })),
+  }),
+  bidNameSchema.extend({
+    kind: z.literal('rescue'),
+    problems: z.array(problemSchema),
+    rescue: rescueSchema,
+  }),
+  bidNameSchema.extend({
+    kind: z.literal('stop'),
+    problems: z.array(problemSchema),
+    tried: z.int().nonnegative(),
+  }),
+  bidNameSchema.extend({ kind: z.literal('answer'), question: helperQuestionSchema }),
+  bidNameSchema.extend({ kind: z.literal('proof'), gaps: z.array(gapSchema) }),
+  z.object({
+    kind: z.literal('clash'),
+    first: projectSchema,
+    second: projectSchema,
+    weeks: z.int(),
+    neededWeeks: z.int(),
+    laterStart: instantSchema,
+    canAsk: z.boolean(),
+  }),
+]);
+
+export const bidSummarySchema = z.object({
+  id: z.uuid(),
+  title: z.string(),
+  buyer: z.string(),
+  closesAt: instantSchema,
+  startsAt: instantSchema.nullable(),
+  isExample: z.boolean(),
+  isStopped: z.boolean(),
+  isReady: z.boolean(),
+  safeCount: z.int().nonnegative(),
+  brokenCount: z.int().nonnegative(),
+  openCount: z.int().nonnegative(),
+});
+
+export const morningSchema = z.object({
+  worksAlone: z.boolean(),
+  shift: shiftSchema.nullable(),
+  decisions: z.array(decisionSchema),
+  bids: z.array(bidSummarySchema),
+});
+
+export const workChoiceSchema = z.object({ worksAlone: z.boolean() });
+
+export type MorningDecision = z.infer<typeof decisionSchema>;
+export type BidSummary = z.infer<typeof bidSummarySchema>;
+export type Morning = z.infer<typeof morningSchema>;
+export type WorkChoice = z.infer<typeof workChoiceSchema>;

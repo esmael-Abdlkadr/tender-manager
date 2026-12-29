@@ -1,17 +1,24 @@
-import type { Bid, BidPromise, Rule } from '@tender/contract';
+import type { Bid, BidPromise } from '@tender/contract';
 import {
   bidReadiness,
   compareSections,
   findFileNews,
   promiseStatus,
   type SectionChange,
-  type Source,
   type Sources,
   type Wording,
 } from '@tender/engine';
 import { type EmailText, writeBuyerQuestion } from '@tender/text';
 import { messageSectionId, noticeUrl, questionDaySectionId } from '../tenders/notice-reader.js';
 import type { TenderAtNotice } from '../tenders/tenders.queries.js';
+import { readRescue } from './bid-rescue.js';
+import {
+  currentWording,
+  isExample,
+  isFirstDraftOpen,
+  readRules,
+  readSources,
+} from './bid-sources.js';
 import type { SavedBid, SavedPromise } from './bids.queries.js';
 
 export function toBid(saved: SavedBid): Bid {
@@ -35,6 +42,8 @@ export function toBid(saved: SavedBid): Bid {
       publishedAt: notice.publishedAt.toISOString(),
       closesAt: notice.closesAt.toISOString(),
     },
+    isExample: isExample(saved),
+    isStopped: saved.stoppedAt !== null,
     firstDraft: readFirstDraft(saved),
     readiness: bidReadiness({
       promises,
@@ -49,7 +58,31 @@ export function toBid(saved: SavedBid): Bid {
     rules,
     facts,
     promises,
+    rescue: readRescue(saved),
+    questions: saved.questions.map(
+      ({ askedAt, helper, id: questionId, isAgreed, sourceId, title, value }) => ({
+        id: questionId,
+        helper,
+        sourceId,
+        title,
+        value,
+        isAgreed,
+        askedAt: askedAt.toISOString(),
+      }),
+    ),
+    objections: readObjections(saved),
   };
+}
+
+function readObjections({ objections, promises }: SavedBid): Bid['objections'] {
+  const keys = new Map(promises.map(({ id, key }) => [id, key]));
+  return objections.map(({ id, isFixed, promiseId, quote, reason }) => ({
+    id,
+    promiseId: keys.get(promiseId) ?? '',
+    reason,
+    quote,
+    isFixed,
+  }));
 }
 
 function readFirstDraft({ firstDraft, previousNotice }: SavedBid): Bid['firstDraft'] {
@@ -91,7 +124,7 @@ function readFileNews(saved: SavedBid): Bid['fileNews'] {
 }
 
 function readFileUse({ fileRules, notice }: SavedBid): NonNullable<Bid['fileNews']>['check'] {
-  const used = fileRules.filter(({ noticeId }) => noticeId === notice.id);
+  const used = fileRules.filter(({ isAnswer, noticeId }) => !isAnswer && noticeId === notice.id);
   const [first] = used;
   if (!first) {
     return null;
@@ -129,31 +162,6 @@ function readBuyerQuestion(
   };
 }
 
-export function readSources({
-  facts,
-  ruleVersions,
-}: Pick<SavedBid, 'facts' | 'ruleVersions'>): Sources {
-  const rules = ruleVersions.map(({ ruleId, version, value, quotes }) => ({
-    id: ruleId,
-    version,
-    value,
-    quotes,
-  }));
-  return new Map([...rules, ...facts].map((source): [string, Source] => [source.id, source]));
-}
-
-export function isFirstDraftOpen({ promises }: SavedBid): boolean {
-  return promises.some(({ approval }) => approval === null);
-}
-
-export function currentWording({ approval, draft, key, outline }: SavedPromise): Wording {
-  const wording = approval ?? draft ?? (outline && { ...outline, sentence: '' });
-  if (!wording) {
-    throw new Error(`The promise ${key} has no sentence`);
-  }
-  return wording;
-}
-
 function checkPromise(promise: SavedPromise, sources: Sources, now: Date): BidPromise {
   const { key, title, approval, draft, job, outline } = promise;
   const wording = onlyWording(currentWording(promise));
@@ -179,20 +187,6 @@ function checkPromise(promise: SavedPromise, sources: Sources, now: Date): BidPr
 
 function onlyWording({ sentence, checks, sourceVersions }: Wording): Wording {
   return { sentence, checks, sourceVersions };
-}
-
-export function readRules({ notice, ruleVersions }: TenderAtNotice): Rule[] {
-  const versionsByRule = Map.groupBy(ruleVersions, ({ ruleId }) => ruleId);
-
-  return [...versionsByRule.entries()].flatMap(([id, versions]) => {
-    const [current, previous] = versions.toReversed();
-    if (!current) {
-      return [];
-    }
-    const { title, version, value, quotes, otherWay, noticeId } = current;
-    const before = noticeId === notice.id ? (previous?.value ?? null) : null;
-    return [{ id, title, version, value, quotes, otherWay, before }];
-  });
 }
 
 function findUnexplainedChanges({

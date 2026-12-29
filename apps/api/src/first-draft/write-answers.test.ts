@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { checkAnswer } from '../ai/ai-task.js';
-import { findUnprovenAnswers } from './find-unproven-answers.js';
+import { findUnprovenAnswers, unprovenWords } from './find-unproven-answers.js';
 import { type AnswersInput, writeAnswers } from './write-answers.js';
 
 const input: AnswersInput = {
@@ -57,20 +57,48 @@ describe('writeAnswers', () => {
 
 describe('findUnprovenAnswers', () => {
   const answers = [
-    { questionId: 'team', text: 'Our 6 people support you day and night.' },
-    { questionId: 'start', text: 'We start on 1 April.' },
+    { questionId: 'team', sentences: ['Our 6 people support you day and night.'] },
+    { questionId: 'start', sentences: ['We start on 1 April.'] },
   ];
+  const start = { questionId: 'start', words: 'We start on 1 April', proof: 'none' };
 
   it.each([
-    ['words of the answer', { questionId: 'team', words: 'day and night' }, 'answered'],
-    ['words of another answer', { questionId: 'start', words: 'day and night' }, 'wrong'],
-    ['words that nobody wrote', { questionId: 'team', words: 'every day' }, 'wrong'],
-  ])('checks %s', (_, unproven, kind) => {
+    [
+      'words of the answer',
+      [{ questionId: 'team', words: 'day and night', proof: 'none' }, start],
+      'answered',
+    ],
+    [
+      'words of another answer',
+      [{ questionId: 'team', words: '1 April', proof: 'none' }, start],
+      'wrong',
+    ],
+    [
+      'words that nobody wrote',
+      [{ questionId: 'team', words: 'every day', proof: 'none' }, start],
+      'wrong',
+    ],
+    [
+      'a fact that does not exist',
+      [{ questionId: 'team', words: 'day and night', proof: 'office' }, start],
+      'wrong',
+    ],
+    ['an answer that nobody checked', [start], 'wrong'],
+  ])('checks %s', (_, claims, kind) => {
     const checked = checkAnswer(
       findUnprovenAnswers,
-      { answers, facts: [], passedChecks: [] },
-      { unproven: [unproven] },
+      { answers, facts: [{ id: 'team-size', title: 'Team size', value: '6' }], passedChecks: [] },
+      { claims },
     );
     expect(checked.kind).toBe(kind);
+  });
+
+  it('keeps only the words without a proof', () => {
+    const claims = [
+      { questionId: 'team', words: 'Our 6 people', proof: 'team-size' },
+      { questionId: 'team', words: 'day and night', proof: 'none' },
+      start,
+    ];
+    expect(unprovenWords({ claims }, 'team')).toEqual(['day and night']);
   });
 });

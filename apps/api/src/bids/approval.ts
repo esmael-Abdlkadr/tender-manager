@@ -9,7 +9,8 @@ import {
   type Wording,
 } from '@tender/engine';
 import type { SavedBid, SavedPromise } from './bids.queries.js';
-import { currentWording, readSources, toBid } from './saved-bid.js';
+import { currentWording, readSources } from './bid-sources.js';
+import { toBid } from './saved-bid.js';
 
 export type ApprovalDecision =
   | { kind: 'approved'; version: number; wording: Wording }
