@@ -13,7 +13,7 @@ A timer calls the API every 30 minutes. Then the agent:
 
 When a person adds a PDF from the buyer, the agent also reads the file and shows which rules are different, with the page.
 
-A person approves every sentence and every question to the buyer. The AI finds and writes, plain code compares and decides. The reasons are in [docs/decisions.md](docs/decisions.md).
+A person approves every sentence and every question to the buyer. The AI finds and writes, plain code compares and decides. The reasons are in [docs/decisions.md](docs/decisions.md). To read the code in a good order, start with [docs/code-tour.md](docs/code-tour.md). [docs/plan-and-result.md](docs/plan-and-result.md) compares the approved plan with what is built.
 
 Outside services: the Find a Tender API, the Gemini API and the Gmail API, all on free plans.
 
@@ -61,7 +61,7 @@ To check a live address: `BASE_URL=https://... TIMER_SECRET=... pnpm test:e2e`
 | `packages/demo`     | The demo bid: rules from a real tender, facts of a test company     |
 | `fixtures`          | Real notices, never edited, and saved AI answers                    |
 | `tests/e2e`         | Browser tests                                                       |
-| `docs`              | Decisions and their reasons                                         |
+| `docs`              | The plan, the decisions and a code tour                             |
 
 ## Where the data comes from
 

@@ -56,7 +56,7 @@ const sendTime = 'send-time';
 const factRanges = [
   { id: 'price', from: 150_000, to: 300_000, step: 1000 },
   { id: 'yearly-sales', from: 500_000, to: 2_000_000, step: 5000 },
-  { id: 'cyber-insurance', from: 0, to: 2_000_000, step: 10_000 },
+  { id: 'cyber-insurance', from: 0, to: 3_000_000, step: 10_000 },
   { id: 'credit-score', from: 0, to: 100, step: 1 },
   { id: 'team-free-from', from: Date.UTC(2027, 0, 1), to: Date.UTC(2027, 5, 1), step: day },
 ];
