@@ -26,6 +26,8 @@ const environmentSchema = z
     GMAIL_CLIENT_SECRET: optionalSchema,
     GMAIL_REFRESH_TOKEN: optionalSchema,
     GMAIL_RECIPIENT: z.email().or(z.literal('')).optional(),
+    CALENDAR_ID: optionalSchema,
+    CALENDAR_REFRESH_TOKEN: optionalSchema,
     AGENT_EVERY_MINUTES: z.coerce.number().int().min(0).max(1440).default(0),
     APP_URL: z.url().default('http://localhost:5480'),
   })
@@ -33,6 +35,9 @@ const environmentSchema = z
     const missing = gmailNames.filter((name) => !environment[name]);
     if (missing.length > 0 && missing.length < gmailNames.length) {
       context.addIssue(`Gmail also needs ${missing.join(', ')}`);
+    }
+    if (Boolean(environment.CALENDAR_ID) !== Boolean(environment.CALENDAR_REFRESH_TOKEN)) {
+      context.addIssue('Google Calendar needs CALENDAR_ID and CALENDAR_REFRESH_TOKEN');
     }
   });
 

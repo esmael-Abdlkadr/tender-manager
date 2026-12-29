@@ -10,6 +10,7 @@ import type {
 } from '@tender/contract';
 import type { PromiseStatus } from '@tender/engine';
 import { deleteFacts } from '../company/company.queries.js';
+import { CalendarService } from '../calendar/calendar.service.js';
 import { ENVIRONMENT, type Environment } from '../config/environment.js';
 import { Database, type Transaction } from '../db/database.js';
 import { insertBidEmail, insertBuyerQuestion } from '../emails/emails.queries.js';
@@ -22,6 +23,7 @@ import { decideApproval, decideFirstAnswer } from './approval.js';
 import { alertAboutRules } from './bid-alert.js';
 import {
   deleteBids,
+  listBidTenders,
   deleteDraft,
   insertApprovals,
   insertFileCheck,
@@ -52,6 +54,7 @@ export class BidsService {
   constructor(
     private readonly database: Database,
     private readonly emails: EmailsService,
+    private readonly calendar: CalendarService,
     @Inject(ENVIRONMENT) private readonly environment: Environment,
   ) {}
 
@@ -74,21 +77,26 @@ export class BidsService {
   }
 
   async replay(visitorId: VisitorId, bidId: string): Promise<boolean> {
-    const isReplayed = await this.database.asVisitor(visitorId, async (tx) => {
+    const deletedBids = await this.database.asVisitor(visitorId, async (tx) => {
       await lockVisitor(tx, visitorId);
       const old = await readBid(tx, visitorId, bidId);
       if (!old || !isExample(old)) {
-        return false;
+        return null;
       }
+      const bids = await listBidTenders(tx, visitorId);
       await deleteBids(tx, visitorId);
       await deleteShifts(tx, visitorId);
       await deleteFacts(tx, visitorId);
       await insertDemoBid(tx, visitorId, { id: bidId, round: old.round + 1 });
       await this.saveAlert(tx, visitorId, bidId, null);
-      return true;
+      return bids.map(({ bidId: id }) => id).filter((id) => id !== bidId);
     });
+    if (!deletedBids) {
+      return false;
+    }
+    this.calendar.updateInBackground(visitorId, deletedBids);
     this.emails.sendWaiting(visitorId);
-    return isReplayed;
+    return true;
   }
 
   async useNotice(visitorId: VisitorId, bidId: string, noticeId: string): Promise<BidChangeResult> {
@@ -109,6 +117,7 @@ export class BidsService {
       await this.saveAlert(tx, visitorId, bidId, toBid(saved));
       return 'saved';
     });
+    this.calendar.updateInBackground(visitorId);
     this.emails.sendWaiting(visitorId);
     return result;
   }
@@ -214,8 +223,8 @@ export class BidsService {
     });
   }
 
-  stop(visitorId: VisitorId, bidId: string): Promise<BidChangeResult> {
-    return this.database.asVisitor(visitorId, async (tx) => {
+  async stop(visitorId: VisitorId, bidId: string): Promise<BidChangeResult> {
+    const result = await this.database.asVisitor(visitorId, async (tx) => {
       await lockVisitor(tx, visitorId);
       const saved = await readBid(tx, visitorId, bidId);
       if (!saved) {
@@ -223,6 +232,8 @@ export class BidsService {
       }
       return (await stopBid(tx, visitorId, bidId)) ? 'saved' : 'tooLate';
     });
+    this.calendar.updateInBackground(visitorId);
+    return result;
   }
 
   answerRule(

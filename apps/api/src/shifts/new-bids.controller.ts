@@ -10,6 +10,7 @@ import {
 } from '@nestjs/common';
 import type { StartedBid } from '@tender/contract';
 import { BidStarterService } from '../bids/bid-starter.service.js';
+import { CalendarService } from '../calendar/calendar.service.js';
 import { FirstDraftService } from '../first-draft/first-draft.service.js';
 import { ScoutService } from '../scout/scout.service.js';
 import type { VisitorId } from '../visitors/visitor-id.js';
@@ -22,6 +23,7 @@ export class NewBidsController {
     private readonly scout: ScoutService,
     private readonly starter: BidStarterService,
     private readonly firstDraft: FirstDraftService,
+    private readonly calendar: CalendarService,
   ) {}
 
   @Post()
@@ -39,6 +41,7 @@ export class NewBidsController {
     switch (result.kind) {
       case 'started':
         await this.firstDraft.start(visitorId, result.bidId);
+        this.calendar.updateInBackground(visitorId);
         return { bidId: result.bidId };
       case 'manyParts':
         throw new ConflictException(

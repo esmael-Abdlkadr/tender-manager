@@ -5,3 +5,4 @@ export * from './morning.js';
 export * from './plain-text.js';
 export * from './buyer-question.js';
 export * from './rescue.js';
+export * from './dates.js';

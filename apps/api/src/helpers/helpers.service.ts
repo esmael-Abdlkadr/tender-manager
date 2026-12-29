@@ -18,6 +18,7 @@ import {
 import type { BidChangeResult } from '../bids/bids.service.js';
 import { toBid } from '../bids/saved-bid.js';
 import { saves } from '../bids/shared-rescue.js';
+import { CalendarService } from '../calendar/calendar.service.js';
 import { listFacts } from '../company/company.queries.js';
 import { saveCompanyFact } from '../company/save-fact.js';
 import { ENVIRONMENT, type Environment } from '../config/environment.js';
@@ -49,6 +50,7 @@ export class HelpersService {
     private readonly database: Database,
     private readonly emails: EmailsService,
     private readonly jobs: JobsService,
+    private readonly calendar: CalendarService,
     @Inject(ENVIRONMENT) private readonly environment: Environment,
   ) {}
 
@@ -193,6 +195,7 @@ export class HelpersService {
       }
       return 'saved';
     });
+    this.calendar.updateInBackground(visitorId);
     this.emails.sendWaiting(visitorId);
     return result;
   }

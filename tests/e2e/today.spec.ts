@@ -92,6 +92,17 @@ test('one yes covers two bids that the same change broke', async ({ page }) => {
   expect((await sent).postDataJSON()).toEqual({ planId: 'team' });
 });
 
+test('a person takes the dates to a calendar', async ({ page }) => {
+  await page.goto('/today');
+  const dates = page.getByRole('region', { name: 'Next dates' });
+  await expect(dates.getByText('Send the offer')).toBeVisible();
+
+  const download = page.waitForEvent('download');
+  await dates.getByRole('link', { name: 'Add to my calendar' }).click();
+
+  expect((await download).suggestedFilename()).toBe('Tender dates.ics');
+});
+
 test('a person sees when the bids did not load', async ({ page }) => {
   await page.route('**/api/morning', (route) => route.fulfill({ status: 500, json: {} }));
   await page.goto('/today');
@@ -110,6 +121,8 @@ const start = (time: string) => ({ kind: 'instant', time }) as const;
 const twoBrokenBids: Morning = {
   worksAlone: false,
   shift: null,
+  dates: [],
+  hasCalendar: false,
   decisions: [
     {
       kind: 'rescue',

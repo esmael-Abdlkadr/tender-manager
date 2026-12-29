@@ -17,6 +17,8 @@ const withoutOutsideWork = {
   GMAIL_CLIENT_SECRET: '',
   GMAIL_REFRESH_TOKEN: '',
   GMAIL_RECIPIENT: '',
+  CALENDAR_ID: '',
+  CALENDAR_REFRESH_TOKEN: '',
   AGENT_EVERY_MINUTES: '0',
 };
 

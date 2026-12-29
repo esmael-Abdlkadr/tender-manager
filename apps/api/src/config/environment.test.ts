@@ -42,6 +42,12 @@ describe('readEnvironment', () => {
     expect(read).toThrow(/GMAIL_CLIENT_SECRET, GMAIL_REFRESH_TOKEN, GMAIL_RECIPIENT/);
   });
 
+  it('wants both values for Google Calendar or none', () => {
+    const read = () => readEnvironment({ ...complete, CALENDAR_ID: 'tenders' });
+
+    expect(read).toThrow(/CALENDAR_REFRESH_TOKEN/);
+  });
+
   it('names every variable that is wrong', () => {
     const read = () => readEnvironment({ ...complete, COOKIE_SECRET: 'short', DATABASE_URL: '' });
 

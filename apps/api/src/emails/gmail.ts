@@ -1,59 +1,36 @@
 import { Logger } from '@nestjs/common';
 import type { EmailText } from '@tender/text';
-import { z } from 'zod';
+import {
+  GoogleLogin,
+  type GoogleLoginSettings,
+  googleTimeLimitMs,
+  nameOf,
+} from '../google/google-login.js';
 import type { Mailer, SendResult } from './mailer.js';
 
-export type GmailSettings = {
-  clientId: string;
-  clientSecret: string;
-  refreshToken: string;
-  recipient: string;
-};
+export type GmailSettings = GoogleLoginSettings & { recipient: string };
 
-const tokenUrl = 'https://oauth2.googleapis.com/token';
 const sendUrl = 'https://gmail.googleapis.com/gmail/v1/users/me/messages/send';
-const timeLimitMs = 20_000;
-
-const tokenSchema = z.object({ access_token: z.string().min(1) });
 
 export class Gmail implements Mailer {
   private readonly logger = new Logger(Gmail.name);
 
-  constructor(private readonly settings: GmailSettings) {}
+  private readonly login: GoogleLogin;
 
-  async send(email: EmailText): Promise<SendResult> {
-    const token = await this.readToken();
-    return token ? this.sendWith(token, email) : 'failed';
+  constructor(private readonly settings: GmailSettings) {
+    this.login = new GoogleLogin(settings);
   }
 
-  private async readToken(): Promise<string | null> {
-    const { clientId, clientSecret, refreshToken } = this.settings;
-    try {
-      const response = await fetch(tokenUrl, {
-        method: 'POST',
-        signal: AbortSignal.timeout(timeLimitMs),
-        body: new URLSearchParams({
-          client_id: clientId,
-          client_secret: clientSecret,
-          refresh_token: refreshToken,
-          grant_type: 'refresh_token',
-        }),
-      });
-      if (response.ok) {
-        return tokenSchema.parse(await response.json()).access_token;
-      }
-      this.logger.warn(`Google refused the login with status ${response.status}`);
-    } catch (error) {
-      this.logger.warn(`Google did not answer the login: ${nameOf(error)}`);
-    }
-    return null;
+  async send(email: EmailText): Promise<SendResult> {
+    const token = await this.login.readToken();
+    return token ? this.sendWith(token, email) : 'failed';
   }
 
   private async sendWith(token: string, email: EmailText): Promise<SendResult> {
     try {
       const response = await fetch(sendUrl, {
         method: 'POST',
-        signal: AbortSignal.timeout(timeLimitMs),
+        signal: AbortSignal.timeout(googleTimeLimitMs),
         headers: { authorization: `Bearer ${token}`, 'content-type': 'application/json' },
         body: JSON.stringify({ raw: toRawMessage(email, this.settings.recipient) }),
       });
@@ -97,8 +74,4 @@ function splitEvery(length: number, words: string): string[] {
 
 function toBase64(words: string): string {
   return Buffer.from(words).toString('base64');
-}
-
-function nameOf(error: unknown): string {
-  return error instanceof Error ? error.name : 'unknown error';
 }

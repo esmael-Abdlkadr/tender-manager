@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { approvalListSchema, helperQuestionSchema, rescuePlanSchema } from './bids.js';
+import { bidDateSchema } from './dates.js';
 import { shiftSchema } from './shifts.js';
 
 const instantSchema = z.iso.datetime({ offset: true });
@@ -62,6 +63,8 @@ export const morningSchema = z.object({
   shift: shiftSchema.nullable(),
   decisions: z.array(decisionSchema),
   bids: z.array(bidSummarySchema),
+  dates: z.array(bidDateSchema),
+  hasCalendar: z.boolean(),
 });
 
 export const workChoiceSchema = z.object({ worksAlone: z.boolean() });

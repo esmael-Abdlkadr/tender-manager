@@ -1,6 +1,7 @@
 import { Injectable, Logger } from '@nestjs/common';
 import type { Bid, MorningDecision, ShiftAgent } from '@tender/contract';
 import {
+  formatBidDate,
   formatCount,
   formatDate,
   formatMove,
@@ -21,6 +22,7 @@ import {
 } from '../bids/bids.queries.js';
 import { BidsService } from '../bids/bids.service.js';
 import { toBid } from '../bids/saved-bid.js';
+import { CalendarService } from '../calendar/calendar.service.js';
 import { Database } from '../db/database.js';
 import { FirstDraftService } from '../first-draft/first-draft.service.js';
 import { insertObjections } from '../helpers/helpers.queries.js';
@@ -55,6 +57,7 @@ export class NightWorkService {
     private readonly starter: BidStarterService,
     private readonly firstDraft: FirstDraftService,
     private readonly writer: WriterService,
+    private readonly calendar: CalendarService,
   ) {}
 
   async run(visitorId: VisitorId, addStep: AddStep): Promise<MorningDecision[]> {
@@ -66,6 +69,7 @@ export class NightWorkService {
       await this.attackBid(worker, bidId);
       await this.checkBid(worker, bidId);
     }
+    await this.saveDates(worker);
     return this.compareBids(worker);
   }
 
@@ -306,6 +310,17 @@ export class NightWorkService {
         detail: best
           ? `${bid.rescue.plans.length} of them work. ${best.moves.map(formatMove).join('. ')}.`
           : 'No way works. I think we should stop this bid.',
+      });
+    }
+  }
+
+  private async saveDates({ addStep, visitorId }: Worker): Promise<void> {
+    const [next, ...others] = await this.calendar.update(visitorId);
+    if (next) {
+      await addStep({
+        agent: 'guard',
+        words: `I put ${formatCount(others.length + 1, 'date')} in your Google Calendar`,
+        detail: `The next one is on ${formatDate(next.at)}. ${formatBidDate({ ...next, tender: shortenTitle(next.tender) })}.`,
       });
     }
   }

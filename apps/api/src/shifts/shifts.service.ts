@@ -2,6 +2,7 @@ import { Inject, Injectable, Logger, type OnModuleDestroy } from '@nestjs/common
 import { isQuestion, type Morning, type MorningDecision, type Shift } from '@tender/contract';
 import { formatCount, formatMove, writeMorningReport } from '@tender/text';
 import { listBidTenders, readBid } from '../bids/bids.queries.js';
+import { CalendarService } from '../calendar/calendar.service.js';
 import { ENVIRONMENT, type Environment } from '../config/environment.js';
 import { Database } from '../db/database.js';
 import { insertReportEmail } from '../emails/emails.queries.js';
@@ -29,6 +30,7 @@ export class ShiftsService implements OnModuleDestroy {
     private readonly database: Database,
     private readonly nightWork: NightWorkService,
     private readonly emails: EmailsService,
+    private readonly calendar: CalendarService,
     @Inject(ENVIRONMENT) private readonly environment: Environment,
   ) {}
 
@@ -60,7 +62,8 @@ export class ShiftsService implements OnModuleDestroy {
     return this.database.asVisitor(visitorId, (tx) => saveWorksAlone(tx, visitorId, isOn));
   }
 
-  read(visitorId: VisitorId): Promise<Morning> {
+  async read(visitorId: VisitorId): Promise<Morning> {
+    const dates = await this.calendar.listDates(visitorId);
     return this.database.asVisitor(visitorId, async (tx) => {
       const bids = [];
       for (const { bidId } of await listBidTenders(tx, visitorId)) {
@@ -72,6 +75,8 @@ export class ShiftsService implements OnModuleDestroy {
         shift: toShift(await findLastShift(tx, visitorId)),
         decisions: readDecisions(saved, new Date()),
         bids: saved.map(summarizeBid),
+        dates,
+        hasCalendar: this.calendar.isConnected,
       };
     });
   }

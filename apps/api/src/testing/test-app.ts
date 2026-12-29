@@ -3,6 +3,7 @@ import { Test } from '@nestjs/testing';
 import { inject } from 'vitest';
 import { AppModule } from '../app.module.js';
 import { LANGUAGE_MODELS, type LanguageModel } from '../ai/language-model.js';
+import { CALENDAR, type Calendar } from '../calendar/calendar.js';
 import { ENVIRONMENT, type Environment } from '../config/environment.js';
 import { configureApp } from '../configure-app.js';
 import { MAILER, type Mailer } from '../emails/mailer.js';
@@ -19,6 +20,7 @@ type TestAppOptions = {
   quickModels?: readonly LanguageModel[];
   findTender?: Pick<FindTender, 'readRecord' | 'readReleases'>;
   mailer?: Mailer | null;
+  calendar?: Calendar | null;
 };
 
 export type TestApp = {
@@ -34,6 +36,7 @@ export async function startTestApp({
   quickModels = [],
   findTender = new FakeFindTender(),
   mailer = null,
+  calendar = null,
 }: TestAppOptions = {}): Promise<TestApp> {
   const environment: Environment = {
     NODE_ENV: 'test',
@@ -53,6 +56,8 @@ export async function startTestApp({
     .useValue(findTender)
     .overrideProvider(MAILER)
     .useValue(mailer)
+    .overrideProvider(CALENDAR)
+    .useValue(calendar)
     .compile();
 
   const app = testingModule.createNestApplication<NestExpressApplication>({ logger: false });

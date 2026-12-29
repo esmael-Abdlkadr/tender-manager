@@ -5,6 +5,7 @@ import { useMorning } from '../decisions/use-morning';
 import { useVisit } from '../visitor/use-visit';
 import { AgentShift } from './agent-shift';
 import { BidList } from './bid-list';
+import { DateList } from './date-list';
 import styles from './today-page.module.css';
 
 export function TodayPage() {
@@ -36,6 +37,7 @@ export function TodayPage() {
               </section>
             )}
             <BidList bids={morning.bids} />
+            <DateList dates={morning.dates} hasCalendar={morning.hasCalendar} />
             <p className={styles.quiet}>
               The tenders and the buyers’ notices are real. The company facts are test data.
             </p>
