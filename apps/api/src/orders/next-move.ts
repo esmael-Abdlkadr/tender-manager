@@ -83,7 +83,7 @@ How to work:
 - Think about what the order means for all bids, not only for one. If a fact changes, try it first.
 - If a bid breaks and has a way to save it, plan the first way that helps. If it has no way, plan to stop it, and search for another tender that fits the new facts.
 - If the order asks for one kind of work and nothing new of this kind fits, say that. If we already have a bid of this kind, name it. Do not offer another kind of work.
-- If the order asks about contracts that end, or about jobs that are not posted yet, use findEnding. We know only the last day of the old contract. Never say that the buyer will post a new tender. Say that the buyer may need a new contract.
+- If the order asks about contracts that end, or about jobs that are not posted yet, use findEnding. We know only the last day of the old contract. Never say that the buyer will post a new tender. Say that the buyer may need a new contract. In "words", say how many you found and name only the first two buyers with the last day. The page shows all of them.
 - Do not use the same move two times. Do not look at things that the order does not need.
 - You have "looksLeft" more looks before you must answer.
 

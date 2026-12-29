@@ -12,10 +12,11 @@ Write or say any order on the page Today, like to a colleague:
 
 - "Our team is busy until June. What now?"
 - "Find us a website job that starts after May."
+- "Which website contracts end soon?"
 - "Who wins GIS jobs, and at what price?"
 - "From now on, never take jobs from housing associations."
 
-The agent decides alone what to look at. It tries the change on a copy of all bids, searches the open tenders, looks up who won such jobs before, and comes back with one plan. Nothing happens before your yes. After it, the agent does every step and checks all bids again.
+The agent decides alone what to look at. It tries the change on a copy of all bids, searches the open tenders, looks up who won such jobs before, and comes back with one plan. Nothing happens before your yes. After it, the agent does every step and checks all bids again. If you speak, it answers with its voice.
 
 ## What the agent does alone
 
@@ -28,6 +29,7 @@ Click "Let the agent work" on the page Today, or switch on "Work every night by 
 5. **plays the buyer**: it reads its own bid, looks for reasons to say no, and makes weak answers better
 6. **guards** every promise, and compares all bids together: can one team start two projects in the same month?
 7. **rescues** broken bids: code tries many ways to make every promise true again, and keeps the ones that work
+8. **looks ahead**: it finds public contracts of other companies that end in the next 12 months, and offers to say hello to the buyers before a new tender is posted. Then it watches these buyers
 
 In the morning there is one page and one email with what needs a yes. One yes can approve all sentences that code has checked, or save two bids that the same change broke. When the agent needs a colleague, it sends a question, and the colleague answers with one click. If the answer is no, it looks for another way.
 
@@ -87,4 +89,4 @@ To check a live address: `BASE_URL=https://... TIMER_SECRET=... pnpm test:e2e`
 
 ## Where the data comes from
 
-The tender is real: [Provision of Financial Management System](https://www.find-tender.service.gov.uk/Notice/118818-2026), First Federation Trust. It contains public sector information licensed under the [Open Government Licence v3.0](https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/). The eight other tenders in `fixtures/found-tenders.json` are real too and come from the same site. Past winners and prices come from [Contracts Finder](https://www.contractsfinder.service.gov.uk), under the same licence. The company facts are test data. The example PDF on the page Buyer documents is written for the demo and does not come from the buyer.
+The tender is real: [Provision of Financial Management System](https://www.find-tender.service.gov.uk/Notice/118818-2026), First Federation Trust. It contains public sector information licensed under the [Open Government Licence v3.0](https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/). The eight other tenders in `fixtures/found-tenders.json` are real too and come from the same site. Past winners, prices and the last days of contracts come from [Contracts Finder](https://www.contractsfinder.service.gov.uk), under the same licence. The company facts are test data. The example PDF on the page Buyer documents is written for the demo and does not come from the buyer.

@@ -110,6 +110,12 @@ The answer can have a plan. Code builds every step again from real data and refu
 
 Only after a yes does the agent change something. The plan keeps the old values. If one of them is different by then, this step is not done and the agent says so.
 
+## The last day is a fact, a new tender is a guess
+
+Public contracts show their last day. The agent uses it to find jobs before they are posted. But a buyer can also make the old contract longer or stop the work, so the agent only says that the buyer may need a new contract.
+
+Code picks the contracts: the words are in the title, the contract ends in 2 to 12 months, and the same buyer has no newer contract for this work and no open tender. The AI only says which ones are our kind of work. The email to a buyer goes out after a yes, one time for each contract.
+
 ## An order is private
 
 The answers for public texts are saved and used again for everybody. An order can say something private, so its answers are never saved for others. Private facts are not in the input. If a private limit breaks a plan, the AI only hears that a private limit does not allow it.

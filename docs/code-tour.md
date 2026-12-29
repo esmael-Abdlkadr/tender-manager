@@ -41,6 +41,7 @@ Nothing marks a promise as broken. The new version of the rule is enough, becaus
 - `packages/engine/src/rescue.ts`: tries ways to save a broken bid. `solve-check.ts` calculates the value that makes one check pass.
 - `packages/engine/src/clashes.ts` and `apps/api/src/bids/shared-rescue.ts`: look at all bids together.
 - `apps/api/src/shifts/decisions.ts`: turns the state of all bids into the few things that need a yes. Nothing here is saved, it is calculated for every request.
+- `apps/api/src/ending-contracts/`: finds jobs before they are posted. `pick-ending.ts` has the rules, without AI. `ending-contracts.service.ts` searches, asks the AI which ones are our work, and sends the emails after a yes.
 - `apps/api/src/helpers/helpers.service.ts`: sends a question, waits, and uses the answer.
 - `apps/api/src/calendar/`: the dates of all bids, as a file or in Google Calendar.
 
@@ -88,6 +89,7 @@ Nothing marks a promise as broken. The new version of the rule is enough, becaus
 
 - `apps/web/src/app/app.tsx`: the pages.
 - `apps/web/src/today/today-page.tsx`: the morning page. `apps/web/src/decisions/` has one card for each kind of decision.
+- `apps/web/src/orders/`: write or speak an order, read the plan, hear the answer.
 - `apps/web/src/answer/answer-page.tsx`: the page for a colleague, with one question.
 - `apps/web/src/bid/use-bid.ts`: reads the bid and sends every change. After each change the page asks for the bid again.
 - `apps/web/src/bid-room/first-draft.tsx`: the questions and the first answers.

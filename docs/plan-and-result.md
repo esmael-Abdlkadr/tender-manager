@@ -13,8 +13,9 @@ This page compares the approved plan with the app: what is built, what is more t
 
 ## More than the plan
 
-- **Any order**: a person writes or says what they want, the agent makes a plan with its tools, and does it after one yes.
+- **Any order**: a person writes or says what they want, the agent makes a plan with its tools, and does it after one yes. When the person speaks, the agent speaks too.
 - **Past winners**: the agent looks up who won similar contracts, and compares our price with theirs.
+- **Jobs before they are posted**: the agent finds contracts that end soon, says hello to the buyer after a yes, and tells the person when the new tender is open.
 - **Night work**: the whole job runs alone, and the morning page shows only what needs a yes.
 - **The agent plays the buyer**: it attacks its own bid before a person reads it, and repairs what the facts can repair.
 - **Rescue**: code looks for a way to save a broken bid, asks the right person, and waits for the answer.
