@@ -137,12 +137,12 @@ describe('an email about a broken promise', () => {
   });
 
   it('has a limit for one visitor, also after a replay', async () => {
-    for (let count = 1; count <= 6; count += 1) {
+    for (let count = 1; count <= 11; count += 1) {
       await visitor.replay();
       const [email] = await readEmails(1);
-      expect(email?.state).toBe(count <= 5 ? 'sent' : 'limitReached');
+      expect(email?.state).toBe(count <= 10 ? 'sent' : 'limitReached');
     }
-    expect(mailer.emails).toHaveLength(5);
+    expect(mailer.emails).toHaveLength(10);
   });
 
   it('belongs to one visitor', async () => {

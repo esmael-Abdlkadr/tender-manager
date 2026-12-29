@@ -11,6 +11,7 @@ test('a person changes the goal and it stays', async ({ page }) => {
   await expect(page.getByRole('button', { name: 'Change goal' })).toBeDisabled();
   await amount.fill('1000');
   await expect(amount).toHaveValue('1,000');
+  await page.getByLabel('Words in the tender').fill('zeppelin');
   await page.getByRole('button', { name: 'Change goal' }).click();
 
   await expect(page.getByText('No open tender fits this goal.')).toBeVisible();

@@ -70,7 +70,7 @@ describe('the scout', () => {
       databaseUrl: database.app,
       findTender,
       mailer,
-      models: [model],
+      quickModels: [model],
     });
     visitor = await TestVisitor.start(testApp.url);
   });

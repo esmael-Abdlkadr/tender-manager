@@ -26,7 +26,7 @@ type Judge = { sources: TitledSources; lowestPrice: Value | null };
 const contractValue = 'contract-value';
 const contractStart = 'contract-start';
 const teamFreeFrom = 'team-free-from';
-export const bestFirst: readonly Decision[] = ['bid', 'bidIf', 'readFile', 'notRead', 'doNotBid'];
+const bestFirst: readonly Decision[] = ['bid', 'bidIf', 'readFile', 'notRead', 'doNotBid'];
 
 export type Judgement = Omit<JudgedTender, 'bidId'>;
 

@@ -20,7 +20,7 @@ export type SavedQuestion = { text: string; askedAt: Date };
 
 type QuestionPlace = { bidId: string; noticeId: string };
 
-const emailsPerDay = { spender: 5, app: 30 };
+const emailsPerDay = { spender: 10, app: 30 };
 const isSilent = lt(email.touchedAt, sql`now() - interval '60 seconds'`);
 const isNotSent = or(
   inArray(email.state, ['unsure', 'failed', 'limitReached', 'notConnected']),

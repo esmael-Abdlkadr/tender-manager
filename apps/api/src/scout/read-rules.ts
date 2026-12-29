@@ -47,6 +47,7 @@ const answerSchema = ({ companyFacts }: RulesInput) =>
 export const readRules: AiTask<RulesInput, { rules: StrictRule[] }> = {
   name: 'read-rules',
   version: 1,
+  speed: 'quick',
   answerSchema,
   findProblems,
   instructions: `You read public tenders for a company that wants to know if it may take part.

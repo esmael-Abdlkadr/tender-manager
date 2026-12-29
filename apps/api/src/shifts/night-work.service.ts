@@ -31,7 +31,7 @@ import { insertObjections } from '../helpers/helpers.queries.js';
 import { findDrafted, findReviewable, reviewBid } from '../review/review-bid.js';
 import { chooseTenders, toChoiceInput } from '../scout/choose-tenders.js';
 import type { FoundTenderRow } from '../scout/found-tender.js';
-import { bestFirst, type Judgement } from '../scout/judge-tender.js';
+import type { Judgement } from '../scout/judge-tender.js';
 import { ScoutService, type ScoutWork } from '../scout/scout.service.js';
 import type { VisitorId } from '../visitors/visitor-id.js';
 import { lockVisitor } from '../visitors/visitors.queries.js';
@@ -182,7 +182,7 @@ export class NightWorkService {
     }
     return ours.toSorted(
       (left, right) =>
-        bestFirst.indexOf(left.judged.decision) - bestFirst.indexOf(right.judged.decision) ||
+        countProblems(left.judged) - countProblems(right.judged) ||
         readPence(right.found) - readPence(left.found),
     );
   }
@@ -415,6 +415,10 @@ export class NightWorkService {
   private read(visitorId: VisitorId, bidId: string) {
     return this.database.asVisitor(visitorId, (tx) => readBid(tx, visitorId, bidId));
   }
+}
+
+function countProblems({ rules }: Judgement): number {
+  return rules.filter(({ result }) => result === 'path').length;
 }
 
 function readPence({ value }: FoundTenderRow): number {

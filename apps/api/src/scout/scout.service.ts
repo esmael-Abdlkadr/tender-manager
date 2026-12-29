@@ -40,7 +40,7 @@ export type ScoutWork = {
 const hour = 3_600_000;
 const longestWindow = 6 * hour;
 const overlap = hour;
-const tendersPerRun = 3;
+const tendersPerRun = 10;
 
 @Injectable()
 export class ScoutService {

@@ -112,17 +112,24 @@ export function writeNoticeAlert(alert: NoticeAlert): EmailText {
   };
 }
 
+const mostInEmail = 5;
+
 export function writeScoutAlert({ tenders, todayUrl }: ScoutAlert): EmailText {
   return {
     subject: `${formatCount(tenders.length, 'new tender')} for your goal`,
     body: joinParts([
       'Hello,',
-      ...tenders.map(({ buyer, closesAt, decision, reasons, title }) =>
-        toList(
-          `${title}, ${buyer}. Closes ${formatDateTime(closesAt)}.\n${formatDecision(decision)}`,
-          reasons,
+      ...tenders
+        .slice(0, mostInEmail)
+        .map(({ buyer, closesAt, decision, reasons, title }) =>
+          toList(
+            `${title}, ${buyer}. Closes ${formatDateTime(closesAt)}.\n${formatDecision(decision)}`,
+            reasons,
+          ),
         ),
-      ),
+      ...(tenders.length > mostInEmail
+        ? [`${tenders.length - mostInEmail} more are on the page.`]
+        : []),
       `See the exact rules: ${todayUrl}`,
     ]),
   };
