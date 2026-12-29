@@ -37,7 +37,7 @@ export function describeEnding(
     },
     result: [
       ...shown.map((contract, index) => `${lines[index]} ${states[contract.state]}`),
-      ...(shown.length === 0 ? ['No such contract ends in the next 12 months.'] : []),
+      ...(shown.length === 0 ? ['I found no such contract that fits us.'] : []),
       ...(isComplete ? [] : [problem]),
       ...(shown.some(({ state }) => state === 'offered')
         ? [

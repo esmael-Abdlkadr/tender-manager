@@ -13,7 +13,8 @@ import { lockVisitor } from '../visitors/visitors.queries.js';
 import { ContractsFinder } from '../winners/contracts-finder.js';
 import { DayMemory } from '../winners/day-memory.js';
 import { hasAllWords } from '../winners/past-winners.js';
-import { toSearchWords, yearsAgo } from '../winners/search-words.js';
+import { addYears, readToday } from '../winners/period.js';
+import { toSearchWords } from '../winners/search-words.js';
 import {
   type EndingContractRow,
   insertEndingContracts,
@@ -158,9 +159,9 @@ export class EndingContractsService {
   }
 
   private async search(words: string, maximumPounds: number): Promise<EndingContractFound[]> {
-    const contracts = await this.contractsFinder.findAwarded({
+    const { contracts } = await this.contractsFinder.findAwarded({
       keyword: `"${words}"`,
-      since: yearsAgo(yearsBack),
+      since: addYears(readToday(), -yearsBack),
       maximumPounds,
       size: contractsPerSearch,
     });

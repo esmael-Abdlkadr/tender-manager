@@ -39,7 +39,7 @@ import type { EndingContractRow } from '../ending-contracts/ending-contracts.que
 import { decideGreetings, toEndingContract } from '../ending-contracts/to-shown.js';
 import type { VisitorId } from '../visitors/visitor-id.js';
 import { lockVisitor } from '../visitors/visitors.queries.js';
-import { comparePrice, describePastWinners } from '../winners/past-winners.js';
+import { comparePrice, describePastWinners, hasEnough } from '../winners/past-winners.js';
 import { WinnersService } from '../winners/winners.service.js';
 import { WriterService } from '../writer/writer.service.js';
 import { readDecisions } from './decisions.js';
@@ -156,7 +156,7 @@ export class NightWorkService {
       started.map(async (work) => ({ ...work, winners: await this.winners.find(work.kind) })),
     );
     for (const { bidId, kind, price, winners } of studies) {
-      if (winners && price.kind === 'money') {
+      if (winners && hasEnough(winners) && price.kind === 'money') {
         await addStep({
           agent: 'researcher',
           bidId,

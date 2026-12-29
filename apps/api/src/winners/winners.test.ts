@@ -1,7 +1,10 @@
-import { beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { FakeContractsFinder, pastContract } from '../testing/fake-contracts-finder.js';
 import { comparePrice, describePastWinners } from './past-winners.js';
+import { describePeriod, listPublishedPeriods, toPeriod } from './period.js';
 import { WinnersService } from './winners.service.js';
+
+const lastYear = toPeriod('2025-01-01', '2025-12-31');
 
 const contracts = [
   pastContract('GIS mapping system', 'Esri (UK) Limited', 40_000, 50_000),
@@ -18,8 +21,13 @@ describe('the researcher', () => {
   let winners: WinnersService;
 
   beforeEach(() => {
+    vi.useFakeTimers({ now: new Date('2026-12-30T09:00:00Z'), toFake: ['Date'] });
     contractsFinder = new FakeContractsFinder();
     winners = new WinnersService(contractsFinder);
+  });
+
+  afterEach(() => {
+    vi.useRealTimers();
   });
 
   it('counts only contracts that are really similar', async () => {
@@ -27,7 +35,7 @@ describe('the researcher', () => {
     const found = await winners.find('GIS mapping');
 
     expect(found && describePastWinners(found)).toEqual([
-      '5 similar contracts are public.',
+      '5 similar contracts in the last 6 years.',
       'Most wins: Esri (UK) Limited (2), Statmap (2), Astun Technology (1).',
       'The middle price was 80,000 GBP. Half of them were between 60,000 GBP and 100,000 GBP.',
       'In 3 contracts the winner was cheaper than the budget. The middle was 80% of the budget.',
@@ -39,15 +47,48 @@ describe('the researcher', () => {
 
   it('looks for the exact words first and remembers the answer', async () => {
     contractsFinder.willFind(contracts);
-    await winners.find('GIS "mapping"');
-    await winners.find('gis mapping');
+    await winners.find('GIS "mapping"', lastYear);
+    await winners.find('gis mapping', lastYear);
     expect(contractsFinder.searches).toEqual(['"gis mapping"']);
   });
 
-  it('says nothing when there are too few contracts', async () => {
-    contractsFinder.willFind(contracts.slice(0, 4));
-    expect(await winners.find('GIS mapping')).toBeNull();
+  it('compares no prices when there are too few contracts', async () => {
+    contractsFinder.willFind(contracts.slice(0, 2));
+    const found = await winners.find('GIS mapping', lastYear);
+
+    expect(found && describePastWinners(found)).toEqual([
+      '2 similar contracts in 2025.',
+      'Most wins: Esri (UK) Limited (2).',
+      'That is too few to compare prices.',
+    ]);
     expect(contractsFinder.searches).toEqual(['"gis mapping"', 'gis mapping']);
+  });
+
+  it('counts only contracts of the time that the person asks for', async () => {
+    const late = pastContract('GIS mapping', 'Esri', 50_000, 0, '2026-01-02');
+    contractsFinder.willFind([...contracts, late]);
+    expect(await winners.find('GIS mapping', lastYear)).toMatchObject({ count: 5, read: 8 });
+    expect(await winners.find('GIS mapping')).toMatchObject({ count: 6 });
+  });
+
+  it('says it when the site has more results than it can read', async () => {
+    contractsFinder.willFind(contracts, 9_000);
+    const found = await winners.find('GIS mapping', lastYear);
+    expect(found && describePastWinners(found)).toContain(
+      'The public site has 9,007 results for these words. I read 7 of them.',
+    );
+  });
+
+  it('splits a long time into searches of 3 years', () => {
+    expect(listPublishedPeriods(toPeriod(null, null))).toEqual([
+      { since: '2020-12-30', until: '2023-12-29' },
+      { since: '2023-12-30', until: '2026-12-30' },
+    ]);
+    expect(listPublishedPeriods(lastYear)).toEqual([{ since: '2025-01-01', until: '2026-12-30' }]);
+    expect(toPeriod('2010-01-01', null).since).toBe('2020-12-30');
+    expect(describePeriod(toPeriod('2024-06-01', null))).toBe(
+      'from 1 June 2024 to 30 December 2026',
+    );
   });
 
   it('says nothing when the site is down, and asks again next time', async () => {

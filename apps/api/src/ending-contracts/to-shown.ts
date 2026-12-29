@@ -4,7 +4,10 @@ import type { EndingContractRow, SavedContract } from './ending-contracts.querie
 const noticeUrl = 'https://www.contractsfinder.service.gov.uk/Notice/';
 
 export function decideGreetings(contracts: readonly SavedContract[]): MorningDecision[] {
-  const offered = contracts.filter(({ state }) => state === 'offered').map(toEndingContract);
+  const offered = contracts
+    .filter(({ state }) => state === 'offered')
+    .toSorted((left, right) => right.createdAt.getTime() - left.createdAt.getTime())
+    .map(toEndingContract);
   return offered.length > 0 ? [{ kind: 'greet', contracts: offered }] : [];
 }
 

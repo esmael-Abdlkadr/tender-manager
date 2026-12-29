@@ -1,12 +1,15 @@
 import type { Value } from '@tender/engine';
 import { formatCount, formatMoney } from '@tender/text';
-import type { PastContract } from './contracts-finder.js';
+import type { AwardedContracts, PastContract } from './contracts-finder.js';
+import { describePeriod, type Period } from './period.js';
 
 type Money = Extract<Value, { kind: 'money' }>;
 
 export type PastWinners = {
-  words: string;
+  period: Period;
   count: number;
+  read: number;
+  total: number;
   winners: { name: string; count: number }[];
   prices: readonly number[];
   discount: { count: number; percent: number } | null;
@@ -20,29 +23,52 @@ const companyForms = /\b(limited|ltd|plc|llp|inc|uk)\b/g;
 
 export function readPastWinners(
   words: string,
-  contracts: readonly PastContract[],
-): PastWinners | null {
-  const similar = contracts.filter(
-    ({ awardedSupplier, awardedValue, title }) =>
-      hasAllWords(title, words) && awardedSupplier !== '' && awardedValue >= lowestRealPrice,
+  period: Period,
+  { contracts, total }: AwardedContracts,
+): PastWinners {
+  const read = [...new Map(contracts.map((contract) => [contract.id, contract])).values()];
+  const similar = read.filter(
+    ({ awardedDate, awardedSupplier, awardedValue, title }) =>
+      hasAllWords(title, words) &&
+      awardedSupplier !== '' &&
+      awardedValue >= lowestRealPrice &&
+      awardedDate >= period.since &&
+      awardedDate <= period.until,
   );
-  if (similar.length < fewestContracts) {
-    return null;
-  }
   return {
-    words,
+    period,
     count: similar.length,
+    read: read.length,
+    total,
     winners: countWinners(similar),
     prices: similar.map(({ awardedValue }) => awardedValue),
     discount: findDiscount(similar),
   };
 }
 
-export function describePastWinners({ count, discount, prices, winners }: PastWinners): string[] {
+export function hasEnough({ count }: PastWinners): boolean {
+  return count >= fewestContracts;
+}
+
+export function describePastWinners(found: PastWinners): string[] {
+  const { count, discount, period, prices, read, total, winners } = found;
+  const intro = [
+    `${formatCount(count, 'similar contract')} ${describePeriod(period)}.`,
+    ...(read < total
+      ? [
+          `The public site has ${total.toLocaleString('en-GB')} results for these words. I read ${read} of them.`,
+        ]
+      : []),
+    ...(count > 0
+      ? [`Most wins: ${winners.map((winner) => `${winner.name} (${winner.count})`).join(', ')}.`]
+      : []),
+  ];
+  if (!hasEnough(found)) {
+    return [...intro, 'That is too few to compare prices.'];
+  }
   const [low, middle, high] = [0.25, 0.5, 0.75].map((part) => formatPounds(findPart(prices, part)));
   return [
-    `${count} similar contracts are public.`,
-    `Most wins: ${winners.map((winner) => `${winner.name} (${winner.count})`).join(', ')}.`,
+    ...intro,
     `The middle price was ${middle}. Half of them were between ${low} and ${high}.`,
     discount
       ? `In ${formatCount(discount.count, 'contract')} the winner was cheaper than the budget. The middle was ${discount.percent}% of the budget.`

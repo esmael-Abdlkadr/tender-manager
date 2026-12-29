@@ -122,7 +122,7 @@ The answers for public texts are saved and used again for everybody. An order ca
 
 ## Past prices are facts, not a forecast
 
-The agent shows who won similar contracts, the middle price, and how many winners were cheaper than us. It does not say which price will win, because the public data does not show why somebody won. With fewer than five similar contracts it says nothing.
+The agent shows who won similar contracts, the middle price, and how many winners were cheaper than us. It does not say which price will win, because the public data does not show why somebody won. With fewer than five similar contracts it compares no prices. It always says which time it looked at, and when the public site has more results than it can read, it says how many it read. If a person says "last year", code gives the AI the exact days.
 
 ## One yes covers only what code has checked
 

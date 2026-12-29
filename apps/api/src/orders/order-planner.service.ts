@@ -10,6 +10,7 @@ import { listOpenTenders, readGoal } from '../scout/scout.queries.js';
 import { listEarlierOrders, type NewStep, type OrderPlan } from '../shifts/shifts.queries.js';
 import type { VisitorId } from '../visitors/visitor-id.js';
 import { describePastWinners } from '../winners/past-winners.js';
+import { readLastYear, toPeriod } from '../winners/period.js';
 import { toSearchWords } from '../winners/search-words.js';
 import { WinnersService } from '../winners/winners.service.js';
 import { findMoveProblems, readChanges, toOrderActions } from './check-move.js';
@@ -66,6 +67,7 @@ export class OrderPlannerService {
     for (let looksLeft = mostLooks; looksLeft >= 0; looksLeft -= 1) {
       const input: MoveInput = {
         today: formatDate(new Date().toISOString()),
+        lastYear: readLastYear(),
         company: desk.goal.about,
         highestPrice: formatValue(money(desk.goal.maximumPounds)),
         facts: listChangeable(desk).map(({ id: factId, title, value }) => ({
@@ -153,10 +155,8 @@ export class OrderPlannerService {
       case 'searchTenders':
         return this.work.search(visitorId, changed, look);
       case 'findWinners': {
-        const winners = await this.winners.find(look.words);
-        const result = winners
-          ? describePastWinners(winners)
-          : ['I found fewer than 3 similar contracts, or the site did not answer.'];
+        const winners = await this.winners.find(look.words, toPeriod(look.since, look.until));
+        const result = winners ? describePastWinners(winners) : ['The public site did not answer.'];
         return {
           step: {
             agent: 'researcher',

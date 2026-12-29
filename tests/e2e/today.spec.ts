@@ -106,7 +106,8 @@ test('a person says hello to the buyers of contracts that end soon', async ({ pa
 
   const card = page.getByRole('article', { name: /These contracts end soon/ });
   await expect(card.getByText('Old Web Ltd has it now for 90,000 GBP')).toHaveCount(2);
-  await card.getByRole('checkbox', { name: 'Say hello to York Council' }).uncheck();
+  await expect(card.getByRole('button', { name: 'Choose the buyers' })).toBeDisabled();
+  await card.getByRole('checkbox', { name: 'Say hello to Leeds Council' }).check();
   await card.getByText('Read the email to Leeds Council').click();
   await expect(card.getByText('Do you plan a new contract after this date?')).toBeVisible();
 

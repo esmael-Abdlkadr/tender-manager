@@ -214,13 +214,15 @@ describe('an order', () => {
       [40, 50, 60, 70, 80].map((price) => pastContract('GIS system', 'Esri', price * 1000)),
     );
     model.willReply(
-      move('findWinners', { words: 'GIS' }),
+      move('findWinners', { words: 'GIS', since: null, until: '2099-12-31' }),
+      move('findWinners', { words: 'GIS', since: null, until: null }),
       plan('Esri won most. The middle price was 60,000 GBP.'),
     );
     const { decisions, shift } = await visitor.order('Who wins GIS jobs?');
     expect(shift?.answer).toBe('Esri won most. The middle price was 60,000 GBP.');
     expect(shift?.steps[0]?.agent).toBe('researcher');
-    expect(shift?.steps[0]?.detail).toContain('5 similar contracts are public.');
+    expect(shift?.steps[0]?.detail).toContain('5 similar contracts in the last 6 years.');
+    expect(model.questions[1]?.input).toContain('must not be in the future');
     expect(decisions.some(({ kind }) => kind === 'plan')).toBe(false);
   });
 

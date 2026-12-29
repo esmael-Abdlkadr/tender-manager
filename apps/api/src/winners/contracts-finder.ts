@@ -4,7 +4,6 @@ import { textSchema } from '../tenders/text-schema.js';
 
 const searchUrl = 'https://www.contractsfinder.service.gov.uk/api/rest/2/search_notices/json';
 const timeLimitMs = 15_000;
-const usualSize = 100;
 
 const poundsSchema = z
   .number()
@@ -23,6 +22,11 @@ const dateSchema = z
     return Number.isNaN(date.getTime()) ? null : date;
   });
 
+const daySchema = z
+  .string()
+  .nullish()
+  .transform((time) => (time ?? '').slice(0, 10));
+
 const contractSchema = z.object({
   id: z.string().min(1),
   title: plainTextSchema,
@@ -30,20 +34,26 @@ const contractSchema = z.object({
   organisationName: plainTextSchema,
   awardedSupplier: plainTextSchema,
   awardedValue: poundsSchema,
+  awardedDate: daySchema,
   valueLow: poundsSchema,
   valueHigh: poundsSchema,
   end: dateSchema,
 });
 
-const resultSchema = z.object({ noticeList: z.array(z.object({ item: contractSchema })) });
+const resultSchema = z.object({
+  hitCount: z.number(),
+  noticeList: z.array(z.object({ item: contractSchema })),
+});
 
 export type PastContract = z.infer<typeof contractSchema>;
+export type AwardedContracts = { contracts: PastContract[]; total: number };
 
 export type AwardedSearch = {
   keyword: string;
-  since: Date;
+  since: string;
+  until?: string;
   maximumPounds?: number;
-  size?: number;
+  size: number;
 };
 
 @Injectable()
@@ -52,8 +62,9 @@ export class ContractsFinder {
     keyword,
     maximumPounds,
     since,
-    size = usualSize,
-  }: AwardedSearch): Promise<PastContract[]> {
+    size,
+    until,
+  }: AwardedSearch): Promise<AwardedContracts> {
     const response = await fetch(searchUrl, {
       method: 'POST',
       signal: AbortSignal.timeout(timeLimitMs),
@@ -63,7 +74,8 @@ export class ContractsFinder {
           keyword,
           types: ['Contract'],
           statuses: ['Awarded'],
-          publishedFrom: since.toISOString().slice(0, 10),
+          publishedFrom: since,
+          publishedTo: until,
           valueTo: maximumPounds,
         },
         size,
@@ -72,6 +84,7 @@ export class ContractsFinder {
     if (!response.ok) {
       throw new Error(`Contracts Finder answered with status ${response.status}`);
     }
-    return resultSchema.parse(await response.json()).noticeList.map(({ item }) => item);
+    const { hitCount, noticeList } = resultSchema.parse(await response.json());
+    return { contracts: noticeList.map(({ item }) => item), total: hitCount };
   }
 }

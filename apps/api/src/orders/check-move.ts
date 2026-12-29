@@ -2,6 +2,7 @@ import { goalSchema, type OrderAction } from '@tender/contract';
 import { money, numbersIn } from '@tender/engine';
 import { isDeepStrictEqual } from 'node:util';
 import { withRule } from '../scout/with-rule.js';
+import { readToday, toPeriod } from '../winners/period.js';
 import {
   type Desk,
   type FactChange,
@@ -35,9 +36,10 @@ export function findMoveProblems(
     case 'readBid':
       return findBid(desk, move.bid) ? [] : [`There is no bid "${move.bid}".`];
     case 'searchTenders':
-    case 'findWinners':
     case 'findEnding':
-      return isRepeated(move, input) ? ['You did this move before. Do another one.'] : [];
+      return checkRepeat(move, input);
+    case 'findWinners':
+      return [...checkRepeat(move, input), ...checkPeriod(move)];
     case 'answer':
       return [
         ...checkWords(move, input),
@@ -235,8 +237,17 @@ function readPrice(desk: Desk, name: string, words: string): Read<OrderAction> {
   };
 }
 
-function isRepeated(look: Look, { looks }: MoveInput): boolean {
-  return looks.some(({ move }) => isDeepStrictEqual(move, look));
+function checkRepeat(look: Look, { looks }: MoveInput): string[] {
+  return looks.some(({ move }) => isDeepStrictEqual(move, look))
+    ? ['You did this move before. Do another one.']
+    : [];
+}
+
+function checkPeriod({ since, until }: Extract<Look, { tool: 'findWinners' }>): string[] {
+  const { until: lastDay } = toPeriod(since, until);
+  return (since ?? '') > lastDay || lastDay > readToday()
+    ? ['"since" must be before "until", and "until" must not be in the future.']
+    : [];
 }
 
 function problemOf(read: Read<unknown>): string[] {

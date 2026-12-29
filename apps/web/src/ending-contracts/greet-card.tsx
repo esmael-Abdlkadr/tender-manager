@@ -12,13 +12,13 @@ type GreetCardProps = { decision: MorningDecision & { kind: 'greet' } };
 
 export function GreetCard({ decision: { contracts } }: GreetCardProps) {
   const greet = useGreet();
-  const [refusedIds, setRefusedIds] = useState<ReadonlySet<string>>(new Set());
-  const accepted = contracts.filter(({ id }) => !refusedIds.has(id));
-  const refused = contracts.filter(({ id }) => refusedIds.has(id));
-  const [first] = accepted;
+  const [chosenIds, setChosenIds] = useState<ReadonlySet<string>>(new Set());
+  const accepted = contracts.filter(({ id }) => chosenIds.has(id));
+  const refused = contracts.filter(({ id }) => !chosenIds.has(id));
+  const [first] = accepted.length > 0 ? accepted : contracts;
 
   function toggle(id: string) {
-    setRefusedIds((ids) => ids.symmetricDifference(new Set([id])));
+    setChosenIds((ids) => ids.symmetricDifference(new Set([id])));
   }
 
   return (
@@ -32,9 +32,7 @@ export function GreetCard({ decision: { contracts } }: GreetCardProps) {
               greet.mutate({ accepted: accepted.map(idOf), refused: refused.map(idOf) });
             }}
           >
-            {greet.isPending
-              ? 'Sending'
-              : `Yes, say hello to ${formatCount(accepted.length, 'buyer')}`}
+            {greet.isPending ? 'Sending' : describeYes(accepted.length)}
           </Button>
           <Button
             disabled={greet.isPending}
@@ -62,7 +60,7 @@ export function GreetCard({ decision: { contracts } }: GreetCardProps) {
           <li key={contract.id}>
             <input
               aria-label={`Say hello to ${contract.buyer}`}
-              checked={!refusedIds.has(contract.id)}
+              checked={chosenIds.has(contract.id)}
               onChange={() => {
                 toggle(contract.id);
               }}
@@ -84,6 +82,10 @@ function Letter({ contract }: { contract: EndingContract }) {
       <p>{writeBuyerGreeting(contract).body}</p>
     </details>
   );
+}
+
+function describeYes(count: number): string {
+  return count === 0 ? 'Choose the buyers' : `Yes, say hello to ${formatCount(count, 'buyer')}`;
 }
 
 function idOf({ id }: EndingContract): string {

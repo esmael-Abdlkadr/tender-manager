@@ -1,36 +1,44 @@
 import { Inject, Injectable, Logger } from '@nestjs/common';
-import { type AwardedSearch, ContractsFinder } from './contracts-finder.js';
+import { ContractsFinder } from './contracts-finder.js';
 import { DayMemory } from './day-memory.js';
-import { type PastWinners, readPastWinners } from './past-winners.js';
-import { toSearchWords, yearsAgo } from './search-words.js';
+import { hasEnough, type PastWinners, readPastWinners } from './past-winners.js';
+import { listPublishedPeriods, type Period, toPeriod } from './period.js';
+import { toSearchWords } from './search-words.js';
 
-const yearsBack = 6;
+const contractsPerSearch = 300;
 
 @Injectable()
 export class WinnersService {
   private readonly logger = new Logger(WinnersService.name);
-  private readonly memory = new DayMemory<PastWinners | null>();
+  private readonly memory = new DayMemory<PastWinners>();
 
   constructor(
     @Inject(ContractsFinder)
     private readonly contractsFinder: Pick<ContractsFinder, 'findAwarded'>,
   ) {}
 
-  async find(rawWords: string): Promise<PastWinners | null> {
+  async find(rawWords: string, period = toPeriod(null, null)): Promise<PastWinners | null> {
     const words = toSearchWords(rawWords);
     try {
-      return await this.memory.read(
-        words,
-        async () => (await this.search(words, `"${words}"`)) ?? (await this.search(words, words)),
-      );
+      return await this.memory.read(`${words} ${period.since} ${period.until}`, async () => {
+        const exact = await this.search(words, `"${words}"`, period);
+        return hasEnough(exact) ? exact : this.search(words, words, period);
+      });
     } catch (error) {
       this.logger.warn(`Past winners were not read: ${String(error)}`);
       return null;
     }
   }
 
-  private async search(words: string, keyword: string): Promise<PastWinners | null> {
-    const search: AwardedSearch = { keyword, since: yearsAgo(yearsBack) };
-    return readPastWinners(words, await this.contractsFinder.findAwarded(search));
+  private async search(words: string, keyword: string, period: Period): Promise<PastWinners> {
+    const results = await Promise.all(
+      listPublishedPeriods(period).map((published) =>
+        this.contractsFinder.findAwarded({ keyword, ...published, size: contractsPerSearch }),
+      ),
+    );
+    return readPastWinners(words, period, {
+      contracts: results.flatMap(({ contracts }) => contracts),
+      total: results.reduce((sum, { total }) => sum + total, 0),
+    });
   }
 }

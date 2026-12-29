@@ -176,6 +176,23 @@ describe('the contracts of other companies that end soon', () => {
     expect(readOffers(morning).map(({ buyer }) => buyer)).toEqual(['Leeds Council']);
   });
 
+  it('that an order finds come before the ones of the night', async () => {
+    await workAndFind();
+    contractsFinder.willFind([endingContract('Map system', 'Hull City Council', dayIn(300))]);
+    model.willReply(
+      answered({ move: { tool: 'findEnding', words: 'Map' } }),
+      chooseAllBut(),
+      answered({ move: { tool: 'answer', words: 'We found one in Hull.', actions: [] } }),
+    );
+    const morning = await visitor.order('Which map contracts end soon?');
+
+    expect(readOffers(morning).map(({ buyer }) => buyer)).toEqual([
+      'Hull City Council',
+      'Leeds Council',
+      'Oxford City Council',
+    ]);
+  });
+
   it('can miss without an error when the public site is down', async () => {
     contractsFinder.goDown();
     model.willReply(words);

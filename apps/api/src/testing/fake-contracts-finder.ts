@@ -1,23 +1,35 @@
 import { randomUUID } from 'node:crypto';
-import type { AwardedSearch, ContractsFinder, PastContract } from '../winners/contracts-finder.js';
+import type {
+  AwardedContracts,
+  AwardedSearch,
+  ContractsFinder,
+  PastContract,
+} from '../winners/contracts-finder.js';
+import { addYears, readToday } from '../winners/period.js';
 
 export class FakeContractsFinder implements Pick<ContractsFinder, 'findAwarded'> {
   readonly searches: string[] = [];
   private contracts: readonly PastContract[] | null = [];
+  private hidden = 0;
 
-  willFind(contracts: readonly PastContract[]): void {
+  willFind(contracts: readonly PastContract[], hidden = 0): void {
     this.contracts = contracts;
+    this.hidden = hidden;
   }
 
   goDown(): void {
     this.contracts = null;
   }
 
-  findAwarded({ keyword }: AwardedSearch): Promise<PastContract[]> {
+  findAwarded({ keyword, since, until = readToday() }: AwardedSearch): Promise<AwardedContracts> {
     this.searches.push(keyword);
-    return this.contracts
-      ? Promise.resolve([...this.contracts])
-      : Promise.reject(new Error('Contracts Finder is down'));
+    if (!this.contracts) {
+      return Promise.reject(new Error('Contracts Finder is down'));
+    }
+    const contracts = this.contracts.filter(
+      ({ awardedDate }) => awardedDate >= since && awardedDate <= until,
+    );
+    return Promise.resolve({ contracts, total: contracts.length + this.hidden });
   }
 }
 
@@ -26,6 +38,7 @@ export function pastContract(
   awardedSupplier: string,
   awardedValue: number,
   valueHigh = 0,
+  awardedDate = addYears(readToday(), -1),
 ): PastContract {
   return {
     id: randomUUID(),
@@ -34,6 +47,7 @@ export function pastContract(
     organisationName: 'A council',
     awardedSupplier,
     awardedValue,
+    awardedDate,
     valueLow: 0,
     valueHigh,
     end: null,

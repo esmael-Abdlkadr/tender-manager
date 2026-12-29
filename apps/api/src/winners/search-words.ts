@@ -4,9 +4,3 @@ export function toSearchWords(text: string): string {
     .trim()
     .toLowerCase();
 }
-
-export function yearsAgo(years: number): Date {
-  const date = new Date();
-  date.setFullYear(date.getFullYear() - years);
-  return date;
-}
