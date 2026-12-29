@@ -23,7 +23,10 @@ export default defineConfig(
   },
   {
     files: ['**/*.d.ts'],
-    rules: { '@typescript-eslint/consistent-type-definitions': 'off' },
+    rules: {
+      '@typescript-eslint/consistent-indexed-object-style': 'off',
+      '@typescript-eslint/consistent-type-definitions': 'off',
+    },
   },
   {
     files: ['apps/web/**/*.{ts,tsx}'],

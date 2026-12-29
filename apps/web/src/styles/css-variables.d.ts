@@ -1,5 +1,7 @@
 import 'react';
 
 declare module 'react' {
-  type CSSProperties = Record<`--${string}`, string | number>;
+  interface CSSProperties {
+    [variable: `--${string}`]: string | number;
+  }
 }
