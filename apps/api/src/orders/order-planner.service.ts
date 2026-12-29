@@ -168,9 +168,9 @@ export class OrderPlannerService {
       }
       case 'findEnding': {
         const words = toSearchWords(look.words);
-        const offered = await this.endingContracts.offerNew(visitorId, mostEndingContracts, words);
+        const offer = await this.endingContracts.offerNew(visitorId, mostEndingContracts, words);
         const known = await this.endingContracts.list(visitorId);
-        return describeEnding(words, known, offered !== null);
+        return describeEnding(words, known, offer);
       }
       case 'readBid': {
         const saved = findBid(changed, look.bid);

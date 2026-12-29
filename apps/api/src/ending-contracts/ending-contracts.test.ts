@@ -201,6 +201,21 @@ describe('the contracts of other companies that end soon', () => {
     expect(shift?.steps.at(-1)?.words).toBe('I could not look for contracts that end soon');
   });
 
+  it('says that nobody knows it when the public site is down', async () => {
+    contractsFinder.goDown();
+    model.willReply(
+      answered({ move: { tool: 'findEnding', words: 'map' } }),
+      answered({ move: { tool: 'answer', words: 'The site did not answer.', actions: [] } }),
+    );
+    const { shift } = await visitor.order('Which map contracts end soon?');
+
+    const problem =
+      'The public site did not answer. So nobody knows now if there are such contracts. The person can ask again later.';
+    expect(shift?.steps.find(({ agent }) => agent === 'researcher')?.detail).toBe(problem);
+    expect(model.questions.at(-1)?.input).toContain(problem);
+    expect(model.questions.at(-1)?.input).not.toContain('I found no such contract');
+  });
+
   it('are gone when the person starts the demo again', async () => {
     await workAndFind();
     expect((await visitor.replay()).status).toBe(204);

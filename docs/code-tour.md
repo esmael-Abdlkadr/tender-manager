@@ -42,7 +42,9 @@ Nothing marks a promise as broken. The new version of the rule is enough, becaus
 - `packages/engine/src/clashes.ts` and `apps/api/src/bids/shared-rescue.ts`: look at all bids together.
 - `apps/api/src/shifts/decisions.ts`: turns the state of all bids into the few things that need a yes. Nothing here is saved, it is calculated for every request.
 - `apps/api/src/ending-contracts/`: finds jobs before they are posted. `pick-ending.ts` has the rules, without AI. `ending-contracts.service.ts` searches, asks the AI which ones are our work, and sends the emails after a yes.
-- `apps/api/src/helpers/helpers.service.ts`: sends a question, waits, and uses the answer.
+- `apps/api/src/helpers/helpers.service.ts`: sends a question to the team or, after a yes, to a buyer.
+- `apps/api/src/helpers/answers.service.ts`: works with the answer. `read-answer.ts` understands own words, `follow-up.ts` says when to ask again.
+- `apps/api/src/helpers/proofs.service.ts`: asks the team one time for all missing proofs. `apps/api/src/writer/proof-answers.ts` writes the answers with them.
 - `apps/api/src/calendar/`: the dates of all bids, as a file or in Google Calendar.
 
 ## 4. What happens with an order?
@@ -52,7 +54,7 @@ Nothing marks a promise as broken. The new version of the rule is enough, becaus
 - `apps/api/src/orders/desk.ts`: a copy of the facts, bids and tenders. The agent tries every change here first.
 - `apps/api/src/orders/check-move.ts`: refuses a plan that code cannot prove.
 - `apps/api/src/shifts/carry-out.service.ts`: does the plan after the yes.
-- `apps/api/src/winners/past-winners.ts`: turns public contracts into winners and prices.
+- `apps/api/src/winners/past-winners.ts`: turns public contracts into winners and prices. `contract-searches.service.ts` saves every search, for the days when the public site is down.
 
 ## 5. How is the AI kept under control?
 
@@ -90,7 +92,7 @@ Nothing marks a promise as broken. The new version of the rule is enough, becaus
 - `apps/web/src/app/app.tsx`: the pages.
 - `apps/web/src/today/today-page.tsx`: the morning page. `apps/web/src/decisions/` has one card for each kind of decision.
 - `apps/web/src/orders/`: write or speak an order, read the plan, hear the answer.
-- `apps/web/src/answer/answer-page.tsx`: the page for a colleague, with one question.
+- `apps/web/src/answer/answer-page.tsx` and `apps/web/src/proof/proof-page.tsx`: the two pages for a person without an account, one for a question and one for missing proofs.
 - `apps/web/src/bid/use-bid.ts`: reads the bid and sends every change. After each change the page asks for the bid again.
 - `apps/web/src/bid-room/first-draft.tsx`: the questions and the first answers.
 - `apps/web/src/bid-room/impact-map.tsx`: the map from the changed rule to the promise.

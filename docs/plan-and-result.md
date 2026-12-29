@@ -18,7 +18,9 @@ This page compares the approved plan with the app: what is built, what is more t
 - **Jobs before they are posted**: the agent finds contracts that end soon, says hello to the buyer after a yes, and tells the person when the new tender is open.
 - **Night work**: the whole job runs alone, and the morning page shows only what needs a yes.
 - **The agent plays the buyer**: it attacks its own bid before a person reads it, and repairs what the facts can repair.
-- **Rescue**: code looks for a way to save a broken bid, asks the right person, and waits for the answer.
+- **Rescue**: code looks for a way to save a broken bid, and asks the right person.
+- **It finishes the job**: the agent understands an answer in own words, finds the day that works for the buyer and the team, and asks our team again when nobody answers.
+- **Missing proofs**: one yes, one email and one page for all bids. Then the agent writes the answers.
 - **All bids together**: one change can break many bids, and one answer can save them. Two good bids can clash.
 
 The company is a test company, because the real yearly sales, insurance and prices of a company are not public.

@@ -1,5 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { FakeContractsFinder, pastContract } from '../testing/fake-contracts-finder.js';
+import type { ReadContracts } from './contract-searches.queries.js';
+import type { AwardedSearch } from './contracts-finder.js';
 import { comparePrice, describePastWinners } from './past-winners.js';
 import { describePeriod, listPublishedPeriods, toPeriod } from './period.js';
 import { WinnersService } from './winners.service.js';
@@ -23,7 +25,7 @@ describe('the researcher', () => {
   beforeEach(() => {
     vi.useFakeTimers({ now: new Date('2026-12-30T09:00:00Z'), toFake: ['Date'] });
     contractsFinder = new FakeContractsFinder();
-    winners = new WinnersService(contractsFinder);
+    winners = new WinnersService({ find: (search) => readOrMiss(contractsFinder, search) });
   });
 
   afterEach(() => {
@@ -45,10 +47,9 @@ describe('the researcher', () => {
     );
   });
 
-  it('looks for the exact words first and remembers the answer', async () => {
+  it('looks for the exact words first', async () => {
     contractsFinder.willFind(contracts);
     await winners.find('GIS "mapping"', lastYear);
-    await winners.find('gis mapping', lastYear);
     expect(contractsFinder.searches).toEqual(['"gis mapping"']);
   });
 
@@ -79,6 +80,15 @@ describe('the researcher', () => {
     );
   });
 
+  it('says from which day the numbers are when they are old', async () => {
+    contractsFinder.willFind(contracts);
+    const found = await winners.find('GIS mapping', lastYear);
+    const readAt = new Date('2026-12-27T09:00:00Z');
+    expect(found && describePastWinners({ ...found, readAt })[0]).toBe(
+      'The public site does not answer now. I read this on 27 December 2026.',
+    );
+  });
+
   it('splits a long time into searches of 3 years', () => {
     expect(listPublishedPeriods(toPeriod(null, null))).toEqual([
       { since: '2020-12-30', until: '2023-12-29' },
@@ -98,3 +108,13 @@ describe('the researcher', () => {
     expect(await winners.find('GIS mapping')).toMatchObject({ count: 5 });
   });
 });
+
+function readOrMiss(
+  contractsFinder: FakeContractsFinder,
+  search: AwardedSearch,
+): Promise<ReadContracts | null> {
+  return contractsFinder
+    .findAwarded(search)
+    .then((found) => ({ ...found, readAt: new Date() }))
+    .catch(() => null);
+}

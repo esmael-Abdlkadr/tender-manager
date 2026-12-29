@@ -3,7 +3,8 @@ import { z } from 'zod';
 import { textSchema } from '../tenders/text-schema.js';
 
 const searchUrl = 'https://www.contractsfinder.service.gov.uk/api/rest/2/search_notices/json';
-const timeLimitMs = 15_000;
+const contractsPerSearch = 300;
+const longestDescription = 700;
 
 const poundsSchema = z
   .number()
@@ -27,10 +28,10 @@ const daySchema = z
   .nullish()
   .transform((time) => (time ?? '').slice(0, 10));
 
-const contractSchema = z.object({
+export const contractSchema = z.object({
   id: z.string().min(1),
   title: plainTextSchema,
-  description: plainTextSchema,
+  description: plainTextSchema.transform((text) => text.slice(0, longestDescription)),
   organisationName: plainTextSchema,
   awardedSupplier: plainTextSchema,
   awardedValue: poundsSchema,
@@ -53,18 +54,14 @@ export type AwardedSearch = {
   since: string;
   until?: string;
   maximumPounds?: number;
-  size: number;
 };
 
 @Injectable()
 export class ContractsFinder {
-  async findAwarded({
-    keyword,
-    maximumPounds,
-    since,
-    size,
-    until,
-  }: AwardedSearch): Promise<AwardedContracts> {
+  async findAwarded(
+    { keyword, maximumPounds, since, until }: AwardedSearch,
+    timeLimitMs: number,
+  ): Promise<AwardedContracts> {
     const response = await fetch(searchUrl, {
       method: 'POST',
       signal: AbortSignal.timeout(timeLimitMs),
@@ -78,7 +75,7 @@ export class ContractsFinder {
           publishedTo: until,
           valueTo: maximumPounds,
         },
-        size,
+        size: contractsPerSearch,
       }),
     });
     if (!response.ok) {

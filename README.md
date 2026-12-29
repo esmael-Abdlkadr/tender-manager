@@ -31,7 +31,13 @@ Click "Let the agent work" on the page Today, or switch on "Work every night by 
 7. **rescues** broken bids: code tries many ways to make every promise true again, and keeps the ones that work
 8. **looks ahead**: it finds public contracts of other companies that end in the next 12 months, and offers to say hello to the buyers before a new tender is posted. Then it watches these buyers
 
-In the morning there is one page and one email with what needs a yes. One yes can approve all sentences that code has checked, or save two bids that the same change broke. When the agent needs a colleague, it sends a question, and the colleague answers with one click. If the answer is no, it looks for another way.
+In the morning there is one page and one email with what needs a yes. One yes can approve all sentences that code has checked, or save two bids that the same change broke.
+
+When the agent needs an answer, it finishes the job itself:
+
+- A colleague or a buyer answers on a small page, with one click or in their own words, for example "1 June is too late, the latest possible day is 15 May". The agent looks for the day that works for both sides and asks our own team alone. If a buyer must be asked again, it needs a new yes.
+- If answers have no proof, one email asks the team for all of them. The agent writes the answers with these proofs, and takes out every sentence that no proof supports.
+- If our team does not answer, it asks again. If time is short, it looks for another way.
 
 Nothing goes to a buyer without a yes, and the agent never submits a bid.
 

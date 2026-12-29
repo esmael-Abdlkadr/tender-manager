@@ -37,8 +37,10 @@ import { chooseTenders, toChoiceInput } from '../scout/choose-tenders.js';
 import type { FoundTenderRow } from '../scout/found-tender.js';
 import type { Judgement } from '../scout/judge-tender.js';
 import { ScoutService, type ScoutWork } from '../scout/scout.service.js';
-import { EndingContractsService } from '../ending-contracts/ending-contracts.service.js';
-import type { EndingContractRow } from '../ending-contracts/ending-contracts.queries.js';
+import {
+  EndingContractsService,
+  type EndingOffer,
+} from '../ending-contracts/ending-contracts.service.js';
 import { decideGreetings, toEndingContract } from '../ending-contracts/to-shown.js';
 import type { VisitorId } from '../visitors/visitor-id.js';
 import { lockVisitor } from '../visitors/visitors.queries.js';
@@ -131,8 +133,8 @@ export class NightWorkService {
     if (waiting.length > 0) {
       return waiting;
     }
-    const offered = await this.endingContracts.offerNew(visitorId, offersPerNight);
-    await addStep({ agent: 'researcher', ...describeOffers(offered) });
+    const offer = await this.endingContracts.offerNew(visitorId, offersPerNight);
+    await addStep({ agent: 'researcher', ...describeOffers(offer) });
     return decideGreetings(await this.endingContracts.list(visitorId));
   }
 
@@ -177,6 +179,14 @@ export class NightWorkService {
           bidId,
           words: `Who won jobs like “${kind}” before?`,
           detail: [...describePastWinners(winners), comparePrice(winners, price)].join('\n'),
+        });
+      }
+      if (!winners) {
+        await addStep({
+          agent: 'researcher',
+          bidId,
+          words: `I could not look up who won jobs like “${kind}” before`,
+          detail: 'The public site did not answer. Ask me again later.',
         });
       }
     }
@@ -478,23 +488,26 @@ export class NightWorkService {
   }
 }
 
-function describeOffers(offered: readonly EndingContractRow[] | null) {
-  if (!offered) {
+function describeOffers(offer: EndingOffer) {
+  if (offer.kind === 'noAnswer') {
+    const who = offer.from === 'site' ? 'The public site' : 'The AI';
     return {
       words: 'I could not look for contracts that end soon',
-      detail: 'The AI or the public site did not answer. I try again next time.',
+      detail: `${who} did not answer. I try again next time.`,
     };
   }
+  const { notes, offered } = offer;
   return offered.length === 0
     ? {
         words: 'I looked for contracts that end soon',
-        detail: 'I found no new one that fits us.',
+        detail: ['I found no new one that fits us.', ...notes].join('\n'),
       }
     : {
         words: `${formatCount(offered.length, 'contract')} for our kind of work will end soon`,
         detail: [
           ...offered.map(toEndingContract).map(formatEndingContract),
           'I found no open tender for them yet.',
+          ...notes,
         ].join('\n'),
       };
 }

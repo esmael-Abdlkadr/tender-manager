@@ -1,4 +1,4 @@
-import { Inject, Injectable, Logger } from '@nestjs/common';
+import { Injectable } from '@nestjs/common';
 import type { Goal, GreetingChoice } from '@tender/contract';
 import { writeBuyerGreeting } from '@tender/text';
 import { AiService } from '../ai/ai.service.js';
@@ -10,10 +10,10 @@ import type { FoundTenderRow } from '../scout/found-tender.js';
 import { listOpenTenders, readGoal } from '../scout/scout.queries.js';
 import type { VisitorId } from '../visitors/visitor-id.js';
 import { lockVisitor } from '../visitors/visitors.queries.js';
-import { ContractsFinder } from '../winners/contracts-finder.js';
-import { DayMemory } from '../winners/day-memory.js';
+import { ContractSearchesService } from '../winners/contract-searches.service.js';
 import { hasAllWords } from '../winners/past-winners.js';
 import { addYears, readToday } from '../winners/period.js';
+import { describeReadTime, findOldest } from '../winners/read-time.js';
 import { toSearchWords } from '../winners/search-words.js';
 import {
   type EndingContractRow,
@@ -31,56 +31,57 @@ type Situation = {
   openTenders: readonly FoundTenderRow[];
 };
 
+type FoundContracts = { contracts: EndingContractFound[]; notes: string[] };
+
+export type EndingOffer =
+  | { kind: 'looked'; offered: EndingContractRow[]; notes: readonly string[] }
+  | { kind: 'noAnswer'; from: 'site' | 'ai' };
+
 export type PostedContract = { contract: SavedContract; tender: FoundTenderRow };
 
 const yearsBack = 6;
-const contractsPerSearch = 300;
 const mostJudged = 12;
 
 @Injectable()
 export class EndingContractsService {
-  private readonly logger = new Logger(EndingContractsService.name);
-  private readonly memory = new DayMemory<EndingContractFound[]>();
-
   constructor(
     private readonly database: Database,
     private readonly ai: AiService,
     private readonly emails: EmailsService,
-    @Inject(ContractsFinder)
-    private readonly contractsFinder: Pick<ContractsFinder, 'findAwarded'>,
+    private readonly contractSearches: ContractSearchesService,
   ) {}
 
-  async offerNew(
-    visitorId: VisitorId,
-    most: number,
-    askedWords = '',
-  ): Promise<EndingContractRow[] | null> {
+  async offerNew(visitorId: VisitorId, most: number, askedWords = ''): Promise<EndingOffer> {
     const { goal, known, openTenders } = await this.readSituation(visitorId);
     const waiting = known.filter(
       ({ state, title }) => state === 'offered' && hasAllWords(title, askedWords),
     );
     const missing = most - waiting.length;
     if (missing <= 0) {
-      return [];
+      return { kind: 'looked', offered: [], notes: [] };
     }
     const searches = await this.chooseSearches(visitorId, goal, askedWords);
-    const found = searches && (await this.searchAll(searches, goal.maximumPounds));
+    if (!searches) {
+      return { kind: 'noAnswer', from: 'ai' };
+    }
+    const found = await this.searchAll(searches, goal.maximumPounds);
     if (!found) {
-      return null;
+      return { kind: 'noAnswer', from: 'site' };
     }
     const knownIds = new Set(known.map(({ noticeId }) => noticeId));
-    const candidates = found
+    const candidates = found.contracts
       .filter(({ noticeId }) => !knownIds.has(noticeId))
       .filter((contract) => !openTenders.some((tender) => isSameWork(contract, tender)))
       .toSorted((left, right) => right.pounds - left.pounds)
       .slice(0, mostJudged);
     const ours = await this.keepOurWork(visitorId, goal, candidates);
-    return (
-      ours &&
-      this.database.asVisitor(visitorId, (tx) =>
-        insertEndingContracts(tx, visitorId, ours.slice(0, missing)),
-      )
+    if (!ours) {
+      return { kind: 'noAnswer', from: 'ai' };
+    }
+    const offered = await this.database.asVisitor(visitorId, (tx) =>
+      insertEndingContracts(tx, visitorId, ours.slice(0, missing)),
     );
+    return { kind: 'looked', offered, notes: found.notes };
   }
 
   list(visitorId: VisitorId): Promise<SavedContract[]> {
@@ -141,31 +142,31 @@ export class EndingContractsService {
   private async searchAll(
     searches: readonly string[],
     maximumPounds: number,
-  ): Promise<EndingContractFound[] | null> {
-    const results = await Promise.all(
-      searches.map((words) =>
-        this.memory
-          .read(`${maximumPounds} ${words}`, () => this.search(words, maximumPounds))
-          .catch((error: unknown) => {
-            this.logger.warn(`Ending contracts were not read: ${String(error)}`);
-            return null;
-          }),
-      ),
+  ): Promise<FoundContracts | null> {
+    const since = addYears(readToday(), -yearsBack);
+    const answers = await Promise.all(
+      searches.map(async (words) => {
+        const search = { keyword: `"${words}"`, since, maximumPounds };
+        return { words, read: await this.contractSearches.find(search) };
+      }),
     );
-    const found = results.filter((result) => result !== null).flat();
-    return results.every((result) => result === null)
-      ? null
-      : [...new Map(found.map((contract) => [contract.noticeId, contract])).values()];
-  }
-
-  private async search(words: string, maximumPounds: number): Promise<EndingContractFound[]> {
-    const { contracts } = await this.contractsFinder.findAwarded({
-      keyword: `"${words}"`,
-      since: addYears(readToday(), -yearsBack),
-      maximumPounds,
-      size: contractsPerSearch,
-    });
-    return pickEnding(words, contracts, new Date());
+    const results = answers.flatMap(({ read, words }) => (read ? [{ ...read, words }] : []));
+    if (results.length === 0) {
+      return null;
+    }
+    const found = results.flatMap(({ contracts, words }) =>
+      pickEnding(words, contracts, new Date()),
+    );
+    const missed = answers.filter(({ read }) => !read).map(({ words }) => `“${words}”`);
+    return {
+      contracts: [...new Map(found.map((contract) => [contract.noticeId, contract])).values()],
+      notes: [
+        ...describeReadTime(findOldest(results.map(({ readAt }) => readAt))),
+        ...(missed.length > 0
+          ? [`The public site did not answer for ${missed.join(', ')}, so this list can miss some.`]
+          : []),
+      ],
+    };
   }
 
   private async keepOurWork(

@@ -1,12 +1,15 @@
 import type { Value } from '@tender/engine';
 import { formatCount, formatMoney } from '@tender/text';
-import type { AwardedContracts, PastContract } from './contracts-finder.js';
+import type { ReadContracts } from './contract-searches.queries.js';
+import type { PastContract } from './contracts-finder.js';
 import { describePeriod, type Period } from './period.js';
+import { describeReadTime } from './read-time.js';
 
 type Money = Extract<Value, { kind: 'money' }>;
 
 export type PastWinners = {
   period: Period;
+  readAt: Date;
   count: number;
   read: number;
   total: number;
@@ -24,7 +27,7 @@ const companyForms = /\b(limited|ltd|plc|llp|inc|uk)\b/g;
 export function readPastWinners(
   words: string,
   period: Period,
-  { contracts, total }: AwardedContracts,
+  { contracts, readAt, total }: ReadContracts,
 ): PastWinners {
   const read = [...new Map(contracts.map((contract) => [contract.id, contract])).values()];
   const similar = read.filter(
@@ -37,6 +40,7 @@ export function readPastWinners(
   );
   return {
     period,
+    readAt,
     count: similar.length,
     read: read.length,
     total,
@@ -51,8 +55,9 @@ export function hasEnough({ count }: PastWinners): boolean {
 }
 
 export function describePastWinners(found: PastWinners): string[] {
-  const { count, discount, period, prices, read, total, winners } = found;
+  const { count, discount, period, prices, read, readAt, total, winners } = found;
   const intro = [
+    ...describeReadTime(readAt),
     `${formatCount(count, 'similar contract')} ${describePeriod(period)}.`,
     ...(read < total
       ? [

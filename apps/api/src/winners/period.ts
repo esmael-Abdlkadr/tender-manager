@@ -31,6 +31,12 @@ export function addYears(day: string, years: number): string {
   return toDay(date);
 }
 
+export function addDays(day: string, days: number): string {
+  const date = new Date(day);
+  date.setUTCDate(date.getUTCDate() + days);
+  return toDay(date);
+}
+
 export function readLastYear(): Period {
   const year = Number(readToday().slice(0, 4)) - 1;
   return { since: `${year}-01-01`, until: `${year}-12-31` };
@@ -44,13 +50,7 @@ function splitPeriod({ since, until }: Period): Period[] {
   const next = addYears(since, yearsPerSearch);
   return next >= until
     ? [{ since, until }]
-    : [{ since, until: readDayBefore(next) }, ...splitPeriod({ since: next, until })];
-}
-
-function readDayBefore(day: string): string {
-  const date = new Date(day);
-  date.setUTCDate(date.getUTCDate() - 1);
-  return toDay(date);
+    : [{ since, until: addDays(next, -1) }, ...splitPeriod({ since: next, until })];
 }
 
 function toDay(date: Date): string {

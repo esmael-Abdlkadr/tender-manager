@@ -124,6 +124,10 @@ The answers for public texts are saved and used again for everybody. An order ca
 
 The agent shows who won similar contracts, the middle price, and how many winners were cheaper than us. It does not say which price will win, because the public data does not show why somebody won. With fewer than five similar contracts it compares no prices. It always says which time it looked at, and when the public site has more results than it can read, it says how many it read. If a person says "last year", code gives the AI the exact days.
 
+## A slow public site must not stop the agent
+
+Contracts Finder is free and public, and some nights it does not answer at all. So every good search is saved, and the same search is asked only one time a day. If the site is down, the agent uses the last result, up to two weeks old, and says from which day it is. If there is no saved result, it says "The public site did not answer". It never says "I found nothing" when it could not look.
+
 ## One yes covers only what code has checked
 
 One click can approve many sentences in many bids. So a sentence is in this list only if it has at least one check by code, every check passes, every claim has a fact, and the buyer agent has no open doubt about it. All other sentences wait in the bid until a person reads them. If one sentence of the list changed after the page was loaded, nothing is approved.
@@ -148,13 +152,31 @@ When a promise breaks, code calculates which value would make each failed check 
 
 "Ask the team to start one month earlier" does not change any fact. The agent sends the question and waits. The fact changes only when somebody says yes. After a no, this value is never tried again, and code looks for another way.
 
+## The AI understands an answer, but it does not calculate
+
+People do not answer with a button. They write "1 June is too late for us, the latest possible day is 15 May". The AI turns these words into yes, no, or no with another value. Then the person reads "I understood: 15 May 2027 is possible" and says if this is right. Only this click saves the answer.
+
+In a test with real answers the AI calculated "two weeks earlier" wrong. So it must not calculate. Code refuses a day that is not written in the answer, and the page asks for the exact day.
+
+## The agent goes on after an answer
+
+An answer is often not the end. If the buyer says "15 May", our team must be free on 15 May. So the agent looks for the next step itself. It asks our own team without a yes, because a question to our team promises nothing. It never writes to a buyer without a new yes.
+
+If the team does not answer, the agent asks again after 2 days, and then waits longer each time. It stops 3 days before the last day, so that there is still time for another way. A buyer gets no reminder.
+
+## One email for all missing proofs
+
+The first version showed one form in each bid, and a person had to fill them one by one. Now the agent asks one time for all bids, and a colleague writes one true sentence for each answer on one page. All proofs of a bid go into one call, because two calls at the same time saw different facts, and the second one was refused.
+
+The proof keeps the words of the colleague. The AI may put it between other sentences, but it cannot change it. If another sentence has no fact behind it, code takes this sentence out.
+
 ## One change, one question
 
 Company facts are shared, so one change can break many bids. The team gets one email with all of them. If the same answer saves more than one bid, the agent asks only one time, and after the yes it checks and approves again every sentence that was already approved before. A value that belongs to one bid, such as its price, is never shared.
 
 ## An answer link is a key
 
-A colleague has no account here. The link in the email has a random id that nobody can guess, and it opens only this one question. Opening the link changes nothing, because email programs open links to check them. Only the click on the page sends the answer. A second answer is refused.
+A colleague has no account here. The link in the email has a random id that nobody can guess, and it opens only this one question, or the list of missing proofs. Opening the link changes nothing, because email programs open links to check them. Only the click on the page sends the answer. A second answer is refused.
 
 ## Two good bids can be bad together
 
@@ -260,7 +282,7 @@ Before sending, the email is marked as `sending`. If Gmail does not answer, or t
 
 ## Emails go to one test address
 
-The address is in the settings of the server and never comes from the page. A visitor can cause 5 emails a day and the app 30. The logs have the answer of Gmail, but no address and no text.
+The address is in the settings of the server and never comes from the page. A visitor can cause 10 emails a day and the app 30. The logs have the answer of Gmail, but no address and no text.
 
 ## The activity is read, not written
 

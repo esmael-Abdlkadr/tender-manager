@@ -142,6 +142,22 @@ export const aiAnswer = pgTable('ai_answer', {
   answeredAt: instant().notNull(),
 });
 
+export const contractSearch = pgTable(
+  'contract_search',
+  {
+    keyword: text().notNull(),
+    maximumPounds: integer().notNull(),
+    since: date().notNull(),
+    until: date().notNull(),
+    contracts: jsonb().$type<unknown>().notNull(),
+    total: integer().notNull(),
+    readAt: instant().notNull(),
+  },
+  (table) => [
+    primaryKey({ columns: [table.keyword, table.maximumPounds, table.since, table.until] }),
+  ],
+);
+
 const dailyUsage = () => ({
   day: date().notNull(),
   spender: text().notNull(),

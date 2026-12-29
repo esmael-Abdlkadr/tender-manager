@@ -1,5 +1,6 @@
 import { formatCount, formatEndingContract } from '@tender/text';
 import type { SavedContract } from '../ending-contracts/ending-contracts.queries.js';
+import type { EndingOffer } from '../ending-contracts/ending-contracts.service.js';
 import { toEndingContract } from '../ending-contracts/to-shown.js';
 import { hasAllWords } from '../winners/past-winners.js';
 import type { Finding } from './next-move.js';
@@ -16,11 +17,13 @@ const states: Readonly<Record<SavedContract['state'], string>> = {
 export function describeEnding(
   words: string,
   known: readonly SavedContract[],
-  isComplete: boolean,
+  offer: EndingOffer,
 ): Finding {
   const shown = known.filter(({ title }) => hasAllWords(title, words)).slice(0, mostShown);
   const lines = shown.map((contract) => formatEndingContract(toEndingContract(contract)));
-  const problem = 'The public site or the AI did not answer, so this list can miss some.';
+  const isUnknown = shown.length === 0 && offer.kind === 'noAnswer';
+  const notes = offer.kind === 'looked' ? offer.notes : [describeNoAnswer(offer.from, isUnknown)];
+  const nothing = isUnknown ? [] : ['I found no such contract that fits us.'];
   return {
     step: {
       agent: 'researcher',
@@ -28,17 +31,17 @@ export function describeEnding(
         ? `Which contracts for “${words}” end soon?`
         : 'Which contracts for our kind of work end soon?',
       detail: [
-        shown.length === 0
-          ? 'I found none that fits us.'
-          : `${formatCount(shown.length, 'contract')} in the next 12 months:`,
+        ...(shown.length === 0
+          ? nothing
+          : [`${formatCount(shown.length, 'contract')} in the next 12 months:`]),
         ...lines,
-        ...(isComplete ? [] : [problem]),
+        ...notes,
       ].join('\n'),
     },
     result: [
       ...shown.map((contract, index) => `${lines[index]} ${states[contract.state]}`),
-      ...(shown.length === 0 ? ['I found no such contract that fits us.'] : []),
-      ...(isComplete ? [] : [problem]),
+      ...(shown.length === 0 ? nothing : []),
+      ...notes,
       ...(shown.some(({ state }) => state === 'offered')
         ? [
             'The page shows a card for the buyers that we did not write to. There the person can say yes to a short email. This is not an action in your answer.',
@@ -46,4 +49,11 @@ export function describeEnding(
         : []),
     ],
   };
+}
+
+function describeNoAnswer(from: 'site' | 'ai', isUnknown: boolean): string {
+  const who = from === 'site' ? 'The public site' : 'The AI';
+  return isUnknown
+    ? `${who} did not answer. So nobody knows now if there are such contracts. The person can ask again later.`
+    : `${who} did not answer, so this list can miss some.`;
 }
