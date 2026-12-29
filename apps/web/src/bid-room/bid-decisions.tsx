@@ -12,6 +12,7 @@ export function BidDecisions({ bidId }: { bidId: string }) {
 
 function concerns(decision: MorningDecision, bidId: string): boolean {
   switch (decision.kind) {
+    case 'plan':
     case 'approve':
     case 'proof':
       return false;

@@ -1,0 +1,22 @@
+.talk {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.order {
+  justify-self: end;
+  max-width: 48ch;
+  padding: var(--space-2) var(--space-4);
+  border-radius: 18px 18px 4px;
+  background: var(--color-raised);
+}
+
+.answer {
+  max-width: 65ch;
+  font-size: var(--text-large);
+  line-height: 1.6;
+}
+
+.answer[data-is-open='true'] {
+  color: var(--color-text-quiet);
+}

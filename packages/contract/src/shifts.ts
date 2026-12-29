@@ -2,7 +2,15 @@ import { z } from 'zod';
 
 const instantSchema = z.iso.datetime({ offset: true });
 
-export const shiftAgentSchema = z.enum(['finder', 'writer', 'buyer', 'guard', 'rescuer']);
+export const shiftAgentSchema = z.enum([
+  'planner',
+  'finder',
+  'researcher',
+  'writer',
+  'buyer',
+  'guard',
+  'rescuer',
+]);
 
 export const shiftStateSchema = z.enum(['working', 'done', 'stopped']);
 
@@ -18,6 +26,8 @@ const shiftStepSchema = z.object({
 export const shiftSchema = z.object({
   id: z.uuid(),
   state: shiftStateSchema,
+  order: z.string().nullable(),
+  answer: z.string().nullable(),
   startedAt: instantSchema,
   touchedAt: instantSchema,
   steps: z.array(shiftStepSchema),

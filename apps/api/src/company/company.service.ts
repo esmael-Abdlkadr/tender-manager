@@ -1,13 +1,16 @@
 import { isDeepStrictEqual } from 'node:util';
 import { Inject, Injectable } from '@nestjs/common';
 import { type Fact, type FactChange, isPossibleFact } from '@tender/contract';
+import type { Value } from '@tender/engine';
 import { ENVIRONMENT, type Environment } from '../config/environment.js';
 import { Database, type Transaction } from '../db/database.js';
 import { EmailsService } from '../emails/emails.service.js';
 import type { VisitorId } from '../visitors/visitor-id.js';
 import { lockVisitor } from '../visitors/visitors.queries.js';
-import { listFacts } from './company.queries.js';
+import { insertFacts, listFacts } from './company.queries.js';
 import { saveCompanyFact } from './save-fact.js';
+
+export type FactReplacement = { factId: string; before: Value; after: Value };
 
 export type ChangeFactResult =
   | { kind: 'saved'; fact: Fact }
@@ -34,6 +37,20 @@ export class CompanyService {
     );
     this.emails.sendWaiting(visitorId);
     return result;
+  }
+
+  replaceFact(visitorId: VisitorId, { after, before, factId }: FactReplacement): Promise<boolean> {
+    return this.database.asVisitor(visitorId, async (tx) => {
+      await lockVisitor(tx, visitorId);
+      const current = (await listFacts(tx, visitorId)).find(({ id }) => id === factId);
+      if (!current || !isDeepStrictEqual(current.value, before)) {
+        return false;
+      }
+      await insertFacts(tx, visitorId, [
+        { ...current, version: current.version + 1, value: after },
+      ]);
+      return true;
+    });
   }
 
   private async saveFact(

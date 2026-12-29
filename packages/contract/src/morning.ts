@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import { approvalListSchema, helperQuestionSchema, rescuePlanSchema } from './bids.js';
 import { bidDateSchema } from './dates.js';
+import { orderActionSchema } from './orders.js';
 import { shiftSchema } from './shifts.js';
 
 const instantSchema = z.iso.datetime({ offset: true });
@@ -19,6 +20,13 @@ const problemSchema = z.object({ promise: z.string(), reason: z.string() });
 const gapSchema = z.object({ objectionId: z.uuid(), promise: z.string(), reason: z.string() });
 
 export const decisionSchema = z.discriminatedUnion('kind', [
+  z.object({
+    kind: z.literal('plan'),
+    shiftId: z.uuid(),
+    order: z.string(),
+    answer: z.string(),
+    actions: z.array(orderActionSchema).min(1),
+  }),
   z.object({ kind: z.literal('approve'), bids: z.array(readyBidSchema).min(1) }),
   bidNameSchema.extend({
     kind: z.literal('rescue'),

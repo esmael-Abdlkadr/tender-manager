@@ -1,5 +1,6 @@
 import { Injectable, Logger } from '@nestjs/common';
 import type { Bid, MorningDecision, ShiftAgent } from '@tender/contract';
+import type { Value } from '@tender/engine';
 import {
   formatBidDate,
   formatCount,
@@ -11,6 +12,7 @@ import {
   toPlainText,
 } from '@tender/text';
 import { AiService, type AskAi, quickly } from '../ai/ai.service.js';
+import { renewDrafts } from '../bids/approve-again.js';
 import { BidStarterService, type StartResult } from '../bids/bid-starter.service.js';
 import { isFirstDraftOpen, toTitledSources } from '../bids/bid-sources.js';
 import {
@@ -29,10 +31,12 @@ import { insertObjections } from '../helpers/helpers.queries.js';
 import { findDrafted, findReviewable, reviewBid } from '../review/review-bid.js';
 import { chooseTenders, toChoiceInput } from '../scout/choose-tenders.js';
 import type { FoundTenderRow } from '../scout/found-tender.js';
-import type { Judgement } from '../scout/judge-tender.js';
+import { bestFirst, type Judgement } from '../scout/judge-tender.js';
 import { ScoutService, type ScoutWork } from '../scout/scout.service.js';
 import type { VisitorId } from '../visitors/visitor-id.js';
 import { lockVisitor } from '../visitors/visitors.queries.js';
+import { comparePrice, describePastWinners } from '../winners/past-winners.js';
+import { WinnersService } from '../winners/winners.service.js';
 import { WriterService } from '../writer/writer.service.js';
 import { readDecisions } from './decisions.js';
 import type { NewStep } from './shifts.queries.js';
@@ -41,6 +45,8 @@ export type AddStep = (step: NewStep) => Promise<void>;
 
 type Worker = { visitorId: VisitorId; addStep: AddStep };
 type Candidate = ScoutWork['tenders'][number];
+type ChosenWork = Candidate & { kind: string };
+type StartedWork = { bidId: string; kind: string; price: Value };
 
 const bidsPerNight = 3;
 const shortestTime = 3 * 24 * 3_600_000;
@@ -53,6 +59,7 @@ export class NightWorkService {
     private readonly database: Database,
     private readonly ai: AiService,
     private readonly scout: ScoutService,
+    private readonly winners: WinnersService,
     private readonly bids: BidsService,
     private readonly starter: BidStarterService,
     private readonly firstDraft: FirstDraftService,
@@ -63,8 +70,21 @@ export class NightWorkService {
   async run(visitorId: VisitorId, addStep: AddStep): Promise<MorningDecision[]> {
     const worker: Worker = { visitorId, addStep };
     await this.startBids(worker);
-    for (const bidId of await this.listOpenBidIds(visitorId)) {
+    const bidIds = await this.listOpenBidIds(visitorId);
+    for (const bidId of bidIds) {
       await this.useNewNotice(worker, bidId);
+    }
+    return this.finish(visitorId, addStep, bidIds);
+  }
+
+  async finish(
+    visitorId: VisitorId,
+    addStep: AddStep,
+    bidIds: readonly string[],
+  ): Promise<MorningDecision[]> {
+    const worker: Worker = { visitorId, addStep };
+    for (const bidId of bidIds) {
+      await this.renewDrafts(worker, bidId);
       await this.writeBid(worker, bidId);
       await this.attackBid(worker, bidId);
       await this.checkBid(worker, bidId);
@@ -89,14 +109,33 @@ export class NightWorkService {
     }
 
     const chosen = await this.chooseWork(worker, goal.about, candidates);
-    let started = 0;
-    for (const { found } of chosen) {
-      if (started === bidsPerNight) {
+    const started: StartedWork[] = [];
+    for (const { found, kind } of chosen) {
+      if (started.length === bidsPerNight) {
         break;
       }
       const result = await this.startBid(visitorId, found);
-      started += result?.kind === 'started' ? 1 : 0;
+      if (result?.kind === 'started') {
+        started.push({ bidId: result.bidId, kind, price: result.price });
+      }
       await addStep(describeStart(found, result));
+    }
+    await this.studyWinners(worker, started);
+  }
+
+  private async studyWinners({ addStep }: Worker, started: readonly StartedWork[]): Promise<void> {
+    const studies = await Promise.all(
+      started.map(async (work) => ({ ...work, winners: await this.winners.find(work.kind) })),
+    );
+    for (const { bidId, kind, price, winners } of studies) {
+      if (winners && price.kind === 'money') {
+        await addStep({
+          agent: 'researcher',
+          bidId,
+          words: `Who won jobs like “${kind}” before?`,
+          detail: [...describePastWinners(winners), comparePrice(winners, price)].join('\n'),
+        });
+      }
     }
   }
 
@@ -104,7 +143,7 @@ export class NightWorkService {
     { addStep, visitorId }: Worker,
     about: string,
     candidates: readonly Candidate[],
-  ): Promise<Candidate[]> {
+  ): Promise<ChosenWork[]> {
     const input = toChoiceInput(
       about,
       candidates.map(({ found }) => found),
@@ -121,24 +160,31 @@ export class NightWorkService {
     const choices = new Map(reading.answer.choices.map((choice) => [choice.tenderId, choice]));
     const isLate = ({ closesAt }: FoundTenderRow) => closesAt.getTime() < Date.now() + shortestTime;
 
-    const ours: Candidate[] = [];
-    for (const candidate of candidates) {
-      const { found, judged } = candidate;
-      const choice = choices.get(found.id);
+    const ours: ChosenWork[] = [];
+    const refused: string[] = [];
+    for (const { found, judged } of candidates) {
+      const { isOurWork = false, kind = '', reason = '' } = choices.get(found.id) ?? {};
       const problem = isLate(found)
         ? `It closes on ${formatDate(judged.closesAt)}. That is too soon for a good bid.`
         : findBlocker(judged);
-      if (choice?.isOurWork && !problem) {
-        ours.push(candidate);
+      if (isOurWork && !problem) {
+        ours.push({ found, judged, kind });
       } else {
-        await addStep({
-          agent: 'finder',
-          words: `Not for us: ${shortenTitle(found.title)}`,
-          detail: (choice?.isOurWork ? problem : choice?.reason) ?? null,
-        });
+        refused.push(`${shortenTitle(found.title)}: ${isOurWork ? problem : reason}`);
       }
     }
-    return ours;
+    if (refused.length > 0) {
+      await addStep({
+        agent: 'finder',
+        words: `I said no to ${formatCount(refused.length, 'tender')}`,
+        detail: refused.join('\n'),
+      });
+    }
+    return ours.toSorted(
+      (left, right) =>
+        bestFirst.indexOf(left.judged.decision) - bestFirst.indexOf(right.judged.decision) ||
+        readPence(right.found) - readPence(left.found),
+    );
   }
 
   private async startBid(visitorId: VisitorId, found: FoundTenderRow): Promise<StartResult | null> {
@@ -164,6 +210,16 @@ export class NightWorkService {
         });
       }
     }
+  }
+
+  private renewDrafts({ visitorId }: Worker, bidId: string): Promise<void> {
+    return this.database.asVisitor(visitorId, async (tx) => {
+      await lockVisitor(tx, visitorId);
+      const saved = await readBid(tx, visitorId, bidId);
+      if (saved) {
+        await renewDrafts(tx, visitorId, saved);
+      }
+    });
   }
 
   private async writeBid({ addStep, visitorId }: Worker, bidId: string): Promise<void> {
@@ -301,6 +357,15 @@ export class NightWorkService {
               )
               .join('\n'),
     });
+    if (bid.questions.some(({ isAgreed }) => isAgreed === null)) {
+      await addStep({
+        agent: 'rescuer',
+        bidId,
+        words: `We wait for the buyer: ${title}`,
+        detail: 'The question is ready. If the buyer says yes, the bid is whole again.',
+      });
+      return;
+    }
     if (bid.rescue) {
       const [best] = bid.rescue.plans;
       await addStep({
@@ -350,6 +415,10 @@ export class NightWorkService {
   private read(visitorId: VisitorId, bidId: string) {
     return this.database.asVisitor(visitorId, (tx) => readBid(tx, visitorId, bidId));
   }
+}
+
+function readPence({ value }: FoundTenderRow): number {
+  return value?.kind === 'money' ? value.pence : 0;
 }
 
 function isReviewed(saved: SavedBid): boolean {

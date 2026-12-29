@@ -1,4 +1,4 @@
-import { promiseStatus, reword } from '@tender/engine';
+import { isUpToDate, promiseStatus, reword } from '@tender/engine';
 import type { Transaction } from '../db/database.js';
 import type { VisitorId } from '../visitors/visitor-id.js';
 import { readSources } from './bid-sources.js';
@@ -8,6 +8,7 @@ import {
   type PromiseApproval,
   readBid,
   type SavedBid,
+  saveDrafts,
   type SavedPromise,
 } from './bids.queries.js';
 
@@ -30,15 +31,30 @@ export async function approveAgain(
   }
 }
 
+export async function renewDrafts(
+  tx: Transaction,
+  visitorId: VisitorId,
+  saved: SavedBid,
+): Promise<void> {
+  const sources = readSources(saved);
+  const now = saved.notice.publishedAt;
+  const drafts = saved.promises.flatMap(({ draft }) => {
+    if (!draft || isUpToDate(draft, sources)) {
+      return [];
+    }
+    const wording = reword(draft, draft.sentence, sources, now);
+    const isSafe = promiseStatus({ wording, isApproved: true }, sources, now).kind === 'safe';
+    return isSafe ? [{ ...draft, ...wording }] : [];
+  });
+  await saveDrafts(tx, visitorId, drafts);
+}
+
 function renew(approval: PromiseApproval, saved: SavedBid): PromiseApproval | null {
   const sources = readSources(saved);
   const now = saved.notice.publishedAt;
-  const isUnchanged = Object.entries(approval.sourceVersions).every(
-    ([sourceId, version]) => sources.get(sourceId)?.version === version,
-  );
   const wording = reword(approval, approval.sentence, sources, now);
   const isSafe = promiseStatus({ wording, isApproved: true }, sources, now).kind === 'safe';
-  return isSafe && !isUnchanged
+  return isSafe && !isUpToDate(approval, sources)
     ? { ...wording, promiseId: approval.promiseId, version: approval.version + 1 }
     : null;
 }

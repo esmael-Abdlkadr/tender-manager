@@ -7,5 +7,6 @@ import { FactsController } from './facts.controller.js';
   imports: [EmailsModule],
   controllers: [FactsController],
   providers: [CompanyService],
+  exports: [CompanyService],
 })
 export class CompanyModule {}

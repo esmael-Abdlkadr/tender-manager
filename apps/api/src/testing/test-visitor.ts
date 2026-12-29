@@ -69,6 +69,24 @@ export class TestVisitor {
 
   async work(): Promise<Morning> {
     await this.request('morning/shift', { method: 'POST' });
+    return this.waitForTheAgent();
+  }
+
+  async order(words: string): Promise<Morning> {
+    const { status } = await this.sendJson('POST', 'morning/order', { words });
+    expect(status).toBe(202);
+    return this.waitForTheAgent();
+  }
+
+  async answerPlan({ decisions }: Morning, isAccepted: boolean): Promise<Morning> {
+    const plan = decisions.find((decision) => decision.kind === 'plan');
+    const path = `morning/plans/${plan?.shiftId}`;
+    const { status } = await this.sendJson('POST', path, { isAccepted });
+    expect(status).toBe(202);
+    return this.waitForTheAgent();
+  }
+
+  private waitForTheAgent(): Promise<Morning> {
     return vi.waitFor(async () => {
       const morning = await this.readMorning();
       expect(morning.shift?.state).not.toBe('working');

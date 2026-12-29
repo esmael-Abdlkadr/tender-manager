@@ -1,3 +1,4 @@
+import { isDeepStrictEqual } from 'node:util';
 import { Inject, Injectable } from '@nestjs/common';
 import type { AskedQuestion, Bid, Fact, PlanMove } from '@tender/contract';
 import { runCheck, sourcesOfCheck, type Value } from '@tender/engine';
@@ -40,9 +41,11 @@ import {
 } from './helpers.queries.js';
 
 type PlanResult = { result: BidChangeResult; toWrite: string[] };
+type PriceChange = { bidId: string; before: Value; after: Value };
 type Change = Extract<PlanMove, { kind: 'change' }>;
 
 const contractStart = 'contract-start';
+const priceId = 'price';
 
 @Injectable()
 export class HelpersService {
@@ -76,6 +79,26 @@ export class HelpersService {
     }
     this.emails.sendWaiting(visitorId);
     return result;
+  }
+
+  changePrice(
+    visitorId: VisitorId,
+    { after, before, bidId }: PriceChange,
+  ): Promise<BidChangeResult> {
+    return this.database.asVisitor(visitorId, async (tx) => {
+      await lockVisitor(tx, visitorId);
+      const saved = await readBid(tx, visitorId, bidId);
+      const price = saved?.facts.find(({ id }) => id === priceId);
+      if (!saved || !price) {
+        return 'notFound';
+      }
+      if (saved.stoppedAt || !isDeepStrictEqual(price.value, before)) {
+        return 'tooLate';
+      }
+      await this.changeOurFact(tx, visitorId, saved, priceId, after);
+      await approveAgain(tx, visitorId, bidId, (promise) => usesSource(promise, priceId));
+      return 'saved';
+    });
   }
 
   async askLaterStart(
@@ -266,9 +289,7 @@ export class HelpersService {
         await insertFileRules(tx, visitorId, saved.id, source, [{ ...answered, quotes: [] }]);
       }
     }
-    await approveAgain(tx, visitorId, saved.id, (promise) =>
-      currentWording(promise).checks.some((check) => sourcesOfCheck(check).includes(sourceId)),
-    );
+    await approveAgain(tx, visitorId, saved.id, (promise) => usesSource(promise, sourceId));
   }
 
   private async changeOurFact(
@@ -339,6 +360,10 @@ function findValueNow({ facts, rules }: Bid, { sourceId }: NewQuestion): Value |
 
 function findBroken({ promises }: Bid): string[] {
   return promises.filter(({ status }) => status.kind === 'broken').map(({ id }) => id);
+}
+
+function usesSource(promise: SavedPromise, sourceId: string): boolean {
+  return currentWording(promise).checks.some((check) => sourcesOfCheck(check).includes(sourceId));
 }
 
 function isWaiting({ questions }: SavedBid): boolean {

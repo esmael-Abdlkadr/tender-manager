@@ -60,6 +60,16 @@
   overflow-wrap: anywhere;
 }
 
+.step summary {
+  width: fit-content;
+  margin-top: var(--space-1);
+  color: var(--color-text-quiet);
+  cursor: pointer;
+  font-size: var(--text-small);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
 @keyframes arrive {
   from {
     opacity: 0;

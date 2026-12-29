@@ -1,10 +1,21 @@
 import type { ShiftAgent, ShiftStep } from '@tender/contract';
-import { Gavel, LifeBuoy, type LucideIcon, PenLine, Radar, ShieldCheck } from 'lucide-react';
+import {
+  Compass,
+  Gavel,
+  LifeBuoy,
+  type LucideIcon,
+  PenLine,
+  Radar,
+  ShieldCheck,
+  Trophy,
+} from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import styles from './shift-steps.module.css';
 
 const agents: Record<ShiftAgent, { Icon: LucideIcon; name: string }> = {
+  planner: { Icon: Compass, name: 'Planner' },
   finder: { Icon: Radar, name: 'Finder' },
+  researcher: { Icon: Trophy, name: 'Researcher' },
   writer: { Icon: PenLine, name: 'Writer' },
   buyer: { Icon: Gavel, name: 'Plays the buyer' },
   guard: { Icon: ShieldCheck, name: 'Guard' },
@@ -12,12 +23,16 @@ const agents: Record<ShiftAgent, { Icon: LucideIcon; name: string }> = {
 };
 
 const crew: readonly { agent: ShiftAgent; job: string }[] = [
+  { agent: 'planner', job: 'Takes any order, tries it on a copy, and makes a plan.' },
   { agent: 'finder', job: 'Finds new public tenders and says no to the bad ones.' },
+  { agent: 'researcher', job: 'Looks up who won jobs like this before, and at what price.' },
   { agent: 'writer', job: 'Starts a bid for each good one and writes the answers.' },
   { agent: 'buyer', job: 'Reads our bid like the buyer and looks for reasons to say no.' },
   { agent: 'guard', job: 'Checks every promise in every bid, alone and together.' },
   { agent: 'rescuer', job: 'Tries many ways to save a broken bid, and keeps the ones that work.' },
 ];
+
+const mostLines = 6;
 
 type ShiftStepsProps = { steps: readonly ShiftStep[] };
 
@@ -63,10 +78,29 @@ function Step({ agent, detail, name, words }: StepProps) {
       <div>
         {name && <span className={styles.name}>{name}</span>}
         <strong>{words}</strong>
-        {detail?.split('\n').map((line) => (
-          <p key={line}>{line}</p>
-        ))}
+        {detail && <Detail lines={detail.split('\n')} />}
       </div>
     </li>
   );
+}
+
+function Detail({ lines }: { lines: readonly string[] }) {
+  const shown = lines.length > mostLines ? lines.slice(0, mostLines - 1) : lines;
+  const folded = lines.slice(shown.length);
+
+  return (
+    <>
+      <Lines lines={shown} />
+      {folded.length > 0 && (
+        <details>
+          <summary>Show {folded.length} more</summary>
+          <Lines lines={folded} />
+        </details>
+      )}
+    </>
+  );
+}
+
+function Lines({ lines }: { lines: readonly string[] }) {
+  return lines.map((line) => <p key={line}>{line}</p>);
 }

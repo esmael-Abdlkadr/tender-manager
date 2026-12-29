@@ -2,6 +2,8 @@ import { isQuestion, type Morning, type MorningDecision } from '@tender/contract
 import { describeNeeds, formatCount } from '@tender/text';
 import { DecisionList } from '../decisions/decision-list';
 import { useMorning } from '../decisions/use-morning';
+import { LastAnswer } from '../orders/last-answer';
+import { OrderBox } from '../orders/order-box';
 import { useVisit } from '../visitor/use-visit';
 import { AgentShift } from './agent-shift';
 import { BidList } from './bid-list';
@@ -27,8 +29,10 @@ export function TodayPage() {
             Your bids cannot be shown. {error.message}
           </p>
         )}
+        <OrderBox morning={morning} />
         {morning && (
           <>
+            {morning.shift?.order && !hasPlan(decisions) && <LastAnswer shift={morning.shift} />}
             {yeses.length > 0 && <DecisionList decisions={yeses} exampleId={visit?.bidId} />}
             {questions.length > 0 && (
               <section className={styles.questions}>
@@ -62,6 +66,10 @@ function describeTitle(
     : describeNeeds({ decisions, questions });
 }
 
+function hasPlan(decisions: readonly MorningDecision[]): boolean {
+  return decisions.some(({ kind }) => kind === 'plan');
+}
+
 function describeQuestions(count: number): string {
   return count === 1 ? 'One question for you' : `${count} questions for you`;
 }
@@ -69,6 +77,11 @@ function describeQuestions(count: number): string {
 function describeWork({ shift }: Morning): string {
   if (!shift) {
     return 'Let the agent work one time. It finds tenders, writes the bids, attacks them like the buyer, and repairs them.';
+  }
+  if (shift.order) {
+    return shift.state === 'working'
+      ? 'It works on your order now.'
+      : 'It does nothing important before your yes.';
   }
   const count = formatCount(shift.steps.length, 'thing');
   return shift.state === 'working'

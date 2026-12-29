@@ -33,8 +33,13 @@ export async function saveScoutNews(tx: Transaction, news: readonly ScoutNews[])
   }
 }
 
-export function listOpenTenders(tx: Transaction): Promise<FoundTenderRow[]> {
-  return tx.select().from(foundTender).where(isOpen).orderBy(asc(foundTender.closesAt));
+export async function listOpenTenders(tx: Transaction): Promise<FoundTenderRow[]> {
+  const newestOfEach = await tx
+    .selectDistinctOn([foundTender.buyer, foundTender.title])
+    .from(foundTender)
+    .where(isOpen)
+    .orderBy(foundTender.buyer, foundTender.title, desc(foundTender.publishedAt));
+  return newestOfEach.toSorted((left, right) => left.closesAt.getTime() - right.closesAt.getTime());
 }
 
 export function listUnreadTenders(tx: Transaction, limit: number): Promise<FoundTenderRow[]> {

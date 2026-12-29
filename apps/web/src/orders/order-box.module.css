@@ -1,0 +1,150 @@
+.order {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.box {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 0 var(--space-3);
+  align-items: end;
+  padding: var(--space-4) var(--space-4) var(--space-3) var(--space-5);
+  border: 1px solid var(--color-line-strong);
+  border-radius: 20px;
+  background: var(--color-surface);
+  box-shadow: var(--shadow-card);
+  transition:
+    border-color 200ms var(--ease-out),
+    box-shadow 200ms var(--ease-out);
+}
+
+.box:focus-within,
+.box[data-is-listening='true'] {
+  border-color: var(--color-safe);
+  box-shadow: 0 0 0 4px var(--color-safe-soft);
+}
+
+.box label {
+  grid-column: 1 / -1;
+  color: var(--color-text-quiet);
+  font-size: var(--text-small);
+}
+
+.box textarea {
+  max-height: 9rem;
+  padding: var(--space-2) 0;
+  border: 0;
+  outline: none;
+  background: transparent;
+  field-sizing: content;
+  font-size: 1.125rem;
+  line-height: 1.4;
+  resize: none;
+}
+
+.box textarea::placeholder {
+  color: var(--color-text-quiet);
+}
+
+.buttons {
+  display: flex;
+  gap: var(--space-2);
+}
+
+.buttons button {
+  display: grid;
+  width: 2.5rem;
+  height: 2.5rem;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  cursor: pointer;
+  place-items: center;
+  transition:
+    background 150ms var(--ease-out),
+    transform 150ms var(--ease-out);
+}
+
+.buttons button:active:not(:disabled) {
+  transform: scale(0.94);
+}
+
+.speak {
+  background: var(--color-raised);
+}
+
+.speak:hover {
+  background: var(--color-line);
+}
+
+.speak[aria-pressed='true'] {
+  background: var(--color-safe);
+  color: var(--color-surface);
+}
+
+.send {
+  background: var(--color-action);
+  color: var(--color-action-text);
+}
+
+.send:hover:not(:disabled) {
+  background: var(--color-action-hover);
+}
+
+.send:disabled {
+  background: var(--color-raised);
+  color: var(--color-text-quiet);
+  cursor: not-allowed;
+}
+
+.examples {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.examples button {
+  min-height: 2rem;
+  padding: 0 var(--space-3);
+  border: 1px solid var(--color-line);
+  border-radius: 99px;
+  background: var(--color-surface);
+  color: var(--color-text-quiet);
+  cursor: pointer;
+  font-size: var(--text-small);
+}
+
+.examples button:hover:not(:disabled) {
+  border-color: var(--color-line-strong);
+  color: var(--color-text);
+}
+
+.examples button:disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+
+.problem {
+  color: var(--color-broken);
+}
+
+@media (pointer: coarse) {
+  .examples button {
+    min-height: 2.75rem;
+  }
+
+  .buttons button {
+    width: 2.75rem;
+    height: 2.75rem;
+  }
+}
+
+@media (max-width: 48rem) {
+  .box {
+    padding-left: var(--space-4);
+  }
+
+  .box textarea {
+    font-size: 1rem;
+  }
+}

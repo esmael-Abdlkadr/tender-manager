@@ -9,6 +9,8 @@ import { configureApp } from '../configure-app.js';
 import { MAILER, type Mailer } from '../emails/mailer.js';
 import { FindTender } from '../tenders/find-tender.js';
 import { type TimerReport, TimerService } from '../timer/timer.service.js';
+import { ContractsFinder } from '../winners/contracts-finder.js';
+import { FakeContractsFinder } from './fake-contracts-finder.js';
 import { FakeFindTender } from './fake-find-tender.js';
 
 export const timerSecret = 'timer-secret-that-is-only-for-tests';
@@ -19,6 +21,7 @@ type TestAppOptions = {
   models?: readonly LanguageModel[];
   quickModels?: readonly LanguageModel[];
   findTender?: Pick<FindTender, 'readRecord' | 'readReleases'>;
+  contractsFinder?: Pick<ContractsFinder, 'findAwarded'>;
   mailer?: Mailer | null;
   calendar?: Calendar | null;
 };
@@ -35,6 +38,7 @@ export async function startTestApp({
   models = [],
   quickModels = [],
   findTender = new FakeFindTender(),
+  contractsFinder = new FakeContractsFinder(),
   mailer = null,
   calendar = null,
 }: TestAppOptions = {}): Promise<TestApp> {
@@ -54,6 +58,8 @@ export async function startTestApp({
     .useValue({ careful: models, quick: quickModels })
     .overrideProvider(FindTender)
     .useValue(findTender)
+    .overrideProvider(ContractsFinder)
+    .useValue(contractsFinder)
     .overrideProvider(MAILER)
     .useValue(mailer)
     .overrideProvider(CALENDAR)

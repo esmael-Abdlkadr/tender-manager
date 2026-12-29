@@ -7,6 +7,7 @@ import {
 import { instant, money } from '@tender/engine';
 import { afterEach, beforeEach, describe, expect, inject, it } from 'vitest';
 import type { Reply } from '../ai/language-model.js';
+import { FakeContractsFinder, pastContract } from '../testing/fake-contracts-finder.js';
 import { FakeFindTender } from '../testing/fake-find-tender.js';
 import { FakeMailer } from '../testing/fake-mailer.js';
 import { answered, FakeModel } from '../testing/fake-model.js';
@@ -19,7 +20,9 @@ const inDays = (days: number) => new Date(Date.now() + days * 24 * 3_600_000).to
 
 const choice = (isOurWork: boolean) =>
   answered({
-    choices: [{ tenderId: gisTenderId, isOurWork, reason: 'The council needs a map system.' }],
+    choices: [
+      { tenderId: gisTenderId, isOurWork, reason: 'The council needs a map system.', kind: 'GIS' },
+    ],
   });
 
 const weakAnswer = 'Our past project was a {past-project}.';
@@ -48,6 +51,7 @@ const claims = (...rest: object[]) =>
 const quality = { questionId: 'rule-quality', words: '6 people', proof: 'team-size' };
 
 describe('the night work', () => {
+  let contractsFinder: FakeContractsFinder;
   let database: TestDatabase;
   let findTender: FakeFindTender;
   let mailer: FakeMailer;
@@ -57,10 +61,12 @@ describe('the night work', () => {
 
   beforeEach(async () => {
     database = await createTestDatabase(inject('databases').template);
+    contractsFinder = new FakeContractsFinder();
     findTender = new FakeFindTender();
     mailer = new FakeMailer();
     model = new FakeModel();
     testApp = await startTestApp({
+      contractsFinder,
       databaseUrl: database.app,
       findTender,
       mailer,
@@ -110,6 +116,16 @@ describe('the night work', () => {
     ]);
     expect(bid.objections).toMatchObject([{ promiseId: 'needs', isFixed: true }]);
     expect(bid.facts.find(({ id }) => id === 'price')?.value).toEqual(money(219_997));
+  });
+
+  it('shows who won such jobs before, next to our price', async () => {
+    contractsFinder.willFind(
+      [50, 100, 150, 200, 250].map((price) => pastContract('GIS', 'Esri', price * 1000)),
+    );
+    const { shift } = await workOnTheNewTender(answered({ objections: [] }));
+    const study = shift?.steps.find(({ agent }) => agent === 'researcher');
+    expect(study?.words).toBe('Who won jobs like “GIS” before?');
+    expect(study?.detail).toContain('Our price is 219,997 GBP. 4 of the 5 winners were cheaper.');
   });
 
   it('asks the buyer agent only about answers that code cannot compare', async () => {
@@ -303,7 +319,9 @@ describe('the night work', () => {
     const { bids, shift } = await visitor.work();
 
     expect(bids).toHaveLength(1);
-    expect(shift?.steps.map(({ detail }) => detail)).toContain('The council needs a map system.');
+    expect(shift?.steps.map(({ detail }) => detail)).toContain(
+      'Corporate Geographic Information System (GIS): The council needs a map system.',
+    );
   });
 
   it('asks for nothing that can still change while it works', async () => {

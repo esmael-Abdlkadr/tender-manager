@@ -1,0 +1,55 @@
+.answer {
+  max-width: 65ch;
+  font-size: var(--text-large);
+  line-height: 1.6;
+}
+
+.steps {
+  display: grid;
+  counter-reset: step;
+}
+
+.steps li {
+  position: relative;
+  display: grid;
+  padding: 0 0 var(--space-4) var(--space-6);
+  counter-increment: step;
+}
+
+.steps li:last-child {
+  padding-bottom: 0;
+}
+
+.steps li::before {
+  position: absolute;
+  top: 0.0625rem;
+  left: 0;
+  display: grid;
+  width: 1.25rem;
+  height: 1.25rem;
+  border-radius: 50%;
+  background: var(--color-safe-soft);
+  color: var(--color-safe-text);
+  content: counter(step);
+  font-size: var(--text-tiny);
+  font-weight: 600;
+  place-items: center;
+}
+
+.steps li:not(:last-child)::after {
+  position: absolute;
+  top: 1.5rem;
+  bottom: 0.25rem;
+  left: 0.59375rem;
+  border-left: 1.5px dotted var(--color-line-strong);
+  content: '';
+}
+
+.steps strong {
+  font-weight: 500;
+}
+
+.steps span {
+  color: var(--color-text-quiet);
+  overflow-wrap: anywhere;
+}

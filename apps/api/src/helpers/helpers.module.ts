@@ -10,5 +10,6 @@ import { HelpersService } from './helpers.service.js';
   imports: [CalendarModule, EmailsModule, JobsModule],
   controllers: [AnswersController, HelpersController],
   providers: [HelpersService],
+  exports: [HelpersService],
 })
 export class HelpersModule {}
