@@ -1,0 +1,40 @@
+import { existsSync } from 'node:fs';
+import { join } from 'node:path';
+import { defineConfig, devices } from '@playwright/test';
+
+const projectRoot = join(import.meta.dirname, '../..');
+const envFile = join(projectRoot, '.env');
+const liveUrl = process.env.BASE_URL;
+const localUrl = 'http://localhost:4173';
+
+if (!liveUrl && existsSync(envFile)) {
+  process.loadEnvFile(envFile);
+}
+
+export default defineConfig({
+  testDir: '.',
+  outputDir: join(projectRoot, 'test-results'),
+  forbidOnly: Boolean(process.env.CI),
+  fullyParallel: true,
+  timeout: 120_000,
+  expect: { timeout: liveUrl ? 90_000 : 10_000 },
+  use: { baseURL: liveUrl ?? localUrl, channel: 'chrome', trace: 'retain-on-failure' },
+  projects: [
+    { name: 'desktop', use: devices['Desktop Chrome'] },
+    { name: 'phone', use: devices['Pixel 7'] },
+  ],
+  webServer: liveUrl
+    ? []
+    : [
+        {
+          command: 'pnpm db:migrate && pnpm --filter @tender/api start',
+          cwd: projectRoot,
+          url: 'http://localhost:3000/api/health',
+        },
+        {
+          command: 'pnpm --filter @tender/web build && pnpm --filter @tender/web preview',
+          cwd: projectRoot,
+          url: localUrl,
+        },
+      ],
+});
