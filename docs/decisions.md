@@ -18,6 +18,10 @@ The free database has a limit of compute hours, and a loop would keep it awake a
 
 The page is a static site and does not sleep. It sends `/api` to the API service. The cookie stays on one address, so browsers accept it.
 
+## The host needs no credit card
+
+The app runs on Render and the database on Neon. Cloud Run and Cloud Scheduler would fit too, but Google asks for a billing account with a card, even for the free part. This project should work without a card. The API is a normal Node server that reads its settings from the environment, so it can move to Cloud Run later.
+
 ## The page never runs code from text
 
 The static site forbids `eval`. Zod tries it once to see if it can be faster, and the browser reports that as an error. So the page tells Zod not to try, before any other file loads. The browser tests run with the same rule as the live site and check that the console stays clean.
