@@ -3,7 +3,12 @@ import { Client } from 'pg';
 import type { TestProject } from 'vitest/node';
 import { prepareDatabase } from '../db/prepare-database.js';
 
-export type TestDatabase = { owner: string; app: string; drop: () => Promise<void> };
+export type TestDatabase = {
+  owner: string;
+  app: string;
+  drop: () => Promise<void>;
+  forgetAiAnswers: () => Promise<void>;
+};
 export type SharedDatabases = { owner: string; app: string; empty: string; template: string };
 
 const ownerUrl =
@@ -36,10 +41,12 @@ export default async function setup(project: TestProject): Promise<() => Promise
 export async function createTestDatabase(template: string): Promise<TestDatabase> {
   const name = newName();
   await asOwner(`create database "${name}" template "${template}"`);
+  const owner = withDatabase(ownerUrl, name);
   return {
-    owner: withDatabase(ownerUrl, name),
+    owner,
     app: withDatabase(appUrl, name),
     drop: () => dropDatabase(name),
+    forgetAiAnswers: () => runIn(owner, 'delete from ai_answer'),
   };
 }
 
@@ -55,14 +62,16 @@ function withDatabase(url: string, name: string): string {
   return Object.assign(new URL(url), { pathname: name }).href;
 }
 
-async function asOwner(...statements: string[]): Promise<void> {
-  const owner = new Client({ connectionString: ownerUrl });
-  await owner.connect();
+function asOwner(statement: string): Promise<void> {
+  return runIn(ownerUrl, statement);
+}
+
+async function runIn(databaseUrl: string, statement: string): Promise<void> {
+  const client = new Client({ connectionString: databaseUrl });
+  await client.connect();
   try {
-    for (const statement of statements) {
-      await owner.query(statement);
-    }
+    await client.query(statement);
   } finally {
-    await owner.end();
+    await client.end();
   }
 }

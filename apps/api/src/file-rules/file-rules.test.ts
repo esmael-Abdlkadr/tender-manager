@@ -65,6 +65,7 @@ describe('the rules in a file of the buyer', () => {
 
   beforeEach(async () => {
     database = await createTestDatabase(inject('databases').template);
+    await database.forgetAiAnswers();
     findTender = new FakeFindTender();
     mailer = new FakeMailer();
     model = new FakeModel();

@@ -26,7 +26,7 @@ export async function approve(page: Page): Promise<void> {
 }
 
 export async function changeFact(page: Page, title: string, value: string): Promise<void> {
-  await page.getByRole('link', { name: 'Company facts' }).click();
+  await page.getByRole('link', { name: 'Company facts', exact: true }).click();
   await page.getByRole('button', { name: `Change ${title}` }).click();
   await page.getByLabel(title, { exact: true }).fill(value);
   await page.getByRole('button', { name: 'Save' }).click();

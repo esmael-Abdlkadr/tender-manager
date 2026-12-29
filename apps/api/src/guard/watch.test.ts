@@ -111,6 +111,7 @@ describe('watching a tender', () => {
   });
 
   it('brings the notices one after the other after the first draft', async () => {
+    await database.forgetAiAnswers();
     findTender.publish(earlierDeadline);
     model.willReply(deadlineReading);
     await testApp.runTimer();
