@@ -185,9 +185,40 @@ describe('the night work', () => {
     const [email] = mailer.emails;
     expect(email?.subject).toBe('One change breaks 2 bids: Team is free from');
     expect(email?.body).toMatch(/Finance system.*Broken.*Geographic.*Broken/s);
+  });
 
-    const { decisions } = await visitor.readMorning();
-    expect(decisions.filter(({ kind }) => kind === 'rescue')).toHaveLength(2);
+  it('saves two bids with one yes when the same change broke both', async () => {
+    const morning = await workOnTheNewTender(answered({ objections: [] }));
+    const bidId = newBidOf(morning);
+    const approvals = readApprovals(morning, bidId);
+    await visitor.sendJson('POST', `bids/${bidId}/approvals`, approvals);
+    await visitor.changeFact('team-free-from', instant('2027-06-01T00:00:00Z'));
+
+    const rescues = (await visitor.readMorning()).decisions.filter(isRescue);
+    expect(rescues).toMatchObject([
+      {
+        tender: 'Finance system',
+        plans: [
+          { moves: [{ by: 'team' }], alsoSaves: ['Corporate Geographic Information System (GIS)'] },
+          { moves: [{ by: 'buyer' }], alsoSaves: [] },
+        ],
+      },
+    ]);
+
+    mailer.willAnswer();
+    await visitor.sendJson('POST', `bids/${rescues[0]?.bidId}/rescue`, {
+      planId: rescues[0]?.plans[0]?.id,
+    });
+    const waiting = await visitor.readMorning();
+    expect(waiting.decisions.filter(isRescue)).toEqual([]);
+    const question = waiting.decisions.find((item) => item.kind === 'answer')?.question;
+
+    await visitor.sendJson('POST', `answers/${question?.id}`, { isAgreed: true });
+    const start = (await visitor.readBid(bidId)).promises.find(({ id }) => id === 'start');
+    expect(start?.status.kind).toBe('safe');
+    expect((await visitor.readMorning()).bids.map(({ brokenCount }) => brokenCount)).toEqual([
+      0, 0,
+    ]);
   });
 
   it('writes a better answer when a person gives a proof', async () => {
@@ -309,6 +340,10 @@ function readApprovals({ decisions }: Morning, bidId: string): PromiseApprovalRe
       ? decision.bids.filter((bid) => bid.bidId === bidId).flatMap(({ approvals }) => approvals)
       : [],
   );
+}
+
+function isRescue(decision: MorningDecision): decision is MorningDecision & { kind: 'rescue' } {
+  return decision.kind === 'rescue';
 }
 
 function isClash(decision: MorningDecision): decision is MorningDecision & { kind: 'clash' } {

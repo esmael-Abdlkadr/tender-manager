@@ -1,4 +1,4 @@
-import type { MorningDecision, PlanMove, Rescue } from '@tender/contract';
+import type { MorningDecision, PlanMove } from '@tender/contract';
 import { formatCount, formatMove, shortenTitle } from '@tender/text';
 import { LifeBuoy } from 'lucide-react';
 import { useId, useState } from 'react';
@@ -14,8 +14,10 @@ const mostPlans = 3;
 type RescueCardProps = { decision: MorningDecision & { kind: 'rescue' } };
 
 export function RescueCard({ decision }: RescueCardProps) {
-  const { bidId, problems, rescue, tender } = decision;
-  const plans = rescue.plans.slice(0, mostPlans);
+  const { bidId, problems, tender } = decision;
+  const plans = decision.plans.slice(0, mostPlans);
+  const [others = []] = plans.map(({ alsoSaves }) => alsoSaves);
+  const isShared = others.length > 0;
   const [chosenId, setChosenId] = useState(plans[0]?.id);
   const plan = plans.find(({ id }) => id === chosenId) ?? plans[0];
   const groupName = useId();
@@ -51,14 +53,18 @@ export function RescueCard({ decision }: RescueCardProps) {
       }
       error={decide.error ?? stop.error}
       Icon={LifeBuoy}
-      question="This bid is broken. I found a way to save it. Can I do it?"
-      tender={shortenTitle(tender)}
+      question={
+        isShared
+          ? `${others.length + 1} bids are broken. One yes can save ${others.length === 1 ? 'both' : 'all of them'}.`
+          : 'This bid is broken. I found a way to save it. Can I do it?'
+      }
+      tender={[tender, ...others].map(shortenTitle).join(' and ')}
       tone="bad"
     >
       <ProblemList problems={problems} />
       <fieldset className={styles.plans}>
-        <legend>{describeSearch(rescue)}</legend>
-        {plans.map(({ id, moves }) => (
+        <legend>{describeSearch(decision)}</legend>
+        {plans.map(({ alsoSaves, id, moves }) => (
           <label className={styles.plan} key={id}>
             <input
               checked={id === plan?.id}
@@ -74,6 +80,11 @@ export function RescueCard({ decision }: RescueCardProps) {
                   {formatMove(move)}
                 </span>
               ))}
+              {isShared && (
+                <small className={styles.saves}>
+                  Saves {formatCount(alsoSaves.length + 1, 'bid')}
+                </small>
+              )}
             </span>
           </label>
         ))}
@@ -82,7 +93,7 @@ export function RescueCard({ decision }: RescueCardProps) {
   );
 }
 
-function describeSearch({ plans, tried }: Rescue): string {
+function describeSearch({ plans, tried }: RescueCardProps['decision']): string {
   const works = plans.length === 1 ? 'Only 1 works' : `${plans.length} of them work`;
   return `I tried ${formatCount(tried, 'way')} and checked every promise again. ${works}.`;
 }

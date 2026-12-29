@@ -48,6 +48,14 @@
   margin-top: var(--space-1);
 }
 
+.saves {
+  display: block;
+  margin-top: var(--space-1);
+  color: var(--color-safe-text);
+  font-size: var(--text-small);
+  font-weight: 500;
+}
+
 .result {
   color: var(--color-text-quiet);
 }

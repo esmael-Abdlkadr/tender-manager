@@ -132,9 +132,14 @@ export const planMoveSchema = z.discriminatedUnion('kind', [
   }),
 ]);
 
+export const rescuePlanSchema = z.object({
+  id: z.string(),
+  moves: z.array(planMoveSchema).min(1),
+});
+
 export const rescueSchema = z.object({
   tried: z.int().nonnegative(),
-  plans: z.array(z.object({ id: z.string(), moves: z.array(planMoveSchema).min(1) })),
+  plans: z.array(rescuePlanSchema),
 });
 
 export const helperQuestionSchema = z.object({

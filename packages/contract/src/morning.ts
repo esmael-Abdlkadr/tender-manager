@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { approvalListSchema, helperQuestionSchema, rescueSchema } from './bids.js';
+import { approvalListSchema, helperQuestionSchema, rescuePlanSchema } from './bids.js';
 import { shiftSchema } from './shifts.js';
 
 const instantSchema = z.iso.datetime({ offset: true });
@@ -22,7 +22,8 @@ export const decisionSchema = z.discriminatedUnion('kind', [
   bidNameSchema.extend({
     kind: z.literal('rescue'),
     problems: z.array(problemSchema),
-    rescue: rescueSchema,
+    tried: z.int().nonnegative(),
+    plans: z.array(rescuePlanSchema.extend({ alsoSaves: z.array(z.string()) })).min(1),
   }),
   bidNameSchema.extend({
     kind: z.literal('stop'),

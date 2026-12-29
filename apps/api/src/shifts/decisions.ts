@@ -11,6 +11,7 @@ import { canAskBuyer } from '../bids/bid-rescue.js';
 import { isExample, toTitledSources } from '../bids/bid-sources.js';
 import type { SavedBid } from '../bids/bids.queries.js';
 import { toBid } from '../bids/saved-bid.js';
+import { saves } from '../bids/shared-rescue.js';
 
 type OpenBid = { saved: SavedBid; bid: Bid };
 
@@ -24,7 +25,7 @@ export function readDecisions(bids: readonly SavedBid[], now: Date): MorningDeci
     .map((saved): OpenBid => ({ saved, bid: toBid(saved) }));
   return [
     ...open.flatMap(({ bid }) => decideQuestion(bid)),
-    ...open.flatMap(({ bid }) => decideRescue(bid)),
+    ...decideRescues(open),
     ...decideClashes(open),
     ...decideApprovals(open),
     ...open.flatMap(({ bid }) => decideProofs(bid)),
@@ -56,15 +57,64 @@ function decideQuestion(bid: Bid): MorningDecision[] {
     .map((question) => ({ kind: 'answer', ...nameOf(bid), question }));
 }
 
-function decideRescue(bid: Bid): MorningDecision[] {
-  const { rescue } = bid;
-  if (!rescue || isWaiting(bid)) {
-    return [];
-  }
-  const problems = readProblems(bid);
-  return rescue.plans.length > 0
-    ? [{ kind: 'rescue', ...nameOf(bid), problems, rescue }]
-    : [{ kind: 'stop', ...nameOf(bid), problems, tried: rescue.tried }];
+function decideRescues(open: readonly OpenBid[]): MorningDecision[] {
+  const broken = open.filter(
+    (item) => item.bid.rescue && !isWaiting(item.bid) && !waitsForSharedAnswer(item, open),
+  );
+  const rescues = broken
+    .map((item) => ({ item, plans: findSharedPlans(item, broken) }))
+    .toSorted((left, right) => countSaved(right) - countSaved(left));
+
+  const saved = new Set<string>();
+  return rescues.flatMap(({ item: { bid }, plans }): MorningDecision[] => {
+    const [best] = plans;
+    if (saved.has(bid.id)) {
+      return [];
+    }
+    for (const { bid: other } of best?.others ?? []) {
+      saved.add(other.id);
+    }
+    const about = { ...nameOf(bid), problems: readProblems(bid), tried: bid.rescue?.tried ?? 0 };
+    return best
+      ? [
+          {
+            kind: 'rescue',
+            ...about,
+            plans: plans.map(({ others, ...plan }) => ({
+              ...plan,
+              alsoSaves: others.map(({ bid: other }) => other.title),
+            })),
+          },
+        ]
+      : [{ kind: 'stop', ...about }];
+  });
+}
+
+function findSharedPlans({ bid, saved }: OpenBid, broken: readonly OpenBid[]) {
+  return (bid.rescue?.plans ?? [])
+    .map((plan) => ({
+      ...plan,
+      others: broken.filter((other) => saves(plan.moves, saved, other.saved)),
+    }))
+    .toSorted((left, right) => right.others.length - left.others.length);
+}
+
+function countSaved({ plans }: { plans: ReturnType<typeof findSharedPlans> }): number {
+  return plans[0]?.others.length ?? 0;
+}
+
+function waitsForSharedAnswer({ saved }: OpenBid, open: readonly OpenBid[]): boolean {
+  return open.some((other) =>
+    other.bid.questions
+      .filter(({ isAgreed }) => isAgreed === null)
+      .some(({ helper, sourceId, title, value }) =>
+        saves(
+          [{ kind: 'change', by: helper, sourceId, title, before: value, after: value }],
+          other.saved,
+          saved,
+        ),
+      ),
+  );
 }
 
 function decideClashes(open: readonly OpenBid[]): MorningDecision[] {

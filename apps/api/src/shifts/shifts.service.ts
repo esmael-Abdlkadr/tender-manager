@@ -130,7 +130,7 @@ function describeNeed(decision: MorningDecision): string {
     case 'answer':
       return `${decision.tender}: did they say yes to “${decision.question.title}”?`;
     case 'rescue':
-      return `${decision.tender}: ${decision.rescue.plans[0]?.moves.map(formatMove).join('. ') ?? ''}`;
+      return `${decision.tender}: ${decision.plans[0]?.moves.map(formatMove).join('. ') ?? ''}`;
     case 'stop':
       return `${decision.tender}: stop this bid, no way works.`;
     case 'clash':

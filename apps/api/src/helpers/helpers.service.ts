@@ -11,11 +11,13 @@ import {
   deleteDraft,
   insertApprovals,
   readBid,
+  readOpenBids,
   type SavedBid,
   type SavedPromise,
 } from '../bids/bids.queries.js';
 import type { BidChangeResult } from '../bids/bids.service.js';
 import { toBid } from '../bids/saved-bid.js';
+import { saves } from '../bids/shared-rescue.js';
 import { listFacts } from '../company/company.queries.js';
 import { saveCompanyFact } from '../company/save-fact.js';
 import { ENVIRONMENT, type Environment } from '../config/environment.js';
@@ -283,7 +285,16 @@ export class HelpersService {
     const fact = (await listFacts(tx, visitorId)).find(({ id }) => id === factId);
     if (fact) {
       const { APP_URL } = this.environment;
+      const { title } = fact;
+      const move = { kind: 'change', by: 'team', sourceId: factId, title } as const;
+      const others = (await readOpenBids(tx, visitorId)).filter((other) =>
+        saves([{ ...move, before: fact.value, after: value }], saved, other),
+      );
       await saveCompanyFact(tx, visitorId, fact, withValue(fact, value), APP_URL);
+      for (const other of others) {
+        const broken = new Set(findBroken(toBid(other)));
+        await approveAgain(tx, visitorId, other.id, ({ key }) => broken.has(key));
+      }
     }
   }
 }

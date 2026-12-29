@@ -15,7 +15,7 @@
 
 .bids a {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 9rem auto auto;
+  grid-template-columns: minmax(0, 1fr) 9rem 10rem auto;
   gap: var(--space-5);
   align-items: center;
   padding: var(--space-3) var(--space-4);
