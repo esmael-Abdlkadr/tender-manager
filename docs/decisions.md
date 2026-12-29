@@ -65,3 +65,39 @@ After each change the page stops the requests that are still running and asks ag
 ## State stays small
 
 TanStack Query keeps the data from the API. The address keeps what is open. `useState` keeps what a person types. The status of an edited sentence is calculated with `promiseStatus` and never stored, so a state library has nothing to do.
+
+## The AI writes words, code decides
+
+Gemini reads the change and writes sentences. It never writes a number: it writes `{credit-score}`, and code puts the value there. Every answer is checked before anyone sees it. Each quote must be in the notice word for word, each limit must be the number in its quote, and each place must be a real fact. Then `promiseStatus` compares the numbers.
+
+## A second question looks for promises without proof
+
+After a sentence is written, a second question asks which words no fact proves. The page shows these words, and a person decides. They do not block the approval, because the AI can be wrong about them.
+
+## Private facts stay inside
+
+A fact can be private, for example our lowest price. Code still compares with it, but it is never sent to the AI, and a sentence that shows it cannot become safe.
+
+## Two models, one after the other
+
+`gemini-helium` is asked first. If it is busy or its answer is wrong, `gemini-4-hydrogen` gets the same question, with the list of what was wrong. After that the page says that it failed. Each free model has its own limit of 20 calls a day, so two models also give twice the calls.
+
+## The same question is never paid twice
+
+An answer is saved under a hash of the models, the instructions, the input and the form of the answer. If one of them changes, the old answer is not used. The page marks saved answers and shows the model and the time. The demo starts with answers from `fixtures/ai-answers.json`, so it also works without a key.
+
+## Every AI call is counted
+
+A visitor has 10 calls a day and the app has 40. Tries that fail count too. The day starts at midnight in California, like the limits at Google.
+
+## Writing is a job
+
+An answer can take a minute, so the page gets a job and asks for its state every second. A promise has at most one open job. The AI is called outside of a transaction. After the answer, the visitor is locked and everything that the AI saw is compared again. If something changed, the answer is thrown away.
+
+## A stopped job continues when its person looks
+
+If the server stops, the job stays open. When the page asks for it and nothing happened for 150 seconds, the API takes it again, at most three times. The timer does not do this, because the app role sees only one visitor at a time and a sentence helps only the person who waits for it.
+
+## The buyer can accept another way
+
+If a check fails and the buyer wrote what happens then, the sentence can follow these words, for example "we will have the insurance before the award". The check is then excused, not passed, and the page says so. Without such words from the buyer, the promise stays broken.

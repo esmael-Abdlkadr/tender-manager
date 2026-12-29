@@ -14,6 +14,8 @@ pnpm db:migrate
 pnpm dev
 ```
 
+The app also works without `GEMINI_API_KEY`. Then it shows the saved AI answers and does not write new ones.
+
 The page is on http://localhost:5173 and the API is on http://localhost:3000/api.
 
 ## Check it
@@ -27,6 +29,8 @@ The page is on http://localhost:5173 and the API is on http://localhost:3000/api
 
 To check a live address: `BASE_URL=https://... TIMER_SECRET=... pnpm test:e2e`
 
+`pnpm ai:record` asks Gemini for the saved answers of the demo again. Run it after a change in a prompt, a demo fact or a demo promise. It asks only for the answers that are missing. No test calls Gemini.
+
 ## Where things are
 
 | Folder              | What is inside                                                      |
@@ -36,7 +40,7 @@ To check a live address: `BASE_URL=https://... TIMER_SECRET=... pnpm test:e2e`
 | `packages/engine`   | The rules of the product: checks, promise status, comparing notices |
 | `packages/contract` | The data that the page and the API share                            |
 | `packages/demo`     | The demo bid: rules from a real tender, facts of a test company     |
-| `fixtures`          | Real notices, never edited                                          |
+| `fixtures`          | Real notices, never edited, and saved AI answers                    |
 | `tests/e2e`         | Browser tests                                                       |
 | `docs`              | Decisions and their reasons                                         |
 
