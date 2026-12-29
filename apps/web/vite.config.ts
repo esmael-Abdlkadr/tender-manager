@@ -11,5 +11,8 @@ export default defineConfig({
     },
   },
   server: { port: 5480, strictPort: true, proxy },
-  preview: { proxy },
+  preview: {
+    proxy,
+    headers: { 'Content-Security-Policy': "default-src 'self'; frame-ancestors 'none'" },
+  },
 });

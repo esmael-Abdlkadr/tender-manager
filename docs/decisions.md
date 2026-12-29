@@ -18,6 +18,14 @@ The free database has a limit of compute hours, and a loop would keep it awake a
 
 The page is a static site and does not sleep. It sends `/api` to the API service. The cookie stays on one address, so browsers accept it.
 
+## The page never runs code from text
+
+The static site forbids `eval`. Zod tries it once to see if it can be faster, and the browser reports that as an error. So the page tells Zod not to try, before any other file loads. The browser tests run with the same rule as the live site and check that the console stays clean.
+
+## A company fact has possible values
+
+A team has at least one person and a price is not below zero. `fact-range.ts` keeps these limits, the page shows them in the form and the API checks them again. Profit and net assets can be below zero, because a company can have a bad year and the bid must show it.
+
 ## A failed query never shows its values
 
 Drizzle adds the values of a query to the error message, and PostgreSQL can repeat them in the details. `Database` removes both, because errors go to the logs.

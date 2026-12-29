@@ -71,6 +71,10 @@ test('the console stays clean', async ({ page }) => {
   });
 
   await openPage(page);
+  for (const name of ['Today', 'Bid room', 'Company facts', 'Try to break it', 'Results']) {
+    await page.getByRole('link', { name, exact: true }).click();
+    await expect(page.getByRole('heading', { name, level: 1 })).toBeVisible();
+  }
 
   expect(errors).toEqual([]);
 });
