@@ -1,0 +1,53 @@
+.form {
+  display: grid;
+  gap: var(--space-2);
+  justify-items: start;
+}
+
+.form label {
+  color: var(--color-text-quiet);
+}
+
+.form textarea {
+  width: 100%;
+  padding: var(--space-3);
+  border: 1px solid var(--color-line-strong);
+  border-radius: var(--radius);
+  background: var(--color-surface);
+  field-sizing: content;
+  line-height: 1.45;
+  resize: none;
+}
+
+.form textarea::placeholder {
+  color: var(--color-text-quiet);
+}
+
+.problem {
+  color: var(--color-broken);
+}
+
+.reading {
+  display: grid;
+  gap: var(--space-1);
+  padding: var(--space-4);
+  border: 1px solid var(--color-safe-line);
+  border-radius: var(--radius);
+  background: var(--color-safe-soft);
+}
+
+.reading p {
+  color: var(--color-safe-text);
+}
+
+.reading strong {
+  font-size: 1.125rem;
+  font-weight: 600;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin-top: var(--space-3);
+}

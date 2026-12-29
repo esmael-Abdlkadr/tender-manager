@@ -1,55 +1,79 @@
 import type { MorningDecision } from '@tender/contract';
-import { formatAgo, formatValue, shortenTitle } from '@tender/text';
+import { formatAgo, formatAnswer, formatDate, formatValue, shortenTitle } from '@tender/text';
 import { MessageCircleQuestion } from 'lucide-react';
+import { useState } from 'react';
+import { Link } from 'react-router';
+import { OwnWords } from '../answer/own-words';
+import { sayNo, sayYes } from '../answer/plain-answer';
+import { useAnswerQuestion } from '../answer/use-asked-question';
 import { Button } from '../ui/button';
+import styles from './answer-card.module.css';
 import { DecisionCard } from './decision-card';
-import { useDecide } from './use-decide';
 
-type AnswerCardProps = { decision: MorningDecision & { kind: 'answer' } };
+type AnswerDecision = MorningDecision & { kind: 'answer' };
+type AnswerCardProps = { decision: AnswerDecision };
 
 export function AnswerCard({ decision }: AnswerCardProps) {
-  const { bidId, question, tender } = decision;
+  const { followUp, lastAnswer, question, tender } = decision;
   const { askedAt, helper, id, title, value } = question;
-  const decide = useDecide();
-
-  function answer(isAgreed: boolean) {
-    decide.mutate({ bidId, path: `questions/${id}/answer`, body: { isAgreed } });
-  }
+  const [hasOwnWords, setHasOwnWords] = useState(false);
+  const answer = useAnswerQuestion(id);
 
   return (
     <DecisionCard
       actions={
         <>
           <Button
-            disabled={decide.isPending}
+            disabled={answer.isPending}
             kind="main"
             onClick={() => {
-              answer(true);
+              answer.mutate(sayYes);
             }}
           >
             They said yes
           </Button>
           <Button
-            disabled={decide.isPending}
+            disabled={answer.isPending}
             onClick={() => {
-              answer(false);
+              answer.mutate(sayNo);
             }}
           >
             They said no
           </Button>
+          <Button
+            aria-expanded={hasOwnWords}
+            onClick={() => {
+              setHasOwnWords(!hasOwnWords);
+            }}
+          >
+            Something else
+          </Button>
         </>
       }
-      error={decide.error}
+      error={answer.error}
       Icon={MessageCircleQuestion}
       question={`What did the ${helper} say?`}
       tender={shortenTitle(tender)}
       tone="open"
     >
-      <p>
-        I asked {formatAgo(askedAt, new Date())}: {title}, <strong>{formatValue(value)}</strong>. My
-        question is not a proof. The bid changes only when they say yes. They can click yes in my
-        email, or you can tell me here.
-      </p>
+      <div className={styles.story}>
+        {lastAnswer && <p>{formatAnswer(lastAnswer)} So I went on.</p>}
+        <p>
+          I asked the {helper} {formatAgo(askedAt, new Date())}: {title},{' '}
+          <strong>{formatValue(value)}</strong>. They answer on{' '}
+          <Link to={`/answer/${id}`}>this page</Link>, and you can also tell me here.
+        </p>
+        <p className={styles.next}>{describeFollowUp(followUp)}</p>
+      </div>
+      {hasOwnWords && (
+        <OwnWords answer={answer} label={`What did the ${helper} say?`} questionId={id} />
+      )}
     </DecisionCard>
   );
+}
+
+function describeFollowUp({ at, kind }: AnswerDecision['followUp']): string {
+  return kind === 'askAgain'
+    ? `No answer until ${formatDate(at)}? Then I ask them again.`
+    : `No answer until ${formatDate(at)}? Then I look for another way.`;
 }

@@ -45,6 +45,24 @@ export async function insertStep(
     .where(and(eq(shift.visitorId, visitorId), eq(shift.id, shiftId)));
 }
 
+export async function insertStepsOfLastShift(
+  tx: Transaction,
+  visitorId: VisitorId,
+  steps: readonly NewStep[],
+): Promise<void> {
+  const [last] = await tx
+    .select({ id: shift.id })
+    .from(shift)
+    .where(eq(shift.visitorId, visitorId))
+    .orderBy(desc(shift.startedAt))
+    .limit(1);
+  if (last) {
+    for (const step of steps) {
+      await insertStep(tx, visitorId, last.id, step);
+    }
+  }
+}
+
 export async function closeShift(
   tx: Transaction,
   visitorId: VisitorId,

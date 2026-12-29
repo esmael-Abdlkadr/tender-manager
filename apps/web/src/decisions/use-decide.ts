@@ -1,12 +1,11 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import type { HelperAnswer, PlanChoice, Proof, ReadyBid, StartChange } from '@tender/contract';
+import type { PlanChoice, Proof, ReadyBid, StartChange } from '@tender/contract';
 import { sendJson } from '../api/request';
 import { refreshBid } from '../bid/use-bid';
 
 type Decision = { bidId: string } & (
   | { path: 'rescue'; body: PlanChoice }
   | { path: 'later-start'; body: StartChange }
-  | { path: `questions/${string}/answer`; body: HelperAnswer }
   | { path: `objections/${string}/proof`; body: Proof }
 );
 

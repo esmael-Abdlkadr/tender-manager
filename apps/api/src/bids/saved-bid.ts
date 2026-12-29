@@ -9,6 +9,7 @@ import {
   type Wording,
 } from '@tender/engine';
 import { type EmailText, writeBuyerQuestion } from '@tender/text';
+import { toQuestion } from '../helpers/to-question.js';
 import { messageSectionId, noticeUrl, questionDaySectionId } from '../tenders/notice-reader.js';
 import type { TenderAtNotice } from '../tenders/tenders.queries.js';
 import { readRescue } from './bid-rescue.js';
@@ -59,17 +60,7 @@ export function toBid(saved: SavedBid): Bid {
     facts,
     promises,
     rescue: readRescue(saved),
-    questions: saved.questions.map(
-      ({ askedAt, helper, id: questionId, isAgreed, sourceId, title, value }) => ({
-        id: questionId,
-        helper,
-        sourceId,
-        title,
-        value,
-        isAgreed,
-        askedAt: askedAt.toISOString(),
-      }),
-    ),
+    questions: saved.questions.map(toQuestion),
     objections: readObjections(saved),
   };
 }

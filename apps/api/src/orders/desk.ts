@@ -9,6 +9,7 @@ import {
   formatValue,
   toPlainText,
 } from '@tender/text';
+import { readPlainValue } from '../ai/plain-value.js';
 import { toTitledSources } from '../bids/bid-sources.js';
 import type { SavedBid } from '../bids/bids.queries.js';
 import { toBid } from '../bids/saved-bid.js';
@@ -34,7 +35,7 @@ export function listChangeable({ facts }: Desk): Fact[] {
 }
 
 export function readFactValue({ id, value }: Fact, words: string): Value | null {
-  const read = toValue(value.kind, words.trim());
+  const read = readPlainValue(value.kind, words);
   return read && isPossibleFact(id, read) ? read : null;
 }
 
@@ -186,29 +187,4 @@ export function describeBreaks(before: Desk, after: Desk): string {
   return broken.length === 0
     ? `I tried it on a copy of ${formatCount(after.bids.length, 'bid')}. Nothing breaks.`
     : `I tried it on a copy of ${formatCount(after.bids.length, 'bid')}. ${formatCount(broken.length, 'bid')} would be broken, ${wasBroken} before.`;
-}
-
-function toValue(kind: Value['kind'], words: string): Value | null {
-  switch (kind) {
-    case 'text':
-      return words ? { kind, text: words } : null;
-    case 'instant':
-      return isDay(words) ? { kind, time: new Date(`${words} UTC`).toISOString() } : null;
-    case 'money':
-    case 'number': {
-      const digits = words.replaceAll(/[£,\s]|GBP/g, '');
-      const amount = Number(digits);
-      if (digits === '' || !Number.isFinite(amount)) {
-        return null;
-      }
-      return kind === 'money' ? { kind, pence: Math.round(amount * 100) } : { kind, amount };
-    }
-  }
-}
-
-function isDay(words: string): boolean {
-  return (
-    /^(\d{4}-\d{2}-\d{2}|\d{1,2} [A-Za-z]+ \d{4})$/.test(words) &&
-    !Number.isNaN(Date.parse(`${words} UTC`))
-  );
 }

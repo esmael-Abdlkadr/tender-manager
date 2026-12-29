@@ -53,3 +53,7 @@
   color: var(--color-text-quiet);
   overflow-wrap: anywhere;
 }
+
+.limit {
+  color: var(--color-text-quiet);
+}

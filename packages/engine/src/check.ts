@@ -64,8 +64,8 @@ function runComparison(
     return 'cannotCompare';
   }
 
-  const ours = toNumber(leftValue);
-  const limit = toNumber(rightValue) * times;
+  const ours = amountOf(leftValue);
+  const limit = amountOf(rightValue) * times;
   if (Number.isNaN(ours) || Number.isNaN(limit)) {
     return 'cannotCompare';
   }
@@ -79,7 +79,7 @@ function runComparison(
   }
 }
 
-function toNumber(value: Value): number {
+export function amountOf(value: Value): number {
   switch (value.kind) {
     case 'money':
       return value.pence;

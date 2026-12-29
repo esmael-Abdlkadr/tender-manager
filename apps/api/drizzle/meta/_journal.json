@@ -169,6 +169,13 @@
       "when": 1798579641172,
       "tag": "0023_ending_contracts_access",
       "breakpoints": true
+    },
+    {
+      "idx": 24,
+      "version": "7",
+      "when": 1798582614047,
+      "tag": "0024_answers_in_own_words",
+      "breakpoints": true
     }
   ]
 }

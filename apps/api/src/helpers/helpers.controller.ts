@@ -9,8 +9,6 @@ import {
   UseGuards,
 } from '@nestjs/common';
 import {
-  type HelperAnswer,
-  helperAnswerSchema,
   type PlanChoice,
   planChoiceSchema,
   type Proof,
@@ -57,16 +55,5 @@ export class HelpersController {
     @Body({ schema: proofSchema }) { words }: Proof,
   ): Promise<void> {
     assertSaved(await this.helpers.addProof(visitorId, bidId, objectionId, words));
-  }
-
-  @Post('questions/:questionId/answer')
-  @HttpCode(HttpStatus.NO_CONTENT)
-  async answer(
-    @CurrentVisitorId() visitorId: VisitorId,
-    @Param('id', ParseUUIDPipe) bidId: string,
-    @Param('questionId', ParseUUIDPipe) questionId: string,
-    @Body({ schema: helperAnswerSchema }) { isAgreed }: HelperAnswer,
-  ): Promise<void> {
-    assertSaved(await this.helpers.answer(visitorId, bidId, questionId, isAgreed));
   }
 }

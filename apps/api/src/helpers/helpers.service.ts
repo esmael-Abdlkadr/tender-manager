@@ -1,44 +1,31 @@
 import { isDeepStrictEqual } from 'node:util';
 import { Inject, Injectable } from '@nestjs/common';
-import type { AskedQuestion, Bid, Fact, PlanMove } from '@tender/contract';
-import { runCheck, sourcesOfCheck, type Value } from '@tender/engine';
-import { toPlainText, writeBuyerRequest, writeTeamRequest } from '@tender/text';
+import type { PlanMove } from '@tender/contract';
+import { runCheck, type Value } from '@tender/engine';
+import { toPlainText } from '@tender/text';
 import { approveAgain } from '../bids/approve-again.js';
 import { decideApproval } from '../bids/approval.js';
 import { insertOwnFact } from '../bids/bid-facts.js';
 import { canAskBuyer } from '../bids/bid-rescue.js';
-import { currentWording, readSources, readTitledSources } from '../bids/bid-sources.js';
+import { readSources, readTitledSources } from '../bids/bid-sources.js';
 import {
   deleteDraft,
   insertApprovals,
   readBid,
-  readOpenBids,
   type SavedBid,
   type SavedPromise,
 } from '../bids/bids.queries.js';
 import type { BidChangeResult } from '../bids/bids.service.js';
 import { toBid } from '../bids/saved-bid.js';
-import { saves } from '../bids/shared-rescue.js';
-import { CalendarService } from '../calendar/calendar.service.js';
-import { listFacts } from '../company/company.queries.js';
-import { saveCompanyFact } from '../company/save-fact.js';
 import { ENVIRONMENT, type Environment } from '../config/environment.js';
 import { Database, type Transaction } from '../db/database.js';
-import { insertRequestEmail } from '../emails/emails.queries.js';
 import { EmailsService } from '../emails/emails.service.js';
-import { insertFileRules } from '../file-rules/file-rules.queries.js';
-import { currentRules } from '../guard/changed-rules.js';
 import { JobsService } from '../jobs/jobs.service.js';
 import type { VisitorId } from '../visitors/visitor-id.js';
 import { lockVisitor } from '../visitors/visitors.queries.js';
-import {
-  findQuestionOwner,
-  fixObjections,
-  type HelperQuestionRow,
-  insertQuestions,
-  type NewQuestion,
-  saveAnswer,
-} from './helpers.queries.js';
+import { askHelpers } from './ask-helpers.js';
+import { changeOurFact, findBroken, usesSource } from './change-our-fact.js';
+import { fixObjections, type NewQuestion } from './helpers.queries.js';
 
 type PlanResult = { result: BidChangeResult; toWrite: string[] };
 type PriceChange = { bidId: string; before: Value; after: Value };
@@ -53,7 +40,6 @@ export class HelpersService {
     private readonly database: Database,
     private readonly emails: EmailsService,
     private readonly jobs: JobsService,
-    private readonly calendar: CalendarService,
     @Inject(ENVIRONMENT) private readonly environment: Environment,
   ) {}
 
@@ -95,7 +81,7 @@ export class HelpersService {
       if (saved.stoppedAt || !isDeepStrictEqual(price.value, before)) {
         return 'tooLate';
       }
-      await this.changeOurFact(tx, visitorId, saved, priceId, after);
+      await changeOurFact(tx, visitorId, saved, priceId, after, this.environment.APP_URL);
       await approveAgain(tx, visitorId, bidId, (promise) => usesSource(promise, priceId));
       return 'saved';
     });
@@ -117,9 +103,13 @@ export class HelpersService {
         return 'tooLate';
       }
       const value: Value = { kind: 'instant', time: startsAt };
-      await this.ask(tx, visitorId, saved, [
-        { helper: 'buyer', sourceId: contractStart, title: start.title, value },
-      ]);
+      const question = {
+        helper: 'buyer',
+        sourceId: contractStart,
+        title: start.title,
+        value,
+      } as const;
+      await askHelpers(tx, visitorId, saved, [question], this.environment.APP_URL);
       return 'saved';
     });
     this.emails.sendWaiting(visitorId);
@@ -164,81 +154,19 @@ export class HelpersService {
     return result;
   }
 
-  async findAsked(questionId: string): Promise<AskedQuestion | null> {
-    const found = await this.findBidOfQuestion(questionId);
-    const saved =
-      found &&
-      (await this.database.asVisitor(found.visitorId, (tx) =>
-        readBid(tx, found.visitorId, found.bidId),
-      ));
-    const question = saved?.questions.find(({ id }) => id === questionId);
-    if (!saved || !question) {
-      return null;
-    }
-    const { helper, isAgreed, title, value } = question;
-    const bid = toBid(saved);
-    return {
-      tender: bid.title,
-      helper,
-      title,
-      before: findValueNow(bid, question),
-      value,
-      isAgreed,
-      isOpen: isAgreed === null && !bid.isStopped,
-    };
-  }
-
-  async answerAsked(questionId: string, isAgreed: boolean): Promise<BidChangeResult> {
-    const found = await this.findBidOfQuestion(questionId);
-    return found ? this.answer(found.visitorId, found.bidId, questionId, isAgreed) : 'notFound';
-  }
-
-  async answer(
-    visitorId: VisitorId,
-    bidId: string,
-    questionId: string,
-    isAgreed: boolean,
-  ): Promise<BidChangeResult> {
-    const result = await this.database.asVisitor(visitorId, async (tx) => {
-      await lockVisitor(tx, visitorId);
-      const saved = await readBid(tx, visitorId, bidId);
-      const isAsked = saved?.questions.some(({ id }) => id === questionId);
-      if (!saved || !isAsked) {
-        return 'notFound';
-      }
-      if (saved.stoppedAt) {
-        return 'tooLate';
-      }
-      const question = await saveAnswer(tx, visitorId, questionId, isAgreed);
-      if (!question) {
-        return 'tooLate';
-      }
-      if (isAgreed) {
-        await this.useAnswer(tx, visitorId, saved, question);
-      }
-      return 'saved';
-    });
-    this.calendar.updateInBackground(visitorId);
-    this.emails.sendWaiting(visitorId);
-    return result;
-  }
-
-  private findBidOfQuestion(questionId: string) {
-    return this.database.asSystem((tx) => findQuestionOwner(tx, questionId));
-  }
-
   private async follow(
     tx: Transaction,
     visitorId: VisitorId,
     saved: SavedBid,
     moves: readonly PlanMove[],
   ): Promise<string[]> {
-    const broken = new Set(findBroken(toBid(saved)));
+    const { APP_URL } = this.environment;
+    const broken = new Set(findBroken(saved));
     const changes = moves.filter((move) => move.kind === 'change');
     for (const { after, sourceId } of changes.filter(({ by }) => by === 'us')) {
-      await this.changeOurFact(tx, visitorId, saved, sourceId, after);
+      await changeOurFact(tx, visitorId, saved, sourceId, after, APP_URL);
     }
-    await this.ask(tx, visitorId, saved, changes.flatMap(toQuestion));
+    await askHelpers(tx, visitorId, saved, changes.flatMap(toNewQuestion), APP_URL);
     await approveAgain(tx, visitorId, saved.id, ({ key }) => broken.has(key));
 
     const otherWays = moves.flatMap((move) => (move.kind === 'otherWay' ? [move.promiseId] : []));
@@ -248,78 +176,6 @@ export class HelpersService {
       toWrite.push(...(isApproved ? [] : [promise.key]));
     }
     return toWrite;
-  }
-
-  private async ask(
-    tx: Transaction,
-    visitorId: VisitorId,
-    saved: SavedBid,
-    questions: readonly NewQuestion[],
-  ): Promise<void> {
-    const bid = toBid(saved);
-    for (const question of await insertQuestions(tx, visitorId, saved.id, questions)) {
-      const { helper, id, title, value } = question;
-      const request = {
-        tender: bid.title,
-        noticeId: bid.notice.id,
-        title,
-        before: findValueNow(bid, question),
-        value,
-        answerUrl: new URL(`/answer/${id}`, this.environment.APP_URL).href,
-      };
-      const text = helper === 'team' ? writeTeamRequest(request) : writeBuyerRequest(request);
-      await insertRequestEmail(tx, visitorId, bid.id, helper, text);
-    }
-  }
-
-  private async useAnswer(
-    tx: Transaction,
-    visitorId: VisitorId,
-    saved: SavedBid,
-    question: HelperQuestionRow,
-  ): Promise<void> {
-    const { helper, id: uploadId, sourceId, value } = question;
-    if (helper === 'team') {
-      await this.changeOurFact(tx, visitorId, saved, sourceId, value);
-    } else {
-      const rule = currentRules(saved.ruleVersions).find(({ ruleId }) => ruleId === sourceId);
-      if (rule) {
-        const answered = { ...rule, value, version: rule.version + 1, noticeId: saved.notice.id };
-        const source = { uploadId, fileName: 'the answer of the buyer', isAnswer: true };
-        await insertFileRules(tx, visitorId, saved.id, source, [{ ...answered, quotes: [] }]);
-      }
-    }
-    await approveAgain(tx, visitorId, saved.id, (promise) => usesSource(promise, sourceId));
-  }
-
-  private async changeOurFact(
-    tx: Transaction,
-    visitorId: VisitorId,
-    saved: SavedBid,
-    factId: string,
-    value: Value,
-  ): Promise<void> {
-    if (saved.ownFactIds.includes(factId)) {
-      const own = saved.facts.find(({ id }) => id === factId);
-      if (own) {
-        await insertOwnFact(tx, visitorId, saved.id, withValue(own, value));
-      }
-      return;
-    }
-    const fact = (await listFacts(tx, visitorId)).find(({ id }) => id === factId);
-    if (fact) {
-      const { APP_URL } = this.environment;
-      const { title } = fact;
-      const move = { kind: 'change', by: 'team', sourceId: factId, title } as const;
-      const others = (await readOpenBids(tx, visitorId)).filter((other) =>
-        saves([{ ...move, before: fact.value, after: value }], saved, other),
-      );
-      await saveCompanyFact(tx, visitorId, fact, withValue(fact, value), APP_URL);
-      for (const other of others) {
-        const broken = new Set(findBroken(toBid(other)));
-        await approveAgain(tx, visitorId, other.id, ({ key }) => broken.has(key));
-      }
-    }
   }
 }
 
@@ -354,26 +210,10 @@ async function approveOtherWay(
   return true;
 }
 
-function findValueNow({ facts, rules }: Bid, { sourceId }: NewQuestion): Value | null {
-  return [...rules, ...facts].find(({ id }) => id === sourceId)?.value ?? null;
-}
-
-function findBroken({ promises }: Bid): string[] {
-  return promises.filter(({ status }) => status.kind === 'broken').map(({ id }) => id);
-}
-
-function usesSource(promise: SavedPromise, sourceId: string): boolean {
-  return currentWording(promise).checks.some((check) => sourcesOfCheck(check).includes(sourceId));
-}
-
 function isWaiting({ questions }: SavedBid): boolean {
   return questions.some(({ isAgreed }) => isAgreed === null);
 }
 
-function toQuestion({ after, by, sourceId, title }: Change): NewQuestion[] {
+function toNewQuestion({ after, by, sourceId, title }: Change): NewQuestion[] {
   return by === 'us' ? [] : [{ helper: by, sourceId, title, value: after }];
-}
-
-function withValue(fact: Fact, value: Value): Fact {
-  return { ...fact, value, version: fact.version + 1 };
 }

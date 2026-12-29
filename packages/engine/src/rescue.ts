@@ -1,4 +1,4 @@
-import { type Comparison, runCheck } from './check.js';
+import { amountOf, type Comparison, runCheck } from './check.js';
 import { solveCheck } from './solve-check.js';
 import type { Source, SourceId, Sources, Value } from './sources.js';
 import type { Wording } from './wording.js';
@@ -111,10 +111,23 @@ function isMoved({ moves }: State, sourceId: SourceId): boolean {
   return moves.some((move) => move.kind === 'change' && move.sourceId === sourceId);
 }
 
-function isRefused({ refused }: RescueInput, sourceId: SourceId, value: Value): boolean {
+function isRefused({ refused, sources }: RescueInput, sourceId: SourceId, value: Value): boolean {
+  const now = sources.get(sourceId)?.value;
   return refused.some(
-    (answer) => answer.sourceId === sourceId && writeValue(answer.value) === writeValue(value),
+    (answer) =>
+      answer.sourceId === sourceId &&
+      (writeValue(answer.value) === writeValue(value) || goesAsFar(value, answer.value, now)),
   );
+}
+
+function goesAsFar(wanted: Value, refused: Value, now: Value | undefined): boolean {
+  if (!now) {
+    return false;
+  }
+  const from = amountOf(now);
+  const limit = amountOf(refused);
+  const to = amountOf(wanted);
+  return limit > from ? to >= limit : limit < from && to <= limit;
 }
 
 function isPartOf(small: RescuePlan, large: RescuePlan): boolean {

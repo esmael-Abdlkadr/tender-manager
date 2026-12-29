@@ -189,8 +189,10 @@ describe('the night work', () => {
     expect(questions).toMatchObject([{ helper: 'buyer', isAgreed: null }]);
     expect((await visitor.readMorning()).decisions.some(isClash)).toBe(false);
 
-    await visitor.sendJson('POST', `bids/${bidId}/questions/${questions[0]?.id}/answer`, {
+    await visitor.sendJson('POST', `answers/${questions[0]?.id}`, {
       isAgreed: true,
+      offer: null,
+      words: null,
     });
     const { rules } = await visitor.readBid(bidId);
     expect(rules.find(({ id }) => id === 'contract-start')).toMatchObject({
@@ -238,7 +240,11 @@ describe('the night work', () => {
     expect(waiting.decisions.filter(isRescue)).toEqual([]);
     const question = waiting.decisions.find((item) => item.kind === 'answer')?.question;
 
-    await visitor.sendJson('POST', `answers/${question?.id}`, { isAgreed: true });
+    await visitor.sendJson('POST', `answers/${question?.id}`, {
+      isAgreed: true,
+      offer: null,
+      words: null,
+    });
     const start = (await visitor.readBid(bidId)).promises.find(({ id }) => id === 'start');
     expect(start?.status.kind).toBe('safe');
     expect((await visitor.readMorning()).bids.map(({ brokenCount }) => brokenCount)).toEqual([

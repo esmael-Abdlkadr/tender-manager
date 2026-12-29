@@ -1,5 +1,5 @@
 import type { MorningDecision, PlanMove } from '@tender/contract';
-import { formatCount, formatMove, shortenTitle } from '@tender/text';
+import { formatAnswer, formatCount, formatMove, shortenTitle } from '@tender/text';
 import { LifeBuoy } from 'lucide-react';
 import { useId, useState } from 'react';
 import { useStopBid } from '../bid/use-bid';
@@ -14,7 +14,7 @@ const mostPlans = 3;
 type RescueCardProps = { decision: MorningDecision & { kind: 'rescue' } };
 
 export function RescueCard({ decision }: RescueCardProps) {
-  const { bidId, problems, tender } = decision;
+  const { bidId, lastAnswer, problems, tender } = decision;
   const plans = decision.plans.slice(0, mostPlans);
   const [others = []] = plans.map(({ alsoSaves }) => alsoSaves);
   const isShared = others.length > 0;
@@ -61,6 +61,7 @@ export function RescueCard({ decision }: RescueCardProps) {
       tender={[tender, ...others].map(shortenTitle).join(' and ')}
       tone="bad"
     >
+      {lastAnswer && <p>{formatAnswer(lastAnswer)} So I looked again.</p>}
       <ProblemList problems={problems} />
       <fieldset className={styles.plans}>
         <legend>{describeSearch(decision)}</legend>
@@ -101,7 +102,7 @@ function describeSearch({ plans, tried }: RescueCardProps['decision']): string {
 function describeResult(moves: readonly PlanMove[]): string {
   const asks = moves.filter((move) => move.kind === 'change' && move.by !== 'us').length;
   if (asks > 0) {
-    return `I send ${formatCount(asks, 'email')} and wait for the answer.`;
+    return `I send ${formatCount(asks, 'email')}. After the answer I go on, and I can ask our own team by myself.`;
   }
   return moves.some(({ kind }) => kind === 'otherWay')
     ? 'I change the sentence in the bid.'

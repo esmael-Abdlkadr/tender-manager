@@ -81,6 +81,24 @@ describe('findRescue', () => {
     ]);
   });
 
+  it('asks for a smaller step after a no, and never for a bigger one', () => {
+    const refused = [{ sourceId: 'team-free-from', value: april }];
+    const teamMoves = (start: Value) =>
+      movesOf(
+        rescue(
+          { start: [startCheck] },
+          { 'contract-start': start, 'team-free-from': lateApril },
+          { refused },
+        ),
+      )
+        .flat()
+        .filter((move) => move.kind === 'change' && move.by === 'team');
+
+    const middle = instant('2027-04-08T00:00:00+01:00');
+    expect(teamMoves(middle)).toMatchObject([{ sourceId: 'team-free-from', value: middle }]);
+    expect(teamMoves(instant('2027-03-25T00:00:00Z'))).toEqual([]);
+  });
+
   it('lowers the price only when it stays above our lowest price', () => {
     const values = { price: money(230_000), 'lowest-price': money(210_000) };
     expect(

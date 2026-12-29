@@ -1,4 +1,11 @@
-import type { Bid, BidPromise, BidSummary, MorningDecision, ReadyBid } from '@tender/contract';
+import type {
+  Bid,
+  BidPromise,
+  BidSummary,
+  HelperQuestion,
+  MorningDecision,
+  ReadyBid,
+} from '@tender/contract';
 import {
   findClashes,
   type ProjectStart,
@@ -12,6 +19,8 @@ import { isExample, toTitledSources } from '../bids/bid-sources.js';
 import type { SavedBid } from '../bids/bids.queries.js';
 import { toBid } from '../bids/saved-bid.js';
 import { saves } from '../bids/shared-rescue.js';
+import { planFollowUp } from '../helpers/follow-up.js';
+import { toQuestion } from '../helpers/to-question.js';
 
 type OpenBid = { saved: SavedBid; bid: Bid };
 
@@ -24,7 +33,7 @@ export function readDecisions(bids: readonly SavedBid[], now: Date): MorningDeci
     .filter((saved) => !saved.stoppedAt && (isExample(saved) || saved.notice.closesAt > now))
     .map((saved): OpenBid => ({ saved, bid: toBid(saved) }));
   return [
-    ...open.flatMap(({ bid }) => decideQuestion(bid)),
+    ...open.flatMap(decideQuestion),
     ...decideRescues(open),
     ...decideClashes(open),
     ...decideApprovals(open),
@@ -51,10 +60,27 @@ export function summarizeBid(saved: SavedBid): BidSummary {
   };
 }
 
-function decideQuestion(bid: Bid): MorningDecision[] {
-  return bid.questions
+function decideQuestion({ bid, saved }: OpenBid): MorningDecision[] {
+  return saved.questions
     .filter(({ isAgreed }) => isAgreed === null)
-    .map((question) => ({ kind: 'answer', ...nameOf(bid), question }));
+    .map((question) => ({
+      kind: 'answer',
+      ...nameOf(bid),
+      question: toQuestion(question),
+      lastAnswer: findLastAnswer(saved),
+      followUp: planFollowUp(question, saved.notice.closesAt),
+    }));
+}
+
+function findLastAnswer({ questions }: SavedBid): HelperQuestion | null {
+  const last = questions
+    .filter(({ isAgreed }) => isAgreed !== null)
+    .toSorted((left, right) => answeredAt(right) - answeredAt(left))[0];
+  return last ? toQuestion(last) : null;
+}
+
+function answeredAt({ answeredAt: at, askedAt, gaveUpAt }: SavedBid['questions'][number]): number {
+  return (at ?? gaveUpAt ?? askedAt).getTime();
 }
 
 function decideRescues(open: readonly OpenBid[]): MorningDecision[] {
@@ -66,7 +92,8 @@ function decideRescues(open: readonly OpenBid[]): MorningDecision[] {
     .toSorted((left, right) => countSaved(right) - countSaved(left));
 
   const saved = new Set<string>();
-  return rescues.flatMap(({ item: { bid }, plans }): MorningDecision[] => {
+  return rescues.flatMap(({ item, plans }): MorningDecision[] => {
+    const { bid } = item;
     const [best] = plans;
     if (saved.has(bid.id)) {
       return [];
@@ -74,7 +101,12 @@ function decideRescues(open: readonly OpenBid[]): MorningDecision[] {
     for (const { bid: other } of best?.others ?? []) {
       saved.add(other.id);
     }
-    const about = { ...nameOf(bid), problems: readProblems(bid), tried: bid.rescue?.tried ?? 0 };
+    const about = {
+      ...nameOf(bid),
+      problems: readProblems(bid),
+      tried: bid.rescue?.tried ?? 0,
+      lastAnswer: findLastAnswer(item.saved),
+    };
     return best
       ? [
           {

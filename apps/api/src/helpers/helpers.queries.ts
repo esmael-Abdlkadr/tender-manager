@@ -1,3 +1,4 @@
+import type { HelperAnswer } from '@tender/contract';
 import { and, asc, eq, isNull, sql } from 'drizzle-orm';
 import type { Transaction } from '../db/database.js';
 import { helperQuestion, objection } from '../db/schema.js';
@@ -50,18 +51,36 @@ export async function saveAnswer(
   tx: Transaction,
   visitorId: VisitorId,
   questionId: string,
-  isAgreed: boolean,
+  { isAgreed, offer, words }: HelperAnswer,
 ): Promise<HelperQuestionRow | null> {
   const [row] = await tx
     .update(helperQuestion)
-    .set({ isAgreed, answeredAt: sql`now()` })
-    .where(
-      and(
-        eq(helperQuestion.visitorId, visitorId),
-        eq(helperQuestion.id, questionId),
-        isNull(helperQuestion.isAgreed),
-      ),
-    )
+    .set({ isAgreed, offer, answer: words, answeredAt: sql`now()` })
+    .where(isWaitingQuestion(visitorId, questionId))
+    .returning();
+  return row ?? null;
+}
+
+export async function saveReminder(
+  tx: Transaction,
+  visitorId: VisitorId,
+  questionId: string,
+): Promise<void> {
+  await tx
+    .update(helperQuestion)
+    .set({ remindedAt: sql`now()` })
+    .where(isWaitingQuestion(visitorId, questionId));
+}
+
+export async function giveUpQuestion(
+  tx: Transaction,
+  visitorId: VisitorId,
+  questionId: string,
+): Promise<HelperQuestionRow | null> {
+  const [row] = await tx
+    .update(helperQuestion)
+    .set({ isAgreed: false, gaveUpAt: sql`now()` })
+    .where(isWaitingQuestion(visitorId, questionId))
     .returning();
   return row ?? null;
 }
@@ -98,4 +117,12 @@ export async function insertObjections(
   if (objections.length > 0) {
     await tx.insert(objection).values(objections.map((row) => ({ ...row, visitorId, bidId })));
   }
+}
+
+function isWaitingQuestion(visitorId: VisitorId, questionId: string) {
+  return and(
+    eq(helperQuestion.visitorId, visitorId),
+    eq(helperQuestion.id, questionId),
+    isNull(helperQuestion.isAgreed),
+  );
 }

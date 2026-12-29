@@ -28,6 +28,7 @@ import { toBid } from '../bids/saved-bid.js';
 import { CalendarService } from '../calendar/calendar.service.js';
 import { Database } from '../db/database.js';
 import { FirstDraftService } from '../first-draft/first-draft.service.js';
+import { AnswersService } from '../helpers/answers.service.js';
 import { insertObjections } from '../helpers/helpers.queries.js';
 import { findDrafted, findReviewable, reviewBid } from '../review/review-bid.js';
 import { chooseTenders, toChoiceInput } from '../scout/choose-tenders.js';
@@ -70,11 +71,13 @@ export class NightWorkService {
     private readonly firstDraft: FirstDraftService,
     private readonly writer: WriterService,
     private readonly calendar: CalendarService,
+    private readonly answers: AnswersService,
     private readonly endingContracts: EndingContractsService,
   ) {}
 
   async run(visitorId: VisitorId, addStep: AddStep): Promise<MorningDecision[]> {
     const worker: Worker = { visitorId, addStep };
+    await this.followUp(worker);
     await this.tellPosted(worker);
     await this.startBids(worker);
     const bidIds = await this.listOpenBidIds(visitorId);
@@ -99,6 +102,12 @@ export class NightWorkService {
     }
     await this.saveDates(worker);
     return this.compareBids(worker);
+  }
+
+  private async followUp({ addStep, visitorId }: Worker): Promise<void> {
+    for (const step of await this.answers.followUp(visitorId)) {
+      await addStep(step);
+    }
   }
 
   private async tellPosted({ addStep, visitorId }: Worker): Promise<void> {
@@ -389,8 +398,8 @@ export class NightWorkService {
       await addStep({
         agent: 'rescuer',
         bidId,
-        words: `We wait for the buyer: ${title}`,
-        detail: 'The question is ready. If the buyer says yes, the bid is whole again.',
+        words: `We wait for an answer: ${title}`,
+        detail: 'I look at it again every night.',
       });
       return;
     }

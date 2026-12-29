@@ -280,8 +280,12 @@ export const helperQuestion = pgTable(
     title: text().notNull(),
     value: jsonb().$type<Value>().notNull(),
     isAgreed: boolean(),
+    offer: jsonb().$type<Value>(),
+    answer: text(),
     askedAt: instant().notNull().defaultNow(),
+    remindedAt: instant(),
     answeredAt: instant(),
+    gaveUpAt: instant(),
   },
   (table) => [
     index().on(table.visitorId),

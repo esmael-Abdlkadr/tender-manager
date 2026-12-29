@@ -5,6 +5,8 @@ import { useParams } from 'react-router';
 import { Button } from '../ui/button';
 import { Verdict } from '../ui/verdict';
 import styles from './answer-page.module.css';
+import { OwnWords } from './own-words';
+import { sayNo, sayYes } from './plain-answer';
 import { useAnswerQuestion, useAskedQuestion } from './use-asked-question';
 
 export function AnswerPage() {
@@ -29,13 +31,13 @@ export function AnswerPage() {
 type QuestionProps = { question: AskedQuestion; questionId: string };
 
 function Question({ question, questionId }: QuestionProps) {
-  const { before, isAgreed, isOpen, tender, title, value } = question;
+  const { before, isAgreed, isOpen, offer, tender, title, value } = question;
   const answer = useAnswerQuestion(questionId);
 
   if (!isOpen) {
     return (
-      <Verdict title="Thank you" tone={isAgreed ? 'good' : 'open'}>
-        {describeAnswer(isAgreed)}
+      <Verdict title="Thank you" tone={isAgreed || offer ? 'good' : 'open'}>
+        {describeAnswer(question)}
       </Verdict>
     );
   }
@@ -65,7 +67,7 @@ function Question({ question, questionId }: QuestionProps) {
             disabled={answer.isPending}
             kind="main"
             onClick={() => {
-              answer.mutate({ isAgreed: true });
+              answer.mutate(sayYes);
             }}
           >
             Yes, it is possible
@@ -73,24 +75,32 @@ function Question({ question, questionId }: QuestionProps) {
           <Button
             disabled={answer.isPending}
             onClick={() => {
-              answer.mutate({ isAgreed: false });
+              answer.mutate(sayNo);
             }}
           >
             No
           </Button>
         </div>
+        <OwnWords
+          answer={answer}
+          label="Or write in your own words what is possible"
+          questionId={questionId}
+        />
       </div>
     </>
   );
 }
 
-function describeAnswer(isAgreed: boolean | null): string {
+function describeAnswer({ isAgreed, offer }: AskedQuestion): string {
+  if (offer) {
+    return `You said that ${formatValue(offer)} is possible. The agent works with it now.`;
+  }
   switch (isAgreed) {
     case true:
       return 'You said yes. The agent checked every promise again and continues with the bid.';
     case false:
       return 'You said no. The agent looks for another way now.';
     case null:
-      return 'This bid is stopped. We do not need an answer anymore.';
+      return 'We do not need an answer anymore.';
   }
 }

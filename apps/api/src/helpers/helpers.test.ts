@@ -1,4 +1,4 @@
-import { askedQuestionSchema, type Bid, type PlanMove } from '@tender/contract';
+import { askedQuestionSchema, type Bid, type HelperAnswer, type PlanMove } from '@tender/contract';
 import { instant, money } from '@tender/engine';
 import { afterAll, beforeAll, beforeEach, describe, expect, inject, it } from 'vitest';
 import { FakeMailer } from '../testing/fake-mailer.js';
@@ -41,10 +41,8 @@ describe('ways to save a broken bid', () => {
   }
 
   function answer(bid: Bid, isAgreed: boolean): Promise<Response> {
-    const question = bid.questions.find((item) => item.isAgreed === null);
-    return visitor.sendJson('POST', `bids/${bid.id}/questions/${question?.id}/answer`, {
-      isAgreed,
-    });
+    const question = bid.questions.find((item) => item.isAgreed === null) ?? bid.questions[0];
+    return visitor.sendJson('POST', `answers/${question?.id}`, say(isAgreed));
   }
 
   it('has no plan when nothing is broken', async () => {
@@ -117,10 +115,10 @@ describe('ways to save a broken bid', () => {
     const asked = askedQuestionSchema.parse(await (await colleague.request(path)).json());
     expect(asked).toMatchObject({ helper: 'team', title: 'Team is free from', isOpen: true });
 
-    expect((await colleague.sendJson('POST', path, { isAgreed: true })).status).toBe(204);
+    expect((await colleague.sendJson('POST', path, say(true))).status).toBe(204);
     expect(statusOf(await visitor.readBid(), 'start')).toBe('safe');
 
-    expect((await colleague.sendJson('POST', path, { isAgreed: false })).status).toBe(409);
+    expect((await colleague.sendJson('POST', path, say(false))).status).toBe(409);
     const unknown = await colleague.request('answers/11111111-1111-4111-8111-111111111111');
     expect(unknown.status).toBe(404);
   });
@@ -147,6 +145,8 @@ describe('ways to save a broken bid', () => {
     expect(answers.map(({ status }) => status)).toEqual([404, 404, 404, 404]);
   });
 });
+
+const say = (isAgreed: boolean): HelperAnswer => ({ isAgreed, offer: null, words: null });
 
 const approval = {
   promiseId: 'price',

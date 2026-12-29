@@ -1,4 +1,4 @@
-import type { MorningDecision } from '@tender/contract';
+import type { MorningDecision, OrderAction } from '@tender/contract';
 import { formatAction, formatAll, formatCount } from '@tender/text';
 import { Compass } from 'lucide-react';
 import { DecisionCard } from '../decisions/decision-card';
@@ -51,6 +51,19 @@ export function PlanCard({ decision }: PlanCardProps) {
           </li>
         ))}
       </ol>
+      {actions.some(asksSomebody) && (
+        <p className={styles.limit}>
+          After the answers I go on, and I can ask our own team by myself. A buyer gets an email
+          only after your yes.
+        </p>
+      )}
     </DecisionCard>
+  );
+}
+
+function asksSomebody(action: OrderAction): boolean {
+  return (
+    action.kind === 'saveBid' &&
+    action.moves.some((move) => move.kind === 'change' && move.by !== 'us')
   );
 }

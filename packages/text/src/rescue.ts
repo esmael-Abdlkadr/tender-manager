@@ -1,12 +1,22 @@
 import type { Value } from '@tender/engine';
 import type { EmailText } from './alert.js';
+import { formatDate } from './format.js';
 import { formatValue } from './format-value.js';
 
 export type MoveText =
   | { kind: 'change'; by: 'us' | 'team' | 'buyer'; title: string; before: Value; after: Value }
   | { kind: 'otherWay'; words: string };
 
-type ChangeRequest = {
+export type AnswerText = {
+  helper: 'team' | 'buyer';
+  title: string;
+  value: Value;
+  isAgreed: boolean | null;
+  answer: string | null;
+  hasNoAnswer: boolean;
+};
+
+export type ChangeRequest = {
   tender: string;
   noticeId: string;
   title: string;
@@ -30,16 +40,39 @@ export function formatMove(move: MoveText): string {
   }
 }
 
-export function writeTeamRequest(request: ChangeRequest): EmailText {
-  const { answerUrl, before, tender, title, value } = request;
+export function formatAnswer(question: AnswerText): string {
+  const { answer, hasNoAnswer, helper, isAgreed, title, value } = question;
+  const who = helper === 'team' ? 'Our team' : 'The buyer';
+  const asked = `“${title}: ${formatValue(value)}”`;
+  if (hasNoAnswer) {
+    return `${who} did not answer my question ${asked}.`;
+  }
+  return answer
+    ? `${who} wrote: “${answer}”`
+    : `${who} said ${isAgreed ? 'yes' : 'no'} to ${asked}.`;
+}
+
+export function writeTeamRequest(request: ChangeRequest & { because: string | null }): EmailText {
+  const { because, tender, title, value } = request;
   return {
     subject: `Can we do this? ${title}: ${formatValue(value)}`,
     body: [
       'Hello,',
+      ...(because ? [because] : []),
       `Our bid for “${tender}” only works with one change.`,
-      `${title}: ${before ? `${formatValue(before)} → ` : ''}${formatValue(value)}`,
-      `Is this possible? Say yes or no with one click: ${answerUrl}`,
-      'Tender Manager',
+      ...askTeam(request),
+    ].join('\n\n'),
+  };
+}
+
+export function writeTeamReminder(request: ChangeRequest & { askedAt: string }): EmailText {
+  const { askedAt, tender, title, value } = request;
+  return {
+    subject: `I still need your answer. ${title}: ${formatValue(value)}`,
+    body: [
+      'Hello,',
+      `I asked you on ${formatDate(askedAt)}, and I have no answer yet. Our bid for “${tender}” waits for it.`,
+      ...askTeam(request),
     ].join('\n\n'),
   };
 }
@@ -53,8 +86,16 @@ export function writeBuyerRequest(request: ChangeRequest): EmailText {
       `We are preparing our bid for “${tender}” (notice ${noticeId}).`,
       `${title} in your notice: ${before ? formatValue(before) : 'not given'}.`,
       `Is ${formatValue(value)} also possible for you?`,
-      `You can answer with one click: ${answerUrl}`,
+      `You can say yes or no, or write what is possible for you: ${answerUrl}`,
       'Thank you.',
     ].join('\n\n'),
   };
+}
+
+function askTeam({ answerUrl, before, title, value }: ChangeRequest): string[] {
+  return [
+    `${title}: ${before ? `${formatValue(before)} → ` : ''}${formatValue(value)}`,
+    `Is this possible? Say yes or no, or write what is possible: ${answerUrl}`,
+    'Tender Manager',
+  ];
 }

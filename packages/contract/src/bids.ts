@@ -149,11 +149,14 @@ export const helperQuestionSchema = z.object({
   title: z.string(),
   value: valueSchema,
   isAgreed: z.boolean().nullable(),
+  offer: valueSchema.nullable(),
+  answer: z.string().nullable(),
   askedAt: instantSchema,
+  hasNoAnswer: z.boolean(),
 });
 
 export const askedQuestionSchema = helperQuestionSchema
-  .pick({ helper: true, title: true, value: true, isAgreed: true })
+  .pick({ helper: true, title: true, value: true, isAgreed: true, offer: true })
   .extend({ tender: z.string(), before: valueSchema.nullable(), isOpen: z.boolean() });
 
 export const objectionSchema = z.object({
@@ -238,7 +241,22 @@ export const approvalListSchema = z
 
 export const planChoiceSchema = z.object({ planId: z.string().max(1000) });
 
-export const helperAnswerSchema = z.object({ isAgreed: z.boolean() });
+export const ownWordsSchema = z.object({ words: writtenTextSchema.max(500) });
+
+export const helperAnswerSchema = z
+  .object({
+    isAgreed: z.boolean(),
+    offer: valueSchema.nullable(),
+    words: ownWordsSchema.shape.words.nullable(),
+  })
+  .refine(({ isAgreed, offer }) => !isAgreed || offer === null, 'A yes cannot have an offer');
+
+export const answerReadingSchema = z.discriminatedUnion('kind', [
+  z.object({ kind: z.literal('yes') }),
+  z.object({ kind: z.literal('no') }),
+  z.object({ kind: z.literal('offer'), value: valueSchema }),
+  z.object({ kind: z.literal('unclear') }),
+]);
 
 export const proofSchema = z.object({ words: writtenTextSchema.max(300) });
 
@@ -276,7 +294,9 @@ export type HelperQuestion = z.infer<typeof helperQuestionSchema>;
 export type AskedQuestion = z.infer<typeof askedQuestionSchema>;
 export type Objection = z.infer<typeof objectionSchema>;
 export type PlanChoice = z.infer<typeof planChoiceSchema>;
+export type OwnWords = z.infer<typeof ownWordsSchema>;
 export type HelperAnswer = z.infer<typeof helperAnswerSchema>;
+export type AnswerReading = z.infer<typeof answerReadingSchema>;
 export type Proof = z.infer<typeof proofSchema>;
 export type StartChange = z.infer<typeof startChangeSchema>;
 export type NoticeChoice = z.infer<typeof noticeChoiceSchema>;
