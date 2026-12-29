@@ -31,7 +31,7 @@ To check a live address: `BASE_URL=https://... TIMER_SECRET=... pnpm test:e2e`
 
 | Folder              | What is inside                                                      |
 | ------------------- | ------------------------------------------------------------------- |
-| `apps/web`          | The page: React, Vite, TanStack Query                               |
+| `apps/web`          | The page: React, Vite, TanStack Query, CSS Modules                  |
 | `apps/api`          | The API: NestJS, Drizzle, PostgreSQL                                |
 | `packages/engine`   | The rules of the product: checks, promise status, comparing notices |
 | `packages/contract` | The data that the page and the API share                            |

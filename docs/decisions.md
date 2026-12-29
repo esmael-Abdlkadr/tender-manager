@@ -53,3 +53,15 @@ Statuses use the time when the notice was published, not the time now. If not, t
 ## Code that shares a transaction is a function
 
 One transaction can touch the visitor, the facts and the bid. So queries are plain functions that take the transaction, and another module can call them.
+
+## The page shows the bid before the server wakes up
+
+A free server sleeps. So the page starts with a saved copy of the first bid, `first-bid.json`, and the real answer replaces it. An API test writes this file and fails if it is different from what the API sends.
+
+## The page never keeps an older answer
+
+After each change the page stops the requests that are still running and asks again. If not, an answer from before an approval could arrive late and hide it.
+
+## State stays small
+
+TanStack Query keeps the data from the API. The address keeps what is open. `useState` keeps what a person types. The status of an edited sentence is calculated with `promiseStatus` and never stored, so a state library has nothing to do.
