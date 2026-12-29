@@ -27,7 +27,7 @@ describe('the search in the open tenders', () => {
 });
 
 function search(change: Partial<typeof everything> | { words: string[] } | object): string[] {
-  return searchTenders({ tenders }, { ...everything, ...change }).map(({ name }) => name);
+  return searchTenders(tenders, { ...everything, ...change }).map(({ name }) => name);
 }
 
 function tender(

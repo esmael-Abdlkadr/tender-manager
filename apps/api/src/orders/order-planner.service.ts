@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { money } from '@tender/engine';
-import { formatCount, formatDate, formatValue, shortenTitle } from '@tender/text';
+import { formatDate, formatValue, shortenTitle } from '@tender/text';
 import { AiService } from '../ai/ai.service.js';
 import { listBidTenders, readOpenBids } from '../bids/bids.queries.js';
 import { listFacts } from '../company/company.queries.js';
@@ -17,16 +17,21 @@ import {
   describeBids,
   describeBreaks,
   describeChanges,
-  describeTender,
   type FactChange,
   findBid,
   listChangeable,
   withFacts,
 } from './desk.js';
-import { type Look, type LookResult, type Move, type MoveInput, nextMove } from './next-move.js';
-import { searchTenders } from './search-tenders.js';
+import { FindWorkService } from './find-work.service.js';
+import {
+  type Finding,
+  type Look,
+  type LookResult,
+  type Move,
+  type MoveInput,
+  nextMove,
+} from './next-move.js';
 
-type Finding = { step: NewStep; result: readonly string[] };
 type Situation = Pick<MoveInput, 'earlier'> & { desk: Desk };
 
 const mostLooks = 6;
@@ -41,6 +46,7 @@ export class OrderPlannerService {
     private readonly database: Database,
     private readonly ai: AiService,
     private readonly winners: WinnersService,
+    private readonly work: FindWorkService,
   ) {}
 
   async plan(
@@ -63,7 +69,7 @@ export class OrderPlannerService {
           value: formatValue(value),
         })),
         bids: describeBids(desk),
-        openTenders: desk.tenders.length,
+        openTenders: desk.tenders.length + desk.taken.length,
         earlier,
         order,
         looks,
@@ -77,7 +83,7 @@ export class OrderPlannerService {
         return { answer: tidy(move.words), actions: toOrderActions(move, desk) };
       }
       tried = move.tool === 'tryFacts' ? readChanges(desk, move.facts) : tried;
-      const { result, step } = await this.look(move, desk, tried);
+      const { result, step } = await this.look(visitorId, move, desk, tried);
       await addStep(step);
       looks.push({ move, result });
     }
@@ -109,15 +115,23 @@ export class OrderPlannerService {
       const bids = await readOpenBids(tx, visitorId);
       const known = await listBidTenders(tx, visitorId);
       const knownIds = new Set(known.map(({ tenderId }) => tenderId));
-      const tenders = (await listOpenTenders(tx)).filter(({ id }) => !knownIds.has(id));
+      const openBids = new Set(bids.map(({ tender }) => tender.id));
+      const open = await listOpenTenders(tx);
+      const tenders = open.filter(({ id }) => !knownIds.has(id));
+      const taken = open.filter(({ id }) => openBids.has(id));
       return {
-        desk: { facts, bids, tenders, goal: await readGoal(tx, visitorId) },
+        desk: { facts, bids, tenders, taken, goal: await readGoal(tx, visitorId) },
         earlier: await listEarlierOrders(tx, visitorId),
       };
     });
   }
 
-  private async look(look: Look, desk: Desk, tried: readonly FactChange[]): Promise<Finding> {
+  private async look(
+    visitorId: VisitorId,
+    look: Look,
+    desk: Desk,
+    tried: readonly FactChange[],
+  ): Promise<Finding> {
     const changed = withFacts(desk, tried);
     switch (look.tool) {
       case 'tryFacts': {
@@ -131,24 +145,8 @@ export class OrderPlannerService {
           result: [result, ...describeBids(changed, tried)],
         };
       }
-      case 'searchTenders': {
-        const found = searchTenders(changed, look);
-        const titles = found.map(({ found: { title } }) => shortenTitle(title));
-        return {
-          step: {
-            agent: 'finder',
-            words: `I searched ${formatCount(desk.tenders.length, 'open tender')}`,
-            detail:
-              titles.length === 0
-                ? 'Nothing fits.'
-                : [`${titles.length} can fit:`, ...titles].join('\n'),
-          },
-          result:
-            found.length === 0
-              ? ['Nothing fits. Try other words, or an empty list.']
-              : found.map(({ found: tender, name }) => describeTender(changed, name, tender)),
-        };
-      }
+      case 'searchTenders':
+        return this.work.search(visitorId, changed, look);
       case 'findWinners': {
         const winners = await this.winners.find(look.words);
         const result = winners

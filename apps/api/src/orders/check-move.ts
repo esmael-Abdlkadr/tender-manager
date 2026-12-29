@@ -41,6 +41,7 @@ export function findMoveProblems(
       return [
         ...checkWords(move, input),
         ...checkActions(move, desk, tried),
+        ...checkStarts(move, input, desk),
         ...checkStops(move, input, desk),
       ];
   }
@@ -67,6 +68,14 @@ function checkActions({ actions }: AnswerMove, desk: Desk, tried: readonly FactC
     ...actions.flatMap((action) => problemOf(readAction(action, desk, changes))),
     ...untried.map(({ factId }) => `Use tryFacts for "${factId}" before you plan to change it.`),
   ];
+}
+
+function checkStarts({ actions }: AnswerMove, { looks }: MoveInput, desk: Desk): string[] {
+  const shown = looks.flatMap(({ result }) => result);
+  return actions
+    .filter(({ kind, target }) => kind === 'startBid' && findTender(desk, target))
+    .filter(({ target }) => !shown.some((line) => line.startsWith(`${target}: `)))
+    .map(({ target }) => `No search showed "${target}". Search first, or do not start it.`);
 }
 
 function checkStops({ actions }: AnswerMove, { order }: MoveInput, desk: Desk): string[] {

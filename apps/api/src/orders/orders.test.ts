@@ -16,6 +16,10 @@ const inDays = (days: number) => new Date(Date.now() + days * 24 * 3_600_000).to
 const move = (tool: string, input: object) => answered({ move: { tool, ...input } });
 const action = (kind: string, target: string, value = '') => ({ kind, target, value });
 const plan = (words: string, ...actions: object[]) => move('answer', { words, actions });
+const search = (...words: string[]) =>
+  move('searchTenders', { words, maximumPounds: null, startsAfter: null });
+const choice = (isOurWork: boolean, reason: string) =>
+  answered({ choices: [{ tenderId: gisTenderId, isOurWork, reason, kind: 'maps' }] });
 
 const june = '2027-06-01';
 const tryJune = move('tryFacts', { facts: [{ factId: 'team-free-from', value: june }] });
@@ -262,7 +266,8 @@ describe('an order', () => {
 
     it('finds it, starts the bid, and checks it', async () => {
       model.willReply(
-        move('searchTenders', { words: ['map', 'gis'], maximumPounds: null, startsAfter: null }),
+        search('map', 'gis'),
+        choice(true, 'It is a map system.'),
         plan('We found one for Oxford City Council.', action('startBid', 'tender-1')),
       );
       const planned = await visitor.order('Find us a map job');
@@ -277,6 +282,39 @@ describe('an order', () => {
         'finder',
         'Done: Start a bid: Corporate Geographic Information System (GIS)',
       ]);
+    });
+
+    it('does not offer a tender that is not our work', async () => {
+      model.willReply(
+        search('gis'),
+        choice(false, 'We do not make maps.'),
+        plan('We found one.', action('startBid', 'tender-1')),
+        plan('We found no job that fits us.'),
+      );
+      const morning = await visitor.order('Find us a map job');
+      const { shift } = morning;
+      expect(shift?.steps[0]?.detail).toBe(
+        'I said no to 1:\nCorporate Geographic Information System (GIS): We do not make maps.',
+      );
+      expect(shift?.answer).toBe('We found no job that fits us.');
+      expect(findPlan(morning)).toBeUndefined();
+      expect(model.questions.at(-1)?.input).toContain('No search showed \\"tender-1\\"');
+    });
+
+    it('says it when we already have a bid for such a tender', async () => {
+      model.willReply(
+        search('gis'),
+        choice(true, 'It is a map system.'),
+        plan('We found one.', action('startBid', 'tender-1')),
+      );
+      await visitor.answerPlan(await visitor.order('Find us a map job'), true);
+
+      model.willReply(search('gis'), plan('We already have a bid for Oxford City Council.'));
+      const { shift } = await visitor.order('Find us a map job');
+      expect(shift?.steps[0]).toMatchObject({
+        words: 'I searched 1 open tender',
+        detail: 'We already have a bid:\nCorporate Geographic Information System (GIS)',
+      });
     });
 
     it('follows a rule every night after the person gave it once', async () => {
@@ -295,13 +333,7 @@ describe('an order', () => {
       expect(goal.about.endsWith(rule)).toBe(true);
       expect(goal.maximumPounds).toBe(300_000);
 
-      model.willReply(
-        answered({
-          choices: [
-            { tenderId: gisTenderId, isOurWork: false, reason: 'It is a council.', kind: 'maps' },
-          ],
-        }),
-      );
+      model.willReply(choice(false, 'It is a council.'));
       await visitor.work();
       expect(model.questions[0]?.input).toContain(rule);
     });

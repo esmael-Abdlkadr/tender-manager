@@ -21,6 +21,7 @@ export type Desk = {
   facts: readonly Fact[];
   bids: readonly SavedBid[];
   tenders: readonly FoundTenderRow[];
+  taken: readonly FoundTenderRow[];
   goal: Goal;
 };
 
@@ -153,13 +154,13 @@ export function findTender({ tenders }: Desk, name: string): FoundTenderRow | un
   return tenders.find((_, index) => nameTender(index) === name);
 }
 
-export function describeTender({ facts }: Desk, name: string, found: FoundTenderRow): string {
+export function describeTender({ facts }: Desk, found: FoundTenderRow): string {
   const { rules } = judgeTender(found, facts, false);
   const problems = rules
     .filter(({ result }) => result === 'notMet' || result === 'path')
     .map(({ advice, requirement }) => [requirement, advice].filter(Boolean).join(' '));
   return [
-    `${name}: ${found.title}.`,
+    `${found.title}.`,
     `Buyer: ${found.buyer}.`,
     found.value ? `Highest price: ${formatValue(found.value)}.` : 'The notice gives no price.',
     `Closes on ${formatDate(found.closesAt.toISOString())}.`,

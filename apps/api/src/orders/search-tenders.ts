@@ -1,5 +1,5 @@
 import type { FoundTenderRow } from '../scout/found-tender.js';
-import { type Desk, nameTender } from './desk.js';
+import { nameTender } from './desk.js';
 import type { Look } from './next-move.js';
 
 type Search = Pick<
@@ -9,16 +9,14 @@ type Search = Pick<
 
 export type NamedTender = { name: string; found: FoundTenderRow };
 
-const mostTenders = 8;
 const titlePoints = 3;
 
-export function searchTenders({ tenders }: Pick<Desk, 'tenders'>, search: Search): NamedTender[] {
+export function searchTenders(tenders: readonly FoundTenderRow[], search: Search): NamedTender[] {
   const words = search.words.map((word) => word.trim().toLowerCase()).filter(Boolean);
   return tenders
     .map((found, index) => ({ name: nameTender(index), found, points: countPoints(found, words) }))
     .filter(({ found, points }) => fits(found, search) && (words.length === 0 || points > 0))
     .toSorted((left, right) => right.points - left.points)
-    .slice(0, mostTenders)
     .map(({ found, name }) => ({ name, found }));
 }
 
