@@ -1,4 +1,36 @@
 {
-  "model": null,
-  "changes": []
+  "model": "gemini-4-hydrogen",
+  "changes": [
+    {
+      "tenderId": "ocds-h6vhtk-07c9ff",
+      "title": "To improve the current playground for inclusivity of all ages and abilities along with additional surfacing for accessibility in all seasons.",
+      "buyer": "Nuthurst Parish Council",
+      "noticeUrl": "https://www.find-tender.service.gov.uk/Notice/122441-2026",
+      "group": "practice",
+      "agent": {
+        "hasAnswer": true,
+        "found": [
+          {
+            "title": "The message from the buyer",
+            "text": "The tender submission deadline has been extended to 12 January to allow prospective tenderers additional time over the Christmas and New Year holiday period."
+          }
+        ],
+        "missed": [],
+        "falseAlarms": [],
+        "withoutProof": []
+      },
+      "simple": {
+        "hasAnswer": true,
+        "found": [
+          {
+            "title": "The message from the buyer",
+            "text": "The tender submission deadline has been extended to 12 January to allow prospective tenderers additional time over the Christmas and New Year holiday period."
+          }
+        ],
+        "missed": [],
+        "falseAlarms": [],
+        "withoutProof": []
+      }
+    }
+  ]
 }

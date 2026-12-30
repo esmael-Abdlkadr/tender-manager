@@ -1,1 +1,45 @@
-[]
+[
+  {
+    "tenderId": "ocds-h6vhtk-07c9ff",
+    "way": "agent",
+    "model": "gemini-4-hydrogen",
+    "answeredAt": "2026-12-30T08:16:37.677Z",
+    "findings": [
+      {
+        "title": "Last day to send",
+        "quotes": [
+          "2027-01-08T23:59:00Z",
+          "The tender submission deadline has been extended to 12 January to allow prospective tenderers additional time over the Christmas and New Year holiday period."
+        ]
+      }
+    ]
+  },
+  {
+    "tenderId": "ocds-h6vhtk-07c9ff",
+    "way": "simple",
+    "model": "gemini-4-hydrogen",
+    "answeredAt": "2026-12-30T08:16:48.786Z",
+    "findings": [
+      {
+        "title": "Submission deadline extended to 12 January",
+        "quotes": [
+          "The tender submission deadline has been extended to 12 January to allow prospective tenderers additional time over the Christmas and New Year holiday period."
+        ]
+      }
+    ]
+  },
+  {
+    "tenderId": "ocds-h6vhtk-07dad1",
+    "way": "agent",
+    "model": "gemini-4-hydrogen",
+    "answeredAt": "2026-12-30T08:16:53.503Z",
+    "findings": [
+      {
+        "title": "Advert link",
+        "quotes": [
+          "https://procontract.due-north.com/Advert?advertId=01659797-a7ff-f111-8147-6045bdf14b1f&fromProjectDashboard=True"
+        ]
+      }
+    ]
+  }
+]
