@@ -137,6 +137,19 @@ describe('answers in own words', () => {
     ]);
   });
 
+  it('keeps the offer of the buyer as the limit when our own date changed in between', async () => {
+    const questionId = await ask('buyer');
+    await visitor.changeFact('team-free-from', instant('2027-04-20T00:00:00Z'));
+    await answer(questionId, { offer: middle, words: buyerWords });
+
+    const { questions, rescue } = await visitor.readBid();
+    expect(questions).toMatchObject([
+      { helper: 'buyer', isAgreed: false, offer: middle },
+      { helper: 'team', isAgreed: null, value: middle },
+    ]);
+    expect(rescue?.plans).toMatchObject([{ moves: [{ by: 'team', after: middle }] }]);
+  });
+
   it('tells the news as the answer to the order that started it', async () => {
     model.willReply(answered({ move: { tool: 'answer', words: 'I ask the buyer.', actions: [] } }));
     const { shift } = await visitor.order('Save the finance bid.');

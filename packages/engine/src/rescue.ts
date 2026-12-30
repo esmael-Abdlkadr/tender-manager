@@ -19,7 +19,7 @@ export type RescueInput = {
   now: Date;
   whoChanges: (sourceId: SourceId) => Helper | null;
   otherWays: ReadonlySet<SourceId>;
-  refused: readonly { sourceId: SourceId; value: Value }[];
+  refused: readonly { sourceId: SourceId; value: Value; offer: Value | null }[];
 };
 
 type State = { sources: Sources; moves: readonly Move[] };
@@ -116,8 +116,17 @@ function isRefused({ refused, sources }: RescueInput, sourceId: SourceId, value:
   return refused.some(
     (answer) =>
       answer.sourceId === sourceId &&
-      (writeValue(answer.value) === writeValue(value) || goesAsFar(value, answer.value, now)),
+      (writeValue(answer.value) === writeValue(value) ||
+        (answer.offer
+          ? goesPast(value, answer.offer, answer.value)
+          : goesAsFar(value, answer.value, now))),
   );
+}
+
+function goesPast(wanted: Value, offer: Value, refused: Value): boolean {
+  const limit = amountOf(offer);
+  const to = amountOf(wanted);
+  return amountOf(refused) > limit ? to > limit : to < limit;
 }
 
 function goesAsFar(wanted: Value, refused: Value, now: Value | undefined): boolean {

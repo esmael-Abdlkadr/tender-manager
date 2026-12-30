@@ -74,7 +74,7 @@ describe('findRescue', () => {
     const found = rescue(
       { start: [startCheck] },
       { 'contract-start': april, 'team-free-from': lateApril },
-      { refused: [{ sourceId: 'team-free-from', value: april }] },
+      { refused: [{ sourceId: 'team-free-from', value: april, offer: null }] },
     );
     expect(movesOf(found)).toEqual([
       [{ kind: 'change', by: 'buyer', sourceId: 'contract-start', value: lateApril }],
@@ -82,7 +82,7 @@ describe('findRescue', () => {
   });
 
   it('asks for a smaller step after a no, and never for a bigger one', () => {
-    const refused = [{ sourceId: 'team-free-from', value: april }];
+    const refused = [{ sourceId: 'team-free-from', value: april, offer: null }];
     const teamMoves = (start: Value) =>
       movesOf(
         rescue(
@@ -97,6 +97,27 @@ describe('findRescue', () => {
     const middle = instant('2027-04-08T00:00:00+01:00');
     expect(teamMoves(middle)).toMatchObject([{ sourceId: 'team-free-from', value: middle }]);
     expect(teamMoves(instant('2027-03-25T00:00:00Z'))).toEqual([]);
+  });
+
+  it('never asks for more than a person offered', () => {
+    const offer = instant('2027-04-05T00:00:00+01:00');
+    const may = instant('2027-05-01T00:00:00+01:00');
+    const refused = [{ sourceId: 'contract-start', value: may, offer }];
+    const plansFrom = (freeFrom: Value) =>
+      movesOf(
+        rescue(
+          { start: [startCheck] },
+          { 'contract-start': april, 'team-free-from': freeFrom },
+          { refused },
+        ),
+      );
+
+    expect(plansFrom(lateApril)).toEqual([
+      [{ kind: 'change', by: 'team', sourceId: 'team-free-from', value: april }],
+    ]);
+    expect(plansFrom(offer)).toContainEqual([
+      { kind: 'change', by: 'buyer', sourceId: 'contract-start', value: offer },
+    ]);
   });
 
   it('lowers the price only when it stays above our lowest price', () => {

@@ -162,6 +162,8 @@ In a test with real answers the AI calculated "two weeks earlier" wrong. So it m
 
 An answer is often not the end. If the buyer says "15 May", our team must be free on 15 May. So the agent looks for the next step itself. It asks our own team without a yes, because a question to our team promises nothing. It never writes to a buyer without a new yes.
 
+An offer is also a limit. If the buyer says "15 May", the agent never asks this buyer for a later day. Then only our own date can move, or the bid stops.
+
 If the team does not answer, the agent asks again after 2 days, and then waits longer each time. It stops 3 days before the last day, so that there is still time for another way. A buyer gets no reminder.
 
 ## One email for all missing proofs
