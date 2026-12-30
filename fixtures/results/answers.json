@@ -41,5 +41,66 @@
         ]
       }
     ]
+  },
+  {
+    "tenderId": "ocds-h6vhtk-06b9f6",
+    "way": "agent",
+    "model": "gemini-4-hydrogen",
+    "answeredAt": "2026-12-30T09:31:25.746Z",
+    "findings": [
+      {
+        "title": "Last day to ask to take part",
+        "quotes": [
+          "2027-01-29T12:00:00Z"
+        ]
+      },
+      {
+        "title": "Last day for questions",
+        "quotes": [
+          "2027-01-15T12:00:00Z"
+        ]
+      }
+    ]
+  },
+  {
+    "tenderId": "ocds-h6vhtk-06b9f6",
+    "way": "simple",
+    "model": "gemini-4-hydrogen",
+    "answeredAt": "2026-12-30T09:48:21.526Z",
+    "findings": [
+      {
+        "title": "Participation deadline extended",
+        "quotes": [
+          "2027-01-29T12:00:00Z"
+        ]
+      },
+      {
+        "title": "Question deadline extended",
+        "quotes": [
+          "2027-01-15T12:00:00Z"
+        ]
+      },
+      {
+        "title": "Buyer message added",
+        "quotes": [
+          "Notice has been updated with revised dates to take into account extension to the submission deadline."
+        ]
+      }
+    ]
+  },
+  {
+    "tenderId": "ocds-h6vhtk-07d916",
+    "way": "agent",
+    "model": "gemini-4-hydrogen",
+    "answeredAt": "2026-12-30T10:37:15.372Z",
+    "findings": [
+      {
+        "title": "Last day to send",
+        "quotes": [
+          "2027-03-05T12:00:00Z",
+          "Amended tender submission time to 12 noon in line with ITT"
+        ]
+      }
+    ]
   }
 ]

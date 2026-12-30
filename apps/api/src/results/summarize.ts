@@ -9,6 +9,7 @@ export function summarize(
 ): Results {
   return {
     model: answers[0]?.model ?? null,
+    plannedFinal: changes.filter(({ group }) => group === 'final').length,
     changes: changes.flatMap((change): ChangeResult[] => {
       const { buyer, group, noticeUrl, tenderId, title } = change;
       const ofChange = answers.filter((answer) => answer.tenderId === tenderId);

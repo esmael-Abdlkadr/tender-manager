@@ -12,6 +12,7 @@ const wayResultSchema = z.object({
 
 export const resultsSchema = z.object({
   model: z.string().nullable(),
+  plannedFinal: z.int().nonnegative(),
   changes: z.array(
     z.object({
       tenderId: z.string(),

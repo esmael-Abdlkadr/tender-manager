@@ -1,5 +1,6 @@
 {
   "model": "gemini-4-hydrogen",
+  "plannedFinal": 4,
   "changes": [
     {
       "tenderId": "ocds-h6vhtk-07c9ff",
@@ -29,6 +30,56 @@
         ],
         "missed": [],
         "falseAlarms": [],
+        "withoutProof": []
+      }
+    },
+    {
+      "tenderId": "ocds-h6vhtk-06b9f6",
+      "title": "Provision of Payroll and Pension Services PA23 Tender",
+      "buyer": "University Hospitals of Leicester NHS Trust",
+      "noticeUrl": "https://www.find-tender.service.gov.uk/Notice/122341-2026",
+      "group": "final",
+      "agent": {
+        "hasAnswer": true,
+        "found": [
+          {
+            "title": "Last day for questions",
+            "text": "2027-01-15T12:00:00Z"
+          }
+        ],
+        "missed": [
+          {
+            "title": "The message from the buyer",
+            "text": "Notice has been updated with revised dates to take into account extension to the submission deadline."
+          }
+        ],
+        "falseAlarms": [
+          {
+            "title": "Last day to ask to take part",
+            "text": "2027-01-29T12:00:00Z"
+          }
+        ],
+        "withoutProof": []
+      },
+      "simple": {
+        "hasAnswer": true,
+        "found": [
+          {
+            "title": "Last day for questions",
+            "text": "2027-01-15T12:00:00Z"
+          },
+          {
+            "title": "The message from the buyer",
+            "text": "Notice has been updated with revised dates to take into account extension to the submission deadline."
+          }
+        ],
+        "missed": [],
+        "falseAlarms": [
+          {
+            "title": "Participation deadline extended",
+            "text": "2027-01-29T12:00:00Z"
+          }
+        ],
         "withoutProof": []
       }
     }

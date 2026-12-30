@@ -6,4 +6,5 @@ test('the menu opens the results', async ({ page }) => {
 
   await expect(page).toHaveURL('/results');
   await expect(page.getByRole('heading', { name: 'Results' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Final test, 1 of 4 tenders' })).toBeVisible();
 });

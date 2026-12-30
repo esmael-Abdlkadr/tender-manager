@@ -13,6 +13,10 @@
   color: var(--color-text-quiet);
 }
 
+.missing {
+  max-width: 62ch;
+}
+
 .empty {
   padding: var(--space-5);
   border: 1px dashed var(--color-line-strong);

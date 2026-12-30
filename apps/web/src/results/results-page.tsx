@@ -6,9 +6,10 @@ import resultsFile from './results.json';
 import styles from './results-page.module.css';
 import { TestedChange } from './tested-change';
 
-const { changes, model } = resultsSchema.parse(resultsFile);
+const { changes, model, plannedFinal } = resultsSchema.parse(resultsFile);
 const finalChanges = changes.filter(({ group }) => group === 'final');
 const practiceChanges = changes.filter(({ group }) => group === 'practice');
+const missingCount = plannedFinal - finalChanges.length;
 
 export function ResultsPage() {
   return (
@@ -23,10 +24,18 @@ export function ResultsPage() {
       ) : (
         <>
           <section aria-labelledby="final-test" className={styles.section}>
-            <h2 id="final-test">Final test, {formatCount(finalChanges.length, 'tender')}</h2>
+            <h2 id="final-test">
+              Final test, {finalChanges.length} of {formatCount(plannedFinal, 'tender')}
+            </h2>
+            {missingCount > 0 && (
+              <p className={styles.missing}>
+                The free Gemini calls of the day ended before both ways answered the other{' '}
+                {missingCount}. This is too small to say which way is better.
+              </p>
+            )}
             <p className={styles.quiet}>
-              We asked one time and did not change anything after it. Both ways used {model}. This
-              is a small test, so we show every mistake below.
+              We did not change anything after we saw the answers. Both ways used {model}. We show
+              every mistake below.
             </p>
             <Comparison changes={finalChanges} />
           </section>

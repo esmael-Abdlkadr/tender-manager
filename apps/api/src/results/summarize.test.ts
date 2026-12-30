@@ -31,7 +31,10 @@ const answer = (way: TestAnswer['way'], findings: TestAnswer['findings']): TestA
 });
 
 it('shows a change only when both ways were asked about it', () => {
-  expect(summarize([change], [answer('agent', [])])).toMatchObject({ changes: [] });
+  expect(summarize([change], [answer('agent', [])])).toMatchObject({
+    plannedFinal: 1,
+    changes: [],
+  });
 });
 
 it('counts a way without an answer as a miss', () => {

@@ -322,7 +322,9 @@ The agent writes the question when the buyer changes a file that the agent canno
 
 - The test uses 8 real changes from Find a Tender. A script picked them by fixed rules: the newest first, one for each buyer, not only new dates or links, and short enough to read by hand. We did not use any of them while we built the agent.
 - A person marks each changed part as important, not important or not sure, before any AI sees it. Parts marked "not sure" count for nothing.
-- The first 4 changes are for practice. The other 4 are the final test, and each question is asked one time.
+- The first 4 changes are for practice. The other 4 are the final test, and each question gets one answer. We ask again only when Gemini gives no answer.
+- On 30 December 2026 the free plan allowed 20 calls, and many of them ended with "busy" or with no answer. So only 1 practice tender and 1 final tender have an answer from both ways. Before the final test we decided that the page shows only these, and says how many are missing.
+- In the final tender both ways found the new date for questions, and both gave one wrong alarm. The simple way also found the message of the buyer about the longer time. The agent missed it. One tender is too small to say which way is better, and we did not change the agent after it.
 - The agent is compared with the simple way: give Gemini both versions and ask what changed. Both ways use the same model.
 - Code counts the results. An important part is found when a quote in the answer is about it. An answer that does not pass our checks counts as a miss.
 - The answers and marks are in `fixtures/results`. A test checks that the Results page shows exactly these answers.
