@@ -111,16 +111,6 @@
     }
   },
   {
-    "key": "9e361683d3a7338083d09c90938eb3ad8d496c1afef29af88cebeb7feabe859c",
-    "task": "find-unproven",
-    "taskVersion": 1,
-    "model": "gemini-4-hydrogen",
-    "answeredAt": "2026-12-29T10:26:34.935Z",
-    "answer": {
-      "unproven": []
-    }
-  },
-  {
     "key": "e85229d37c373a017c8d8453202bc2f01daa64c306aa18eb9da7f84ae744ddd6",
     "task": "write-sentence",
     "taskVersion": 1,
@@ -131,18 +121,6 @@
       "sentence": "Our software has all needed functions, as shown in our product function list ({function-list}).",
       "usesOtherWay": false,
       "limitFacts": []
-    }
-  },
-  {
-    "key": "d73ce78344ba4aff5b0c53ca9d6b4dfc56b278257e10ed8652818cd71cc06362",
-    "task": "find-unproven",
-    "taskVersion": 1,
-    "model": "gemini-4-hydrogen",
-    "answeredAt": "2026-12-29T10:24:31.400Z",
-    "answer": {
-      "unproven": [
-        "Our software has all needed functions"
-      ]
     }
   },
   {
@@ -180,16 +158,6 @@
     }
   },
   {
-    "key": "285fcf98ba48ba4b9aba204d0c65882aac3f8d73b44ad2ac6c15dda737de05de",
-    "task": "find-unproven",
-    "taskVersion": 1,
-    "model": "gemini-4-hydrogen",
-    "answeredAt": "2026-12-29T10:24:14.525Z",
-    "answer": {
-      "unproven": []
-    }
-  },
-  {
     "key": "1d0dc99f52aa7a40141d9f9db917f5ae56e02f1f5a60da488709fac5dce5567a",
     "task": "write-sentence",
     "taskVersion": 1,
@@ -203,6 +171,38 @@
     }
   },
   {
+    "key": "9e361683d3a7338083d09c90938eb3ad8d496c1afef29af88cebeb7feabe859c",
+    "task": "find-unproven",
+    "taskVersion": 1,
+    "model": "gemini-4-hydrogen",
+    "answeredAt": "2026-12-29T10:26:34.935Z",
+    "answer": {
+      "unproven": []
+    }
+  },
+  {
+    "key": "d73ce78344ba4aff5b0c53ca9d6b4dfc56b278257e10ed8652818cd71cc06362",
+    "task": "find-unproven",
+    "taskVersion": 1,
+    "model": "gemini-4-hydrogen",
+    "answeredAt": "2026-12-29T10:24:31.400Z",
+    "answer": {
+      "unproven": [
+        "Our software has all needed functions"
+      ]
+    }
+  },
+  {
+    "key": "285fcf98ba48ba4b9aba204d0c65882aac3f8d73b44ad2ac6c15dda737de05de",
+    "task": "find-unproven",
+    "taskVersion": 1,
+    "model": "gemini-4-hydrogen",
+    "answeredAt": "2026-12-29T10:24:14.525Z",
+    "answer": {
+      "unproven": []
+    }
+  },
+  {
     "key": "b3e2cac40c66af7a73fbe23697200f3b655093db9fb6c417be8c0bf90354a2f1",
     "task": "find-unproven",
     "taskVersion": 1,
@@ -210,6 +210,424 @@
     "answeredAt": "2026-12-29T10:24:29.051Z",
     "answer": {
       "unproven": []
+    }
+  },
+  {
+    "key": "197e1121c2f38740dfad96bd37b39b85cda133d7e6f8fdf2fc07dd6a39c07e78",
+    "task": "write-answers",
+    "taskVersion": 1,
+    "model": "gemini-helium",
+    "answeredAt": "2026-12-30T08:01:53.505Z",
+    "answer": {
+      "answers": [
+        {
+          "questionId": "price",
+          "meaning": "The buyer checks our total price and whether our yearly sales meet the required multiple of that price.",
+          "sentence": "Our total price is {price}. Our yearly sales are {yearly-sales}."
+        },
+        {
+          "questionId": "functions",
+          "meaning": "The buyer looks at the functions of our software, and this points to our current function list.",
+          "sentence": "Our software functions are listed in our product function list, {function-list}."
+        },
+        {
+          "questionId": "finance",
+          "meaning": "The buyer checks our financial strength with credit checks, turnover, and ratios, and these facts give our current numbers.",
+          "sentence": "Our yearly sales are {yearly-sales}, with a profit last year of {profit} and net assets of {net-assets}. Our credit score is {credit-score}, our current ratio is {current-ratio}, and our gearing ratio is {gearing-ratio}."
+        },
+        {
+          "questionId": "past-work",
+          "meaning": "The buyer asks for relevant school sector examples, and this shares our past project.",
+          "sentence": "We have one past project example: {past-project}."
+        },
+        {
+          "questionId": "team",
+          "meaning": "The buyer looks at our support team, and this gives the size of our team.",
+          "sentence": "Our team has {team-size} people who will support you."
+        },
+        {
+          "questionId": "start",
+          "meaning": "The buyer needs to know if we can meet the start date, and our team is free before then.",
+          "sentence": "We can start on {contract-start}, as our team is free from {team-free-from}."
+        },
+        {
+          "questionId": "insurance",
+          "meaning": "The buyer checks our cyber insurance limit, and our policy matches it.",
+          "sentence": "We have {cyber-insurance} in cyber insurance, which meets your requirement of {insurance-limit}."
+        },
+        {
+          "questionId": "deadline",
+          "meaning": "The buyer sets a deadline for offers, and this confirms we will submit on time.",
+          "sentence": "We will send our offer before {last-day}."
+        }
+      ]
+    }
+  },
+  {
+    "key": "c93211645328ba0d317e78e5c1617d946b49afa41547d632252fc0f8ab72e753",
+    "task": "find-unproven-answers",
+    "taskVersion": 1,
+    "model": "gemini-helium",
+    "answeredAt": "2026-12-30T08:19:57.188Z",
+    "answer": {
+      "claims": [
+        {
+          "questionId": "price",
+          "words": "Our total price is 230,000 GBP.",
+          "proof": "price"
+        },
+        {
+          "questionId": "price",
+          "words": "Our yearly sales are 1,200,000 GBP.",
+          "proof": "yearly-sales"
+        },
+        {
+          "questionId": "functions",
+          "words": "Our software functions are listed in our product function list, Version 3.",
+          "proof": "function-list"
+        },
+        {
+          "questionId": "finance",
+          "words": "Our yearly sales are 1,200,000 GBP",
+          "proof": "yearly-sales"
+        },
+        {
+          "questionId": "finance",
+          "words": "a profit last year of 84,000 GBP",
+          "proof": "profit"
+        },
+        {
+          "questionId": "finance",
+          "words": "net assets of 310,000 GBP",
+          "proof": "net-assets"
+        },
+        {
+          "questionId": "finance",
+          "words": "Our credit score is 62",
+          "proof": "credit-score"
+        },
+        {
+          "questionId": "finance",
+          "words": "our current ratio is 1.6",
+          "proof": "current-ratio"
+        },
+        {
+          "questionId": "finance",
+          "words": "our gearing ratio is 0.8",
+          "proof": "gearing-ratio"
+        },
+        {
+          "questionId": "past-work",
+          "words": "We have one past project example: Finance system for a school group.",
+          "proof": "past-project"
+        },
+        {
+          "questionId": "team",
+          "words": "Our team has 6 people",
+          "proof": "team-size"
+        },
+        {
+          "questionId": "team",
+          "words": "who will support you.",
+          "proof": "none"
+        },
+        {
+          "questionId": "start",
+          "words": "We can start on 1 April 2027",
+          "proof": "passed-check"
+        },
+        {
+          "questionId": "start",
+          "words": "our team is free from 1 March 2027",
+          "proof": "team-free-from"
+        },
+        {
+          "questionId": "insurance",
+          "words": "We have 1,000,000 GBP in cyber insurance",
+          "proof": "cyber-insurance"
+        },
+        {
+          "questionId": "insurance",
+          "words": "which meets your requirement of 1,000,000 GBP.",
+          "proof": "passed-check"
+        },
+        {
+          "questionId": "deadline",
+          "words": "We will send our offer before 22 January 2027, 12:00.",
+          "proof": "none"
+        }
+      ]
+    }
+  },
+  {
+    "key": "77e755808b9d77ba1d63015e307e7603e5f635b3ff6907338e7330f3a0ad8845",
+    "task": "write-sentence",
+    "taskVersion": 1,
+    "model": "gemini-helium",
+    "answeredAt": "2026-12-30T08:20:02.236Z",
+    "answer": {
+      "meaning": "Quality is now worth more and our price is worth less in the scoring. Our yearly sales still meet the sales limit for our price.",
+      "sentence": "Our total price is {price}. Our yearly sales are {yearly-sales}.",
+      "usesOtherWay": false,
+      "limitFacts": []
+    }
+  },
+  {
+    "key": "2490b3eac937a42cd7bd0706f17d025a7d60069d55275db2412f4ede5cd45c79",
+    "task": "write-sentence",
+    "taskVersion": 1,
+    "model": "gemini-helium",
+    "answeredAt": "2026-12-30T08:20:08.332Z",
+    "answer": {
+      "meaning": "Software functions are now worth more of our score, so this promise matters more.",
+      "sentence": "Our software functions are listed in our product function list, {function-list}.",
+      "usesOtherWay": false,
+      "limitFacts": []
+    }
+  },
+  {
+    "key": "d912b7977be94b865d1eda4a52ec4c94f7ca779b22763579f692f77d492c6fd4",
+    "task": "write-sentence",
+    "taskVersion": 1,
+    "model": "gemini-helium",
+    "answeredAt": "2026-12-30T08:20:21.108Z",
+    "answer": {
+      "meaning": "The buyer now checks five financial limits instead of none. Our current figures meet all five limits, so we pass this check.",
+      "sentence": "Our yearly sales are {yearly-sales}, with a profit last year of {profit} and net assets of {net-assets}. Our credit score is {credit-score}, our current ratio is {current-ratio}, and our gearing ratio is {gearing-ratio}.",
+      "usesOtherWay": false,
+      "limitFacts": [
+        {
+          "limitId": "finance-check-1",
+          "factId": "credit-score"
+        },
+        {
+          "limitId": "finance-check-2",
+          "factId": "current-ratio"
+        },
+        {
+          "limitId": "finance-check-3",
+          "factId": "gearing-ratio"
+        },
+        {
+          "limitId": "finance-check-4",
+          "factId": "profit"
+        },
+        {
+          "limitId": "finance-check-5",
+          "factId": "net-assets"
+        }
+      ]
+    }
+  },
+  {
+    "key": "173d465046b18971f289d1c48c80b91a740671baf32aa8179e207c90fec97159",
+    "task": "find-unproven",
+    "taskVersion": 1,
+    "answer": {
+      "unproven": []
+    },
+    "model": "gemini-helium",
+    "answeredAt": "2026-12-30T08:24:25.621Z"
+  },
+  {
+    "key": "0fb1f2d780fa34f1b1aa7c6a9d7a981f43af1005f7544a3d9a2fe7d55b5e758e",
+    "task": "find-unproven",
+    "taskVersion": 1,
+    "answer": {
+      "unproven": []
+    },
+    "model": "gemini-helium",
+    "answeredAt": "2026-12-30T08:24:32.167Z"
+  },
+  {
+    "key": "95fdbcc500cf7efee244c1aa1056ab6423bc18c04486090f5211f53b92e862d7",
+    "task": "find-unproven",
+    "taskVersion": 1,
+    "answer": {
+      "unproven": []
+    },
+    "model": "gemini-helium",
+    "answeredAt": "2026-12-30T08:24:24.841Z"
+  },
+  {
+    "key": "83f3367599281d71cda824e06d48e4bcdaf5d07158031c6f96ea07bd9c39521c",
+    "task": "read-rules",
+    "taskVersion": 1,
+    "model": "gemini-3.1-flash-lite",
+    "answeredAt": "2026-12-30T08:04:23.651Z",
+    "answer": {
+      "rules": [
+        {
+          "title": "Yearly sales",
+          "quote": "a minimum annual turnover of 5 x the Overall contract price submitted, including contract extensions",
+          "limit": {
+            "factId": "yearly-sales",
+            "operator": "atLeast",
+            "amount": 5,
+            "isTimesPrice": true
+          },
+          "otherWay": null
+        },
+        {
+          "title": "Credit score",
+          "quote": "Tenderers must hold a credit score above 50.",
+          "limit": {
+            "factId": "credit-score",
+            "operator": "above",
+            "amount": 50,
+            "isTimesPrice": false
+          },
+          "otherWay": "If a Tenderer does not meet the Stage 1b credit check and/or accounting ratio requirements, the financial assessment continues to Stage 2."
+        },
+        {
+          "title": "Current ratio",
+          "quote": "Current ratio of 1.0 or greater.",
+          "limit": {
+            "factId": "current-ratio",
+            "operator": "atLeast",
+            "amount": 1,
+            "isTimesPrice": false
+          },
+          "otherWay": "If a Tenderer does not meet the Stage 1b credit check and/or accounting ratio requirements, the financial assessment continues to Stage 2."
+        },
+        {
+          "title": "Gearing ratio",
+          "quote": "Gearing ratio of 2.0 or lower.",
+          "limit": {
+            "factId": "gearing-ratio",
+            "operator": "atMost",
+            "amount": 2,
+            "isTimesPrice": false
+          },
+          "otherWay": "If a Tenderer does not meet the Stage 1b credit check and/or accounting ratio requirements, the financial assessment continues to Stage 2."
+        },
+        {
+          "title": "Cyber insurance",
+          "quote": "e. Cyber and Data Protection Insurance = £1m",
+          "limit": {
+            "factId": "cyber-insurance",
+            "operator": "atLeast",
+            "amount": 1000000,
+            "isTimesPrice": false
+          },
+          "otherWay": null
+        },
+        {
+          "title": "Relevant experience",
+          "quote": "If you cannot provide at least one relevant contract example, explain why in your Document 3 response and provide alternative evidence with your Tender.",
+          "limit": null,
+          "otherWay": "provide alternative evidence with your Tender. This may include verifiable examples of comparable project or grant-funded work or evidence of relevant delivery experience of key personnel."
+        }
+      ]
+    }
+  },
+  {
+    "key": "103d99c1fa82acc5a2ce698609a7c66ea863bbc5a6d4a824c987e911f7342d4c",
+    "task": "read-rules",
+    "taskVersion": 1,
+    "model": "gemini-3.5-flash-lite",
+    "answeredAt": "2026-12-30T08:02:11.088Z",
+    "answer": {
+      "rules": [
+        {
+          "title": "Minimum annual turnover",
+          "quote": "Economic and Financial Standing: The supplier must demonstrate adequate financial standing, including a minimum annual turnover of £3 million.",
+          "limit": {
+            "factId": "yearly-sales",
+            "operator": "atLeast",
+            "amount": 3000000,
+            "isTimesPrice": false
+          },
+          "otherWay": "Accounts for the most recent two financial years, or equivalent financial information."
+        },
+        {
+          "title": "Professional Indemnity Insurance",
+          "quote": "Professional Indemnity Insurance: £2 million",
+          "limit": null,
+          "otherWay": "Insurance certificates or a commitment to obtain the required cover."
+        },
+        {
+          "title": "Public Liability Insurance",
+          "quote": "Public Liability Insurance: £5 million",
+          "limit": null,
+          "otherWay": "Insurance certificates or a commitment to obtain the required cover."
+        },
+        {
+          "title": "Employer's Liability Insurance",
+          "quote": "Employer's Liability Insurance: £5 million",
+          "limit": null,
+          "otherWay": "Insurance certificates or a commitment to obtain the required cover."
+        },
+        {
+          "title": "ISO 27001 certification",
+          "quote": "Information Security: The supplier must maintain information security controls equivalent to ISO 27001 or hold current ISO 27001 certification.",
+          "limit": null,
+          "otherWay": "Certification or equivalent supporting evidence."
+        },
+        {
+          "title": "Cyber security certification",
+          "quote": "Cyber Security Certification: Suppliers must hold the following certifications, or demonstrate equivalent controls:Cyber Essentials Plus for Lots 2, 3, 5 and 6.",
+          "limit": null,
+          "otherWay": "Certification or equivalent supporting evidence."
+        }
+      ]
+    }
+  },
+  {
+    "key": "3f91925014aafc08f8426f9c995339d3893c8a6a836f8b54c4b145fb9cc0d1f5",
+    "task": "read-change",
+    "taskVersion": 1,
+    "model": "gemini-helium",
+    "answeredAt": "2026-12-30T08:02:02.245Z",
+    "answer": {
+      "rules": [
+        {
+          "ruleId": "insurance-limit",
+          "title": "Cyber insurance",
+          "value": "2,000,000 GBP",
+          "quotes": [
+            {
+              "sectionId": "page-2",
+              "text": "The supplier must have cyber insurance of at least £2,000,000 on the day the contract starts.",
+              "limit": {
+                "subject": "Cyber insurance",
+                "operator": "atLeast",
+                "amount": 2000000
+              }
+            }
+          ],
+          "otherWay": {
+            "sectionId": "page-2",
+            "text": "A supplier with less cover can still take part if it promises in the tender to buy the missing cover before the contract starts."
+          }
+        },
+        {
+          "ruleId": "new",
+          "title": "Old finance data",
+          "value": "Move before contract start",
+          "quotes": [
+            {
+              "sectionId": "page-2",
+              "text": "The supplier must move the finance data of every school from the old system before the first day of the contract.",
+              "limit": null
+            }
+          ],
+          "otherWay": null
+        },
+        {
+          "ruleId": "new",
+          "title": "Questions deadline",
+          "value": "8 January 2027, 12:00",
+          "quotes": [
+            {
+              "sectionId": "page-3",
+              "text": "Suppliers can ask questions until 8 January 2027 at 12:00.",
+              "limit": null
+            }
+          ],
+          "otherWay": null
+        }
+      ]
     }
   }
 ]

@@ -49,9 +49,11 @@ describe('an email about a broken promise', () => {
   }
 
   it('says nothing about a question that nobody answered yet', async () => {
+    const salesWithoutSavedDraft = 1_300_000;
+    expect((await changeSales(1, salesWithoutSavedDraft)).status).toBe(200);
     expect((await visitor.writeFirstDraft()).status).toBe(202);
 
-    expect((await changeSales(1, 900_000)).status).toBe(200);
+    expect((await changeSales(2, 900_000)).status).toBe(200);
 
     expect(await readEmails(0)).toEqual([]);
   });
